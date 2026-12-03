@@ -241,6 +241,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/widgets.dart';
 ''');
+      expect(log.toString(),
+          contains('lib/m.dart:3: package:flutter/widgets.dart is unnecessary'));
     });
 
     test('without --material-ui, flutter/material stays', () async {

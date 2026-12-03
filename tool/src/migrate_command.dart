@@ -28,7 +28,9 @@ Options:
                      package:material_ui/material_ui.dart and
                      package:flutter/cupertino.dart to
                      package:cupertino_ui/cupertino_ui.dart (add both
-                     packages to pubspec.yaml; see the README).
+                     packages to pubspec.yaml; see the README), and
+                     list other package:flutter/ imports that may now
+                     be unnecessary.
   --format <mode>    After writing, run dart format on changed files:
                        auto    only files that were dart format clean before
                                (default; keeps unformatted code unformatted)
@@ -143,7 +145,12 @@ Future<int> _run(
   for (final file in dartFiles(root)) {
     final path = _relative(file.absolute.path, rootPath);
     final source = file.readAsStringSync();
-    final cleaned = cleanup(source, dropRefresh: !keepRefresh, map: map);
+    final cleaned = cleanup(
+      source,
+      dropRefresh: !keepRefresh,
+      map: map,
+      materialUi: materialUi,
+    );
     final result = rewrite(cleaned.source, map);
     final changes = cleaned.changes + result.changes;
     if (changes > 0) changed[path] = RewriteResult(result.source, changes);

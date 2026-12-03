@@ -18,7 +18,7 @@ Before the renames, each file gets these clean-ups (found moving apps):
 - **Deep `package:get/<path>` imports** (`get_utils/src/…`) become `package:get/get.dart` (then `package:fluxy/fluxy.dart`), since Fluxy has no such files; the import is dropped when the file already imports the whole library. `state_manager.dart`, `route_manager.dart`, `instance_manager.dart` and `utils.dart` exist in Fluxy and are kept.
 - **Old names in strings** (listed, not changed): a test that greps the app's source (`contains('Get.put(UsersController())')`) or a log line. Plain `Get` only counts before a dot.
 
-`--material-ui` also rewrites `package:flutter/material.dart` to `package:material_ui/material_ui.dart` and `package:flutter/cupertino.dart` to `package:cupertino_ui/cupertino_ui.dart`. Add both packages to `pubspec.yaml`, then follow [Moving an app that uses flutter/material](../README.md#moving-an-app-that-uses-fluttermaterial) for packages still on `flutter/material`.
+`--material-ui` also rewrites `package:flutter/material.dart` to `package:material_ui/material_ui.dart` and `package:flutter/cupertino.dart` to `package:cupertino_ui/cupertino_ui.dart`. It also lists, under Review, other plain `package:flutter/<library>.dart` imports in those files: `material_ui` re-exports `flutter/widgets` but only parts of `foundation`, `rendering`, `services` and the rest, so some of them may now be unnecessary (`dart analyze` reports `unnecessary_import`; `dart fix` does not remove them). Add both packages to `pubspec.yaml`, then follow [Moving an app that uses flutter/material](../README.md#moving-an-app-that-uses-fluttermaterial) for packages still on `flutter/material`.
 
 ### The map
 

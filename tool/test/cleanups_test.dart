@@ -178,6 +178,52 @@ import 'package:get/get.dart';
     });
   });
 
+  group('flutter/ imports with --material-ui', () {
+    const source = '''
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+// import 'package:flutter/gestures.dart';
+const s = "import 'package:flutter/scheduler.dart';";
+''';
+
+    test('listed, not changed', () {
+      final r = cleanup(source, materialUi: true);
+      expect(r.source, source);
+      expect(r.changes, 0);
+      expect(r.notes.map((n) => n.line), [1, 2, 4]);
+      expect(r.notes[0].message, contains('flutter/foundation.dart may be'));
+      expect(r.notes[0].message, contains('unnecessary_import'));
+      expect(r.notes[2].message, contains('flutter/widgets.dart is unnecessary'));
+    });
+
+    test('also next to material_ui and cupertino_ui', () {
+      for (final ui in [
+        'material_ui/material_ui',
+        'cupertino_ui/cupertino_ui',
+        'flutter/cupertino',
+      ]) {
+        final r = cleanup(
+          "import 'package:flutter/services.dart';\nimport 'package:$ui.dart';\n",
+          materialUi: true,
+        );
+        expect(r.notes.map((n) => n.line), [1], reason: ui);
+      }
+    });
+
+    test('not without --material-ui, nor without a whole UI import', () {
+      expect(cleanup(source).notes, isEmpty);
+      final r = cleanup(
+        "import 'package:flutter/services.dart';\n"
+        "import 'package:material_ui/material_ui.dart' show Colors;\n",
+        materialUi: true,
+      );
+      expect(r.notes, isEmpty);
+    });
+  });
+
   group('old names in strings', () {
     final map = RenameMap.parse('''
 Get Fluxy

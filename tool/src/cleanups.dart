@@ -5,7 +5,11 @@
 ///   dropped; every other `refresh()` statement is reported for review;
 /// * a deep `package:get/<path>` import (no such library in Fluxy) becomes
 ///   `package:get/get.dart`, and is dropped when the file already has it;
-/// * string literals that name an old GetX name are reported (not changed).
+/// * string literals that name an old GetX name are reported (not changed);
+/// * with `--material-ui`, other `package:flutter/<library>.dart` imports
+///   next to the Material / Cupertino one are reported: some only brought
+///   names the new import also gives (`unnecessary_import`), which needs
+///   resolution to tell, and `dart fix` does not remove them.
 ///
 /// Like the rewriter, a scanner rather than a parser: comments and strings
 /// are masked out first, then the code is matched with patterns.
@@ -55,11 +59,14 @@ const fluxyLibraries = {
 
 /// Runs the clean-ups on [source]. With [dropRefresh] false, redundant
 /// `refresh()` calls are reported instead of dropped. [map] gives the old
-/// names looked for in strings (none when null).
+/// names looked for in strings (none when null). With [materialUi], other
+/// `package:flutter/` imports next to the Material / Cupertino one are
+/// reported.
 CleanupResult cleanup(
   String source, {
   bool dropRefresh = true,
   RenameMap? map,
+  bool materialUi = false,
 }) {
   final notes = <Note>[];
   var changes = 0;
@@ -78,6 +85,7 @@ CleanupResult cleanup(
   // Strings are reported against the original file, so lines match the
   // file the person opens (before any line was dropped).
   if (map != null) notes.addAll(_oldNamesInStrings(source, map));
+  if (materialUi) notes.addAll(_flutterImports(source));
   notes.sort((a, b) => a.line.compareTo(b.line));
   return CleanupResult(s, changes, notes);
 }
@@ -288,6 +296,40 @@ CleanupResult _deepImports(String s, List<Note> notes) {
     if (keyword == 'import' && clauses.trim().isEmpty) hasPlain = true;
   }
   return CleanupResult(_apply(s, edits), edits.length, const []);
+}
+
+// ------------------------------------------------- flutter/ imports
+
+final _flutterImport = RegExp(
+  r'''import\s+(['"])package:flutter/(\w+)\.dart\1([^;]*);''',
+);
+final _uiImport = RegExp(
+  r'''import\s+(['"])package:(flutter/material|flutter/cupertino|'''
+  r'''material_ui/material_ui|cupertino_ui/cupertino_ui)\.dart\1\s*;''',
+);
+
+/// Plain `package:flutter/<library>.dart` imports (no `show` / `hide` /
+/// `as`) in a file that imports the whole Material or Cupertino library.
+/// `material_ui` re-exports `flutter/widgets`, which re-exports only parts
+/// of `foundation`, `rendering`, `services` ..., so whether such an import
+/// is still needed depends on what the file uses: reported, not dropped.
+List<Note> _flutterImports(String s) {
+  final masked = mask(s);
+  bool code(Match m) => masked.codeUnitAt(m.start) == 0x69; // 'i'
+  if (!_uiImport.allMatches(s).any(code)) return const [];
+  final notes = <Note>[];
+  for (final m in _flutterImport.allMatches(s)) {
+    if (!code(m) || m.group(3)!.trim().isNotEmpty) continue;
+    final library = m.group(2)!;
+    if (library == 'material' || library == 'cupertino') continue;
+    notes.add(Note(_lineOf(s, m.start), library == 'widgets'
+        ? 'package:flutter/widgets.dart is unnecessary next to the whole '
+          'Material / Cupertino library (it re-exports it): remove it'
+        : 'package:flutter/$library.dart may be unnecessary next to the '
+          'Material / Cupertino library: remove it if dart analyze reports '
+          'unnecessary_import (dart fix does not)'));
+  }
+  return notes;
 }
 
 // -------------------------------------------------------------- refresh
