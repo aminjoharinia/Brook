@@ -50,6 +50,9 @@ mixin ListNotifierSingleMixin on Listenable { void dispose() {} }
 class ListNotifierSingle = ListNotifier with ListNotifierSingleMixin;
 class FluxyListenable<T> extends ListNotifierSingle implements RxInterface<T> {
   T get value => throw 0;
+  set value(T v) {}
+  T get peek => throw 0;
+  void refresh() {}
   void close() {}
 }
 class Rx<T> extends FluxyListenable<T> {
@@ -64,7 +67,23 @@ extension IntObs on int {
 extension ListObs<E> on List<E> {
   RxList<E> get obs => RxList<E>();
 }
-class RxList<E> extends FluxyListenable<List<E>> {}
+class RxList<E> extends FluxyListenable<List<E>> {
+  E operator [](int i) => throw 0;
+  void operator []=(int i, E v) {}
+  void add(E e) {}
+  E get first => throw 0;
+  E firstWhere(bool Function(E) test) => throw 0;
+}
+class RxMap<K, V> extends FluxyListenable<Map<K, V>> {
+  V? operator [](Object? key) => throw 0;
+  void operator []=(K key, V v) {}
+}
+class RxSet<E> extends FluxyListenable<Set<E>> {}
+class Model {
+  int count = 0;
+  List<String> tags = [];
+  final hits = Rx<int>();
+}
 class Computed<T> extends ListNotifierSingle {}
 
 mixin FluxyLifeCycleMixin {
