@@ -1,0 +1,6 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  errors:
+    # test_reflective_loader finds tests by their test_ prefix.
+    non_constant_identifier_names: ignore

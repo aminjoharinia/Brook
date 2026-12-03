@@ -10,8 +10,9 @@ Fluxy is a fork of [GetX](https://github.com/jonataslaw/getx) (from commit `a294
 | [`fluxy_utils`](packages/fluxy_utils) | `FluxyPlatform`, validators, extensions, queue | core |
 | [`fluxy_nav`](packages/fluxy_nav) | router, `Fluxy.to/back`, dialogs, sheets, snackbars | core, state, i18n, utils |
 | [`fluxy_ui`](packages/fluxy_ui) | responsive views, `hp`/`wp`, animations | core, state, utils |
+| [`fluxy_lints`](packages/fluxy_lints) | analyzer plugin reporting Fluxy mistakes (in progress, not released) | — (analyzer) |
 
-The root package `fluxy` re-exports all of them: `import 'package:fluxy/fluxy.dart'` (named `get`, with GetX's type names, up to v0.7.3; see the README's "Coming from GetX").
+The root package `fluxy` re-exports all of them except `fluxy_lints`, which apps enable in `analysis_options.yaml`: `import 'package:fluxy/fluxy.dart'` (named `get`, with GetX's type names, up to v0.7.3; see the README's "Coming from GetX").
 
 ## Using it
 
@@ -181,6 +182,7 @@ fluxy_state:
 - v1.7.1, from moving an app: a `FluxyApp` replaced by another one (a new key in the same place) no longer clears the new app's root and overlay count when it is disposed; before, the next page build threw `FluxyRoot is not part of the tree`.
 - v1.7.2, from moving an app: the codemod lower-cases GetX 4's upper-case enum values (`SnackPosition.TOP/BOTTOM`, `SnackStyle.FLOATING/GROUNDED`, `SnackbarStatus.OPEN/CLOSED/OPENING/CLOSING`; pairs at the end of `tool/renames.txt`). `dart fix` cannot do these (the analyzer has no data-driven fix for `undefined_enum_constant`), so `lib/fix_data.yaml` is unchanged and the README says so. With `--material-ui`, the codemod also lists under Review the other plain `package:flutter/<library>.dart` imports next to the Material / Cupertino one: `material_ui` re-exports `flutter/widgets` but only parts of `foundation`, `rendering`, `services` …, so some may now be unnecessary (`unnecessary_import`, which `dart fix` does not remove).
 
+- Unreleased, started: `fluxy_lints`, an analyzer plugin (`analysis_server_plugin`). First rule, `fluxy_own_unsupported` (warning): `own(x)` with a type `own()` cannot dispose (it throws when the controller starts), or `own(() => …)` meant as `onDispose`; quick fix to `onDispose(...)`.
 ## Tests
 
-Each package has its own tests in `packages/*/test`; CI (`.github/workflows/main.yml`) runs `flutter analyze` and `flutter test` in every package, so no package can reach outside its listed dependencies. In fluxy_state alone, reset with `Fluxy.resetInstance()`; `Fluxy.reset()` (state and translations) is in fluxy_nav.
+Each package has its own tests in `packages/*/test`; CI (`.github/workflows/main.yml`) runs `flutter analyze` and `flutter test` in every package (`dart test` in the plain Dart `fluxy_lints`), so no package can reach outside its listed dependencies. In fluxy_state alone, reset with `Fluxy.resetInstance()`; `Fluxy.reset()` (state and translations) is in fluxy_nav.

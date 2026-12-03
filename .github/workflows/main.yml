@@ -25,7 +25,15 @@ jobs:
           for p in packages/*/; do
             echo "::group::$p"
             (cd "$p" && flutter pub get && flutter analyze)
-            if [ -d "$p/test" ]; then (cd "$p" && flutter test); fi
+            # A plain Dart package (the fluxy_lints analyzer plugin) runs
+            # package:test tests with dart test.
+            if [ -d "$p/test" ]; then
+              if grep -q "sdk: flutter" "$p/pubspec.yaml"; then
+                (cd "$p" && flutter test)
+              else
+                (cd "$p" && dart test)
+              fi
+            fi
             echo "::endgroup::"
           done
 
