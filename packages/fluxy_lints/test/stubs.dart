@@ -10,6 +10,15 @@ mixin class ChangeNotifier implements Listenable {
   void dispose() {}
 }
 ''');
+  test.newPackage('flutter').addFile('lib/widgets.dart', r'''
+export 'foundation.dart';
+abstract class Widget {}
+abstract class StatefulWidget extends Widget {}
+abstract class State<T extends StatefulWidget> {
+  void initState() {}
+  void dispose() {}
+}
+''');
   test.newPackage('fluxy_state').addFile('lib/fluxy_state.dart', r'''
 import 'dart:async';
 import 'package:flutter/foundation.dart';
