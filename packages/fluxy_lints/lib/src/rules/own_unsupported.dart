@@ -105,8 +105,9 @@ bool _unsupported(DartType type) {
 }
 
 /// `own(f);` → `onDispose(f);`, and `own(x);` → `onDispose(() =>
-/// x.dispose());` (or `close` / `cancel`, whichever `x` has). Only for a
-/// statement: `own` returns its argument, `onDispose` returns nothing.
+/// x.dispose());` (or `close` / `cancel`, whichever `x` has) when `x` is a
+/// name or a chain of names. Only for a statement: `own` returns its
+/// argument, `onDispose` returns nothing.
 class OwnToOnDispose extends ResolvedCorrectionProducer {
   static const _kind = FixKind(
     'fluxy.fix.ownToOnDispose',
@@ -141,10 +142,10 @@ class OwnToOnDispose extends ResolvedCorrectionProducer {
         (m) => _callableWithoutArgs(type, m),
         orElse: () => '',
       );
-      if (method.isEmpty) return;
-      final target =
-          arg is Identifier ? arg.toSource() : '(${arg.toSource()})';
-      replacement = '() => $target.$method()';
+      // Only a name or a chain of names: anything else (`own(Box())`)
+      // would run again, later, inside the closure.
+      if (method.isEmpty || !_isNameChain(arg)) return;
+      replacement = '() => ${arg.toSource()}.$method()';
     } else {
       return;
     }
@@ -155,6 +156,15 @@ class OwnToOnDispose extends ResolvedCorrectionProducer {
     });
   }
 }
+
+/// `box`, `this.box`, `a.b.c`: reading it twice gives the same object.
+bool _isNameChain(Expression e) => switch (e) {
+      Identifier() => true,
+      ThisExpression() => true,
+      PropertyAccess(:final target?, isNullAware: false) =>
+        _isNameChain(target),
+      _ => false,
+    };
 
 bool _callableWithoutArgs(InterfaceType type, String name) {
   final method = type.lookUpMethod(name, type.element.library);
