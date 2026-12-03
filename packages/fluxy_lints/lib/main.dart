@@ -6,6 +6,7 @@ import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 
 import 'src/rules/own_unsupported.dart';
+import 'src/rules/rx_in_build.dart';
 import 'src/rules/worker_not_disposed.dart';
 
 final plugin = FluxyLintsPlugin();
@@ -18,6 +19,7 @@ class FluxyLintsPlugin extends Plugin {
   void register(PluginRegistry registry) {
     registry.registerWarningRule(OwnUnsupported());
     registry.registerFixForRule(OwnUnsupported.code, OwnToOnDispose.new);
+    registry.registerWarningRule(RxInBuild());
     registry.registerWarningRule(WorkerNotDisposed());
     registry.registerFixForRule(
         WorkerNotDisposed.code, DisposeWorkerField.new);
