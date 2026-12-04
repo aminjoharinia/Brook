@@ -10,8 +10,9 @@ Fluxy is a private fork of [GetX](https://github.com/jonataslaw/getx) (MIT), spl
 | `fluxy_utils` | `FluxyPlatform`, validators, extensions, `FluxyQueue` |
 | `fluxy_nav` | `FluxyApp` / `FluxyCupertinoApp`, router, `Fluxy.to` / `back`, dialogs, sheets, snackbars |
 | `fluxy_ui` | responsive views, `hp` / `wp`, animation extensions |
+| `fluxy_lints` | analyzer plugin: undisposed workers, state made on every build, in-place edits an Rx never hears about |
 
-The root package `fluxy` re-exports everything: `import 'package:fluxy/fluxy.dart'`. Up to v0.7.3 it was named `get` and used GetX's names; see [Coming from GetX](#coming-from-getx).
+The root package `fluxy` re-exports everything (`import 'package:fluxy/fluxy.dart'`) except `fluxy_lints`, which apps enable in `analysis_options.yaml`. Up to v0.7.3 it was named `get` and used GetX's names; see [Coming from GetX](#coming-from-getx).
 
 ## Install
 
@@ -51,6 +52,7 @@ Obx(() => Text('${cart.items.length} items, ${'total'.tr}: ${cart.total}'));
 - **Navigation:** `FluxyApp.router(getPages: ..., redirect: ...)`. Pages match by segment (static before `:param` before `*`), navigations apply in call order, and `redirect` (on the app and on each page, async allowed) decides where an address goes, the first one included. `FluxyRouterOutlet(parent: ...)` shows nested pages. Web uses hash URLs unless you call `setUrlStrategy()` before `runApp`. More in [packages/fluxy_nav](packages/fluxy_nav/README.md).
 - **Dependencies:** `Fluxy.put` / `lazyPut` live until `delete`; a page's `bindings` (or a `DependencyScope`) give dependencies the page's lifetime. `Dep(() => C())` is a typed handle, `Fluxy.overrideWith` swaps one in tests. More in [packages/fluxy_state](packages/fluxy_state/README.md).
 - **Translations:** `.tr` inside an `Obx` updates on a language change; `Fluxy.updateLocale(locale)` rebuilds the rest. `trCount` picks plural forms by CLDR rules, `localDigits()` writes the language's digits, and the text direction is the app's choice (`textDirection:` / `directionFor:`), never the language's. More in [packages/fluxy_i18n](packages/fluxy_i18n/README.md).
+- **Lints:** `fluxy_lints` reports what the compiler cannot: workers nobody disposes, `.obs` or workers created in `build`, `rows[i]['qty'] = 3` behind an Rx's back, `own()` of a type it cannot dispose; with quick fixes (`patch`, `setIn`, the missing `dispose()`). Enable it under `plugins:` in `analysis_options.yaml`; see [packages/fluxy_lints](packages/fluxy_lints/README.md).
 
 ## Coming from GetX
 

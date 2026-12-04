@@ -54,3 +54,27 @@ jobs:
             (cd "$e" && flutter pub get && flutter analyze && flutter test)
             echo "::endgroup::"
           done
+
+      # example/ enables fluxy_lints by path. A plugin that fails to load
+      # reports nothing (flutter analyze still passes), so plant a mistake
+      # and require its warning.
+      - name: fluxy_lints runs in example/
+        working-directory: example
+        run: |
+          cat > lib/zz_lint_probe.dart <<'EOF'
+          import 'package:flutter/widgets.dart';
+          import 'package:fluxy/fluxy.dart';
+
+          class ZzLintProbe extends StatelessWidget {
+            const ZzLintProbe({super.key});
+            @override
+            Widget build(BuildContext context) {
+              final n = 0.obs;
+              return Obx(() => Text('${n.value}'));
+            }
+          }
+          EOF
+          out=$(flutter analyze --no-fatal-warnings lib/zz_lint_probe.dart 2>&1 || true)
+          rm lib/zz_lint_probe.dart
+          echo "$out"
+          echo "$out" | grep -q fluxy_rx_in_build

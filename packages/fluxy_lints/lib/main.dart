@@ -5,6 +5,7 @@ library;
 import 'package:analysis_server_plugin/plugin.dart';
 import 'package:analysis_server_plugin/registry.dart';
 
+import 'src/rules/discarded_worker.dart';
 import 'src/rules/in_place_edit.dart';
 import 'src/rules/own_unsupported.dart';
 import 'src/rules/rx_in_build.dart';
@@ -20,6 +21,9 @@ class FluxyLintsPlugin extends Plugin {
   void register(PluginRegistry registry) {
     registry.registerWarningRule(OwnUnsupported());
     registry.registerFixForRule(OwnUnsupported.code, OwnToOnDispose.new);
+    // Off until enabled under plugins: fluxy_lints: diagnostics:.
+    registry.registerLintRule(DiscardedWorker());
+    registry.registerFixForRule(DiscardedWorker.code, OwnDiscardedWorker.new);
     registry.registerWarningRule(InPlaceEdit());
     registry.registerFixForRule(InPlaceEdit.code, WriteThroughRx.new);
     registry.registerWarningRule(RxInBuild());

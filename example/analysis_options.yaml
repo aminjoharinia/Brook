@@ -37,3 +37,9 @@ linter:
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+# Fluxy's lints, from this checkout (apps use git: + ref:, see
+# packages/fluxy_lints). CI also plants a mistake to check the plugin runs.
+plugins:
+  fluxy_lints:
+    path: ../packages/fluxy_lints

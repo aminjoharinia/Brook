@@ -52,6 +52,7 @@ class FluxyListenable<T> extends ListNotifierSingle implements RxInterface<T> {
   T get value => throw 0;
   set value(T v) {}
   T get peek => throw 0;
+  StreamSubscription<T> listen(void Function(T) onData) => throw 0;
   void refresh() {}
   void close() {}
 }
@@ -97,6 +98,7 @@ abstract class FluxyService with FluxyLifeCycleMixin {}
 
 Worker ever<T>(RxInterface<T> rx, void Function(T) f) => Worker();
 Worker debounce<T>(RxInterface<T> rx, void Function(T) f) => Worker();
+Worker once<T>(RxInterface<T> rx, void Function(T) f) => Worker();
 Effect effect(void Function() fn) => Effect();
 
 class Obx extends Widget {

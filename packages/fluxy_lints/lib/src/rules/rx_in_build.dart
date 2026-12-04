@@ -105,7 +105,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (where == null) return;
     final effect = what == 'worker' || what == 'Effect'
         ? 'the earlier ones keep running'
-        : 'its value and listeners start over each time';
+        : 'its value and listeners start over';
     rule.reportAtNode(node, arguments: [_shorten(node), what, where, effect]);
   }
 }
