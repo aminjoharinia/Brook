@@ -22,7 +22,7 @@ Everything:
 fluxy:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v1.8.0
+    ref: v1.8.2
 ```
 
 Only one package (for example state management):
@@ -31,7 +31,7 @@ Only one package (for example state management):
 fluxy_state:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v1.8.0
+    ref: v1.8.2
     path: packages/fluxy_state
 ```
 
@@ -183,7 +183,7 @@ fluxy_state:
 - v1.7.2, from moving an app: the codemod lower-cases GetX 4's upper-case enum values (`SnackPosition.TOP/BOTTOM`, `SnackStyle.FLOATING/GROUNDED`, `SnackbarStatus.OPEN/CLOSED/OPENING/CLOSING`; pairs at the end of `tool/renames.txt`). `dart fix` cannot do these (the analyzer has no data-driven fix for `undefined_enum_constant`), so `lib/fix_data.yaml` is unchanged and the README says so. With `--material-ui`, the codemod also lists under Review the other plain `package:flutter/<library>.dart` imports next to the Material / Cupertino one: `material_ui` re-exports `flutter/widgets` but only parts of `foundation`, `rendering`, `services` …, so some may now be unnecessary (`unnecessary_import`, which `dart fix` does not remove).
 
 - v1.8.0: new package `fluxy_lints`, an analyzer plugin (`analysis_server_plugin`; apps enable it under `plugins:` in `analysis_options.yaml`, see its README). First rule, `fluxy_own_unsupported` (warning): `own(x)` with a type `own()` cannot dispose (it throws when the controller starts), or `own(() => …)` meant as `onDispose`; quick fix to `onDispose(...)`. Second rule, `fluxy_worker_not_disposed` (warning): a field of a `State` or a Fluxy controller / service holding a `Worker`, `Workers` or `Effect` (or a collection of them) that nothing in the class disposes; workers created directly in a controller's `onInit` / `onReady`, or passed to `own()`, count as disposed. Quick fix: add the disposal to `dispose()` / `onClose()`, creating the method if needed. Third rule, `fluxy_rx_in_build` (warning): `.obs`, an Rx / `Computed` / `Effect` constructor, `effect()` or a worker (`ever`, `debounce` …) called directly in a `build` method or a builder closure (`Obx`, `FluxyX`, `FluxyBuilder`, or any closure taking a `BuildContext`), which makes a new one on every build; closures that run later (`onPressed`), `x ??= 0.obs` and `ObxValue`'s initial data are not reported. Fourth rule, `fluxy_in_place_edit` (warning): an assignment, `++` / `--` or List / Map / Set edit on an object read out of an Rx (`rows[i]['qty'] = 3`, `rows[i].tags.add(t)`, `rows.value.add(x)`, `map.peek[k] = v`), which does not notify; writes through the Rx itself and to an Rx inside an item are fine, test/ is skipped. Quick fixes: `rows.patch(i, {k: v})` and `doc.setIn([a, b, c], v)` where the shape fits. Fifth rule, `fluxy_discarded_worker` (lint, off until enabled under `diagnostics:`): a statement throwing away the `Worker` / `Effect` of `ever` … `watchRx` / `effect`, or an Rx `listen()` subscription; workers / effects made directly in a controller's `onInit` / `onReady` are not reported (subscriptions are). Quick fix in a controller: `own(...)`. Docs in `packages/fluxy_lints/README.md`; CI analyzes `example/` with the plugin on.
-- Unreleased, the two items left from the fluxy_nav rebuild:
+- v1.8.2, the two items left from the fluxy_nav rebuild:
   - Browser history tells pages at the same address apart. `FluxyInformationParser.restoreRouteInformation` stores which stack entry an address is (`FluxyDelegate.historyStateFor`, `{'fluxy': '<run>:<n>'}`) in the history state, and browser back / forward goes back to that entry; a state from an earlier run of the page, or none, falls back to the address as before. A page pushed at the address already shown (`toNamed('/a', preventDuplicates: false)` on `/a`, two `Fluxy.to` of one type) now adds a browser history entry instead of replacing it. `FluxyApp` gives its parser its delegate (`FluxyInformationParser.delegate`); an app's own parser keeps matching by address.
   - `routingCallback` reports once the navigator has applied the change (after the frame): `route` is the route now on top (it was the one before: the old page after a navigation, the dialog after it closed), closing a dialog or sheet reports `isBack: true`, and a change that touches nothing visible (back on the last page), or several in one frame (closing dialogs and `offAll`), makes no extra report.
 
