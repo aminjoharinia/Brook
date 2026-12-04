@@ -49,10 +49,17 @@ for side in ('old', 'new'):
         for x in json.load(open(f))['results']:
             if not x.get('ok', True):
                 print('NOT OK', side, x['id'], x.get('error', ''))
-            v = x.get('medianUs', x.get('bytesPerValue'))
+            if x['id'] == 'memory':
+                # A single timing there is noise: compare the bytes.
+                m = x.get('metrics', {})
+                for k in ('bytesPerValue', 'bytesPerListener'):
+                    if k in m:
+                        r.setdefault(k, {}).setdefault(side, []).append(m[k])
+                continue
+            v = x.get('medianUs')
             if v is not None:
                 r.setdefault(x['id'], {}).setdefault(side, []).append(v)
-print(f"{'scenario':14}{ref[:10]:>10}{'new':>10}{'new/old':>9}  (best median, µs)")
+print(f"{'scenario':14}{ref[:10]:>10}{'new':>10}{'new/old':>9}  (best median, µs; bytes for memory)")
 for k, d in r.items():
     o, n = min(d.get('old', [0])), min(d.get('new', [0]))
     print(f"{k:14}{o:10}{n:10}{(n / o if o else 0):9.2f}  old={sorted(d.get('old', []))} new={sorted(d.get('new', []))}")

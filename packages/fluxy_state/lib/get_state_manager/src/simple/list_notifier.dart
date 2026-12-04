@@ -834,10 +834,10 @@ class TrackedSources extends ReadTracker {
   /// [_mirrorThreshold] sources; below that it is empty (shared) and reads
   /// go through the records, so an `Obx` reading a value or two allocates
   /// nothing more.
-  List<ListNotifierSingleMixin> _notifiers = _noNotifiers;
+  List<ListNotifierSingleMixin?> _notifiers = _noNotifiers;
 
-  static final List<ListNotifierSingleMixin> _noNotifiers =
-      List<ListNotifierSingleMixin>.filled(0, _Placeholder.instance);
+  static final List<ListNotifierSingleMixin?> _noNotifiers =
+      List<ListNotifierSingleMixin?>.filled(0, null);
   static const _mirrorThreshold = 4;
 
   /// Whether a fast read records the version: versions are recorded at all
@@ -851,8 +851,7 @@ class TrackedSources extends ReadTracker {
     var derived = false;
     final mirror = list.length > _mirrorThreshold;
     final notifiers = mirror
-        ? List<ListNotifierSingleMixin>.filled(
-            list.length, _Placeholder.instance)
+        ? List<ListNotifierSingleMixin?>.filled(list.length, null)
         : _noNotifiers;
     for (var i = 0; i < list.length; i++) {
       final source = list[i];
@@ -1263,10 +1262,4 @@ class TrackedSources extends ReadTracker {
     _map = null;
     _syncNotifiers();
   }
-}
-
-/// Fills [TrackedSources._notifiers] before its slots are set.
-final class _Placeholder extends ListNotifier {
-  _Placeholder._();
-  static final instance = _Placeholder._();
 }
