@@ -51,7 +51,7 @@ class Computed<T> extends ListNotifierSingle
         ReactiveDependent,
         ScheduledReaction,
         DerivedValue {
-  Computed(this._compute, {this.equals}) {
+  Computed(this._compute, {this.equals, this.fixedSources = false}) {
     markAsDerived();
     // Created inside a controller's onInit / onReady: disposed with it.
     ReactiveOwner.register(() {
@@ -64,6 +64,25 @@ class Computed<T> extends ListNotifierSingle
   /// Decides whether a new result counts as unchanged (no notification).
   /// Defaults to `==`.
   final bool Function(T previous, T next)? equals;
+
+  /// Promises that [compute] reads the same Rx values (and `Computed`s) on
+  /// every run, whatever their values: a sum over a fixed list of cells, a
+  /// formula over fields that are always read. In release builds it then
+  /// tracks only its first run; later runs read untracked, as fast as
+  /// plain field reads (about twice as fast over many sources).
+  ///
+  /// In debug builds every run is still tracked and checked: a run that
+  /// reads a different set of values throws a [StateError] (kept as the
+  /// value, thrown at the read), so a wrong promise shows up during
+  /// development instead of as a missed update. Leave it false when what
+  /// [compute] reads depends on a condition.
+  final bool fixedSources;
+
+  /// Whether debug builds check a [fixedSources] promise (see there). Tests
+  /// set it false to run the release-build path.
+  @visibleForTesting
+  static bool debugCheckFixedSources = true;
+
   final _sources = TrackedSources();
 
   late T _value;
@@ -179,7 +198,7 @@ class Computed<T> extends ListNotifierSingle
     StackTrace? stackTrace;
     _computing = true;
     try {
-      next = _sources.track(_compute);
+      next = fixedSources && _hasRun ? _runFixed() : _sources.track(_compute);
     } catch (e, st) {
       error = e;
       stackTrace = st;
@@ -203,6 +222,29 @@ class Computed<T> extends ListNotifierSingle
       _value = next;
       _bumpVersion();
     }
+  }
+
+  T _runFixed() {
+    var check = false;
+    assert(() {
+      check = debugCheckFixedSources;
+      return true;
+    }());
+    if (!check) return _sources.runFixed(_compute);
+    final before = _sources.sourceNotifiers;
+    final result = _sources.track(_compute);
+    final after = _sources.sourceNotifiers;
+    // The same values, in any order (identity: Rx overrides ==).
+    final seen = Set<Object>.identity()..addAll(before);
+    final same = before.length == after.length && seen.containsAll(after);
+    if (!same) {
+      throw StateError(
+          'A Computed(fixedSources: true) read different Rx values on a '
+          'later run (${before.length} before, ${after.length} now). In '
+          'release builds it would miss updates from the new ones: drop '
+          'fixedSources, or make it read the same values every time.');
+    }
+    return result;
   }
 
   /// A source changed (see [ReactiveDependent]). Nothing is computed here:

@@ -56,6 +56,8 @@ Obx(() => Text('${summary.total.value}  ${settings.currency.value}'));
 
 A `Computed` made in `onInit` / `onReady` is disposed with its controller; elsewhere, call `dispose()`.
 
+A `Computed` that always reads the same values, whatever they hold (a sum over a fixed list of cells, a formula over fields it always reads), can say so: `Computed(fn, fixedSources: true)`. Release builds then track only its first run and read untracked afterwards, about 25% faster over 1,000 sources. Debug builds keep tracking and throw a `StateError` (at the read) if a run reads different values, so a wrong promise shows up during development. Leave it off when what it reads depends on a condition.
+
 Depends on: fluxy_core.
 
 Part of [Fluxy](../../FLUXY.md), a fork of GetX (MIT, © Jonny Borges).

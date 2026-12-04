@@ -1069,6 +1069,37 @@ class TrackedSources extends ReadTracker {
     }
   }
 
+  /// Runs [fn] without recording what it reads: its sources are taken to
+  /// be the ones recorded on the last [track] (`Computed(fixedSources:
+  /// true)`). A read then costs one static field check. The versions that
+  /// are needed are brought up to date afterwards.
+  T runFixed<T>(T Function() fn) {
+    final previous = Notifier._notifyData;
+    final previousTracker = Notifier._tracker;
+    Notifier._notifyData = null;
+    Notifier._tracker = null;
+    try {
+      return fn();
+    } finally {
+      Notifier._notifyData = previous;
+      Notifier._tracker = previousTracker;
+      if (_versionsOnRead) {
+        final record = _recordVersions;
+        final list = _list;
+        for (var i = 0; i < list.length; i++) {
+          final source = list[i];
+          if (record || source.derived) {
+            source.version = source.notifier._reactiveVersion;
+          }
+        }
+      }
+    }
+  }
+
+  /// The sources recorded on the last run, in read order (a copy).
+  List<ListNotifierSingleMixin> get sourceNotifiers =>
+      [for (final source in _list) source.notifier];
+
   static void _ignore() {}
 
   @override
