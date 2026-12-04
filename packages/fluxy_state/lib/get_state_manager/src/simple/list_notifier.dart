@@ -816,6 +816,45 @@ class _Source {
 class TrackedSources extends ReadTracker {
   List<_Source> _list = <_Source>[];
 
+  /// `_list[i].notifier` for every `i`, in a fixed-length list (never a
+  /// growable or const one: the field stays monomorphic), rebuilt whenever
+  /// [_list] changes (rare: reads usually repeat). [_readFast] compares
+  /// against it without loading the [_Source] records. Only for more than
+  /// [_mirrorThreshold] sources; below that it is empty (shared) and reads
+  /// go through the records, so an `Obx` reading a value or two allocates
+  /// nothing more.
+  List<ListNotifierSingleMixin> _notifiers = _noNotifiers;
+
+  static final List<ListNotifierSingleMixin> _noNotifiers =
+      List<ListNotifierSingleMixin>.filled(0, _Placeholder.instance);
+  static const _mirrorThreshold = 4;
+
+  /// Whether a fast read records the version: versions are recorded at all
+  /// ([_recordVersions]) or a source is derived (its version is always
+  /// needed, see [derivedChanged]). False for a subscribed `Computed` over
+  /// plain Rx values only, an `Obx`, a `FluxyX`.
+  bool _versionsOnRead = true;
+
+  void _syncNotifiers() {
+    final list = _list;
+    var derived = false;
+    final mirror = list.length > _mirrorThreshold;
+    final notifiers = mirror
+        ? List<ListNotifierSingleMixin>.filled(
+            list.length, _Placeholder.instance)
+        : _noNotifiers;
+    for (var i = 0; i < list.length; i++) {
+      final source = list[i];
+      if (mirror) notifiers[i] = source.notifier;
+      if (source.derived) derived = true;
+    }
+    _notifiers = notifiers;
+    _hasDerived = derived;
+    _versionsOnRead = _recordVersions || derived;
+  }
+
+  bool _hasDerived = false;
+
   /// Index by notifier (identity: `Rx` overrides `==`), built only once
   /// there are more than [_mapThreshold] sources. Below that a scan is
   /// cheaper than hashing, and an `Obx` reading a couple of values
@@ -843,6 +882,9 @@ class TrackedSources extends ReadTracker {
   /// no [_next] yet, and the cursor is inside the list".
   int _fastLimit = 0;
 
+  /// [_fastLimit] when [_notifiers] mirrors the sources, else 0.
+  int _mirrorLimit = 0;
+
   /// Whether reads record a plain source's version (for [changed]). Off for
   /// observers that never ask (`Obx`, `FluxyX`) and for a subscribed
   /// `Computed` (a plain source that changes marks it stale; it asks only
@@ -858,6 +900,7 @@ class TrackedSources extends ReadTracker {
   set recordVersions(bool record) {
     if (record == _recordVersions) return;
     _recordVersions = record;
+    _versionsOnRead = record || _hasDerived;
     if (!record) _versionsKnown = false;
   }
 
@@ -1024,7 +1067,9 @@ class TrackedSources extends ReadTracker {
     _stamped = 0;
     _next = null;
     _tracking = true;
-    _fastLimit = _list.length;
+    final length = _list.length;
+    _fastLimit = length;
+    _mirrorLimit = _notifiers.length == length ? length : 0;
   }
 
   /// Stamps the sources matched by position so far with this run.
@@ -1043,16 +1088,22 @@ class TrackedSources extends ReadTracker {
   @pragma('vm:prefer-inline')
   void _readFast(ListNotifierSingleMixin notifier) {
     final cursor = _cursor;
-    if (cursor < _fastLimit) {
+    if (cursor < _mirrorLimit) {
+      // Many sources: compare against the mirror.
+      if (identical(_notifiers[cursor], notifier)) {
+        _cursor = cursor + 1;
+        // Versions only when someone asks for them: then also a plain
+        // source's (harmless). Otherwise the read touches neither the
+        // source object nor its record.
+        if (_versionsOnRead) _list[cursor].version = notifier._reactiveVersion;
+        return;
+      }
+    } else if (cursor < _fastLimit) {
+      // Few sources: no mirror.
       final source = _list[cursor];
       if (identical(source.notifier, notifier)) {
         _cursor = cursor + 1;
-        // A plain source's version only when recorded at all (it is the one
-        // load that touches the source object); a derived one's always (see
-        // [derivedChanged]).
-        if (_recordVersions || source.derived) {
-          source.version = notifier._reactiveVersion;
-        }
+        if (_versionsOnRead) source.version = notifier._reactiveVersion;
         return;
       }
     }
@@ -1098,6 +1149,7 @@ class TrackedSources extends ReadTracker {
       if (seen != null && seen.run == _run) return;
       next = _next = list.sublist(0, cursor);
       _fastLimit = 0;
+      _mirrorLimit = 0;
     }
     var source = _lookup(notifier);
     if (source == null) {
@@ -1125,6 +1177,7 @@ class TrackedSources extends ReadTracker {
   void _end() {
     _tracking = false;
     _fastLimit = 0;
+    _mirrorLimit = 0;
     if (_recordVersions) _versionsKnown = true;
     final next = _next;
     final list = _list;
@@ -1135,6 +1188,7 @@ class TrackedSources extends ReadTracker {
         _drop(list[i]);
       }
       list.length = _cursor;
+      _syncNotifiers();
       return;
     }
     _next = null;
@@ -1142,12 +1196,14 @@ class TrackedSources extends ReadTracker {
       if (source.run != _run) _drop(source);
     }
     _list = next;
+    _syncNotifiers();
   }
 
   @override
   void _abort() {
     _tracking = false;
     _fastLimit = 0;
+    _mirrorLimit = 0;
     final next = _next;
     // Still in the last run's order: every old source is kept anyway.
     if (next == null) return;
@@ -1156,11 +1212,19 @@ class TrackedSources extends ReadTracker {
       if (source.run != _run) next.add(source);
     }
     _list = next;
+    _syncNotifiers();
   }
 
   void dispose() {
     unlisten();
     _list.clear();
     _map = null;
+    _syncNotifiers();
   }
+}
+
+/// Fills [TrackedSources._notifiers] before its slots are set.
+final class _Placeholder extends ListNotifier {
+  _Placeholder._();
+  static final instance = _Placeholder._();
 }
