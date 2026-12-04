@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 import '../rx_flutter/rx_obx_widget.dart';
 import 'get_controllers.dart';

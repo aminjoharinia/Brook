@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_state/fluxy_state.dart';
 
@@ -293,6 +293,13 @@ abstract class FluxyNotifier<T> extends Value<T> with FluxyLifeCycleMixin {
 }
 
 extension StateExt<T> on StateMixin<T> {
+  /// What [obx] shows while loading when it is given no `onLoading`, for the
+  /// whole app. Null (the default) shows a small spinner drawn with plain
+  /// widgets in the surrounding text color; an app that wants Material's sets
+  /// `StateExt.defaultOnLoading = () => const Center(child:
+  /// CircularProgressIndicator());` once, before `runApp`.
+  static Widget Function()? defaultOnLoading;
+
   /// Builds from [status]. While reloading with data from before (see
   /// [FluxyStatus.isRefreshing]) it keeps showing [widget] unless
   /// [skipLoadingOnRefresh] is false.
@@ -309,7 +316,9 @@ extension StateExt<T> on StateMixin<T> {
         LoadingStatus(hasData: true) when skipLoadingOnRefresh =>
           widget(value),
         LoadingStatus() =>
-          onLoading ?? const Center(child: CircularProgressIndicator()),
+          onLoading ??
+              defaultOnLoading?.call() ??
+              const Center(child: FluxyLoadingIndicator()),
         ErrorStatus() => onError != null
             ? onError(status.errorMessage)
             : Center(child: Text('A error occurred: ${status.errorMessage}')),
@@ -464,4 +473,70 @@ extension StatusDataExt<T> on FluxyStatus<T> {
         ErrorStatus(:final error) => error is String ? error : '$error',
         _ => '',
       };
+}
+
+/// The spinner [StateExt.obx] shows while loading by default: an arc turning
+/// once a second, drawn with plain widgets (fluxy_state does not depend on
+/// Material), in the surrounding text color unless given a [color].
+class FluxyLoadingIndicator extends StatefulWidget {
+  const FluxyLoadingIndicator({super.key, this.color, this.size = 36});
+
+  /// Defaults to the [DefaultTextStyle]'s color.
+  final Color? color;
+  final double size;
+
+  @override
+  State<FluxyLoadingIndicator> createState() => _FluxyLoadingIndicatorState();
+}
+
+class _FluxyLoadingIndicatorState extends State<FluxyLoadingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _turns = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _turns.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.color ??
+        DefaultTextStyle.of(context).style.color ??
+        const Color(0xFF808080);
+    return Semantics(
+      label: 'Loading',
+      child: SizedBox.square(
+        dimension: widget.size,
+        child: RotationTransition(
+          turns: _turns,
+          child: CustomPaint(painter: _ArcPainter(color, widget.size / 9)),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArcPainter extends CustomPainter {
+  _ArcPainter(this.color, this.width);
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    final rect = (Offset.zero & size).deflate(width / 2);
+    canvas.drawArc(rect, 0, 4.7, false, paint); // about three quarters
+  }
+
+  @override
+  bool shouldRepaint(_ArcPainter old) =>
+      old.color != color || old.width != width;
 }

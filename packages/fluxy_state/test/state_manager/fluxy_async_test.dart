@@ -114,6 +114,49 @@ void main() {
     expect(f.value.data, 1);
   });
 
+  group('obx loading', () {
+    tearDown(() => StateExt.defaultOnLoading = null);
+
+    testWidgets('default: the widgets-only spinner, in the text color',
+        (tester) async {
+      final c = _Rooms();
+      await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: DefaultTextStyle(
+          style: const TextStyle(color: Color(0xFF112233)),
+          child: c.obx((rooms) => Text(rooms.join(','))),
+        ),
+      ));
+      expect(find.byType(FluxyLoadingIndicator), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading'), findsOneWidget);
+      final paint = tester.widget<CustomPaint>(find.descendant(
+          of: find.byType(FluxyLoadingIndicator),
+          matching: find.byType(CustomPaint)));
+      expect((paint.painter as dynamic).color, const Color(0xFF112233));
+
+      c.setSuccess(['a']);
+      await tester.pump();
+      expect(find.byType(FluxyLoadingIndicator), findsNothing);
+      expect(find.text('a'), findsOneWidget);
+    });
+
+    testWidgets('defaultOnLoading replaces it app-wide; onLoading wins',
+        (tester) async {
+      StateExt.defaultOnLoading = () => const Text('app spinner');
+      final c = _Rooms();
+      await tester.pumpWidget(MaterialApp(
+        home: Column(children: [
+          c.obx((rooms) => Text(rooms.join(','))),
+          c.obx((rooms) => Text(rooms.join(',')),
+              onLoading: const Text('own spinner')),
+        ]),
+      ));
+      expect(find.text('app spinner'), findsOneWidget);
+      expect(find.text('own spinner'), findsOneWidget);
+      expect(find.byType(FluxyLoadingIndicator), findsNothing);
+    });
+  });
+
   group('RxCommand', () {
     test('droppable: a second call while running joins the first', () async {
       final gate = Completer<int>();
