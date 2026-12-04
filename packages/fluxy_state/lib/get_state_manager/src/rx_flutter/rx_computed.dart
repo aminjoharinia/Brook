@@ -46,7 +46,11 @@ import 'rx_notifier.dart';
 /// controller; elsewhere, wrap it in the controller's `own(...)` or call
 /// [dispose] when it is no longer needed.
 class Computed<T> extends ListNotifierSingle
-    implements ValueListenable<T>, ReactiveDependent, ScheduledReaction {
+    implements
+        ValueListenable<T>,
+        ReactiveDependent,
+        ScheduledReaction,
+        DerivedValue {
   Computed(this._compute, {this.equals}) {
     markAsDerived();
     // Created inside a controller's onInit / onReady: disposed with it.
@@ -122,7 +126,12 @@ class Computed<T> extends ListNotifierSingle
   /// Up to date before it is returned, so whoever compares it (another
   /// `Computed`, an `Effect`) never sees a stale version.
   @override
-  int get reactiveVersion {
+  int get reactiveVersion => validatedVersion();
+
+  @override
+  @protected
+  @pragma('vm:prefer-inline')
+  int validatedVersion() {
     if (!isDisposed) _validate();
     return _valueVersion;
   }

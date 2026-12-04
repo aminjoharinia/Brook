@@ -782,13 +782,24 @@ abstract class ScheduledReaction {
   void runScheduled();
 }
 
+/// A derived value (`Computed`): brings itself up to date and gives its
+/// version. One implementation, so a call through it is direct (it was a
+/// virtual `reactiveVersion` call per level of a deep chain).
+abstract interface class DerivedValue {
+  int validatedVersion();
+}
+
 class _Source {
-  _Source(this.notifier) : derived = notifier._derived;
+  _Source(this.notifier)
+      : derivedValue = notifier is DerivedValue ? notifier as DerivedValue : null;
   final ListNotifierSingleMixin notifier;
 
-  /// The source is a derived value (`Computed`), kept here so a read can
-  /// tell without loading the source object.
-  final bool derived;
+  /// The source as a derived value (`Computed`), or null: kept here so a
+  /// read can tell without loading the source object, and checked with a
+  /// direct call.
+  final DerivedValue? derivedValue;
+
+  bool get derived => derivedValue != null;
 
   /// [ListNotifierSingleMixin.reactiveVersion] when it was last read.
   int version = 0;
@@ -972,11 +983,11 @@ class TrackedSources extends ReadTracker {
     final list = _list;
     for (var i = 0; i < list.length; i++) {
       final source = list[i];
-      final notifier = source.notifier;
-      // A derived source brings itself up to date first (its getter).
-      final version = source.derived
-          ? notifier.reactiveVersion
-          : notifier._reactiveVersion;
+      // A derived source brings itself up to date first.
+      final derived = source.derivedValue;
+      final version = derived != null
+          ? derived.validatedVersion()
+          : source.notifier._reactiveVersion;
       if (version != source.version) return true;
     }
     return false;
@@ -992,8 +1003,8 @@ class TrackedSources extends ReadTracker {
     final list = _list;
     for (var i = 0; i < list.length; i++) {
       final source = list[i];
-      if (source.derived &&
-          source.notifier.reactiveVersion != source.version) {
+      final derived = source.derivedValue;
+      if (derived != null && derived.validatedVersion() != source.version) {
         return true;
       }
     }
