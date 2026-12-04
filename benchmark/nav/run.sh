@@ -24,11 +24,11 @@ fi
 build() { (cd "$1" && flutter pub get >/dev/null && flutter build macos --release --dart-define=BENCH_OUT="$2" >/dev/null); }
 build "$HERE" "$TMP/new.json"
 build "$TMP/old/benchmark/nav" "$TMP/old.json"
-bin=build/macos/Build/Products/Release/bench_nav.app/Contents/MacOS/bench_nav
+app=build/macos/Build/Products/Release/bench_nav.app
 
 for n in $(seq 1 "$RUNS"); do
-  "$TMP/old/benchmark/nav/$bin" >/dev/null 2>&1 && mv "$TMP/old.json" "$TMP/old-$n.json"
-  "$HERE/$bin" >/dev/null 2>&1 && mv "$TMP/new.json" "$TMP/new-$n.json"
+  open -W -g -n "$TMP/old/benchmark/nav/$app" --args --hidden && mv "$TMP/old.json" "$TMP/old-$n.json"
+  open -W -g -n "$HERE/$app" --args --hidden && mv "$TMP/new.json" "$TMP/new-$n.json"
 done
 
 python3 - "$TMP" "$REF" <<'PY'

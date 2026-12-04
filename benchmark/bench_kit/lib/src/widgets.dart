@@ -171,6 +171,8 @@ Future<List<Map<String, Object?>>> runWidgets(
 /// With `--dart-define=BENCH_OUT=...` (what `run.sh` does): runs everything
 /// for one library with no UI, writes the JSON there and exits.
 /// `--dart-define=BENCH_SIZE=tiny|normal|heavy|super` picks the workload.
+/// `--dart-define=BENCH_ONLY=wide,chain` runs only those scenarios (ids as
+/// in the JSON; `memory` for the memory reading), for quick A/B runs.
 ///
 /// Without it (the app opened by hand): shows the benchmark UI, which runs
 /// the same scenarios on demand and charts them next to the saved results
@@ -200,10 +202,20 @@ Future<void> runBenchmarks({
   )));
   await pumpFrame();
 
+  const onlyList = String.fromEnvironment('BENCH_ONLY');
+  final only = onlyList.isEmpty ? null : onlyList.split(',').toSet();
+  bool wanted(String id) => only == null || only.contains(id);
+  const widgetIds = {'mount', 'mountShared', 'rebuildAll', 'rebuildOne'};
+
   // First, in a fresh heap (see measureMemory).
-  final memory = await measureMemory(core);
-  final coreResults = await runCore(core, size: size);
-  final widgetResults = await runWidgets(widgets, size: size);
+  final memory = wanted('memory') ? await measureMemory(core) : null;
+  final coreResults = await runCore(core, size: size, only: only);
+  final widgetResults = widgetIds.any(wanted)
+      ? [
+          for (final r in await runWidgets(widgets, size: size))
+            if (wanted(r['id'] as String)) r
+        ]
+      : const <Map<String, Object?>>[];
 
   final json = const JsonEncoder.withIndent('  ').convert({
     'library': library,
@@ -214,7 +226,7 @@ Future<void> runBenchmarks({
     'os': Platform.operatingSystemVersion,
     'cpus': Platform.numberOfProcessors,
     'mode': const bool.fromEnvironment('dart.vm.product') ? 'release' : 'debug',
-    'results': [...coreResults, ...widgetResults, memory],
+    'results': [...coreResults, ...widgetResults, ?memory],
   });
   File(out).writeAsStringSync(json);
   exit(0);

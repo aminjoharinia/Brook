@@ -455,8 +455,10 @@ Future<List<Map<String, Object?>>> runCore(
   BenchSize size = BenchSize.normal,
   ScenarioStart? onStart,
   ScenarioResult? onResult,
+  Set<String>? only,
 }) async {
-  Future<Map<String, Object?>> step(String id, Bench Function() make) async {
+  Future<Map<String, Object?>?> step(String id, Bench Function() make) async {
+    if (only != null && !only.contains(id)) return null;
     await onStart?.call(id);
     final result = await measure(id, make,
         warmup: size.warmup, minSamples: size.minSamples);
@@ -465,7 +467,7 @@ Future<List<Map<String, Object?>>> runCore(
   }
 
   final s = size;
-  return [
+  final results = [
     await step('create', () => suite.create(s.cells)),
     await step('write', () => suite.writeOneListener(s.writes)),
     await step('fanout', () => suite.fanOut(s.listeners, BenchSize.fanOutWrites)),
@@ -475,4 +477,5 @@ Future<List<Map<String, Object?>>> runCore(
     await step('diamond', () => suite.diamond(s.diamond)),
     await step('batch', () => suite.batchUpdate(s.batchSources, s.batchRounds)),
   ];
+  return [for (final r in results) ?r];
 }

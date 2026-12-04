@@ -26,11 +26,14 @@ for lib in "${LIBS[@]}"; do
     flutter build macos --release \
       --dart-define=BENCH_OUT="$OUT/$lib.json" \
       --dart-define=BENCH_SIZE="$SIZE" >/dev/null)
-  bin="apps/$lib/build/macos/Build/Products/Release/bench_$lib.app/Contents/MacOS/bench_$lib"
+  app="apps/$lib/build/macos/Build/Products/Release/bench_$lib.app"
   for n in $(seq 1 "$RUNS"); do
     echo "== $lib: run $n/$RUNS"
     rm -f "$OUT/$lib.json"
-    "$bin" >/dev/null 2>&1
+    # In the background (-g) and --hidden (MainFlutterWindow.swift: a
+    # transparent, click-through window, no Dock icon): nothing shows or
+    # takes focus. -W waits for it to exit, -n starts a new instance.
+    open -W -g -n "$app" --args --hidden
     mv "$OUT/$lib.json" "$OUT/$lib-$n.json"
   done
 done

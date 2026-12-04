@@ -48,6 +48,14 @@ RUNS=1 benchmark/run.sh fluxy riverpod
 python3 benchmark/report.py
 ```
 
+To compare a change to Fluxy against an older version, `ab.sh` builds the Fluxy app from the working tree and from a git ref (a temporary worktree) and runs them alternately; `ONLY` picks scenarios (`BENCH_ONLY` in the app), `ROUNDS` the number of pairs:
+
+```bash
+ONLY=wide,chain,diamond ROUNDS=5 benchmark/ab.sh HEAD
+```
+
+The scripts start each app with `open -g … --args --hidden`: its window is transparent and click-through and it has no Dock icon, so nothing shows or takes focus while it runs (a window that is never shown at all stalls the run).
+
 `run.sh` writes `results/<library>-<n>.json` and `results/summary.json`; `report.py` turns the summary into `results/RESULTS.md` and the CSV files in `results/report/`. Library versions are pinned by each app's `pubspec.lock`; `flutter pub upgrade` in an app moves it to newer releases.
 
 The numbers depend on the machine; compare libraries within one run of the suite, not across machines.
