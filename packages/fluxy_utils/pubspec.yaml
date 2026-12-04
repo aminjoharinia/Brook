@@ -1,6 +1,6 @@
 name: fluxy_utils
 description: "Fluxy utils: platform checks, validators, string/num/context extensions, queue."
-version: 1.7.2
+version: 1.8.0
 publish_to: none
 repository: https://github.com/aminjoharinia/Fluxy
 

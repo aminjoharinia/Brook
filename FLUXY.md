@@ -10,7 +10,7 @@ Fluxy is a fork of [GetX](https://github.com/jonataslaw/getx) (from commit `a294
 | [`fluxy_utils`](packages/fluxy_utils) | `FluxyPlatform`, validators, extensions, queue | core |
 | [`fluxy_nav`](packages/fluxy_nav) | router, `Fluxy.to/back`, dialogs, sheets, snackbars | core, state, i18n, utils |
 | [`fluxy_ui`](packages/fluxy_ui) | responsive views, `hp`/`wp`, animations | core, state, utils |
-| [`fluxy_lints`](packages/fluxy_lints) | analyzer plugin reporting Fluxy mistakes (in progress, not released) | — (analyzer) |
+| [`fluxy_lints`](packages/fluxy_lints) | analyzer plugin reporting Fluxy mistakes (enabled in `analysis_options.yaml`) | — (analyzer) |
 
 The root package `fluxy` re-exports all of them except `fluxy_lints`, which apps enable in `analysis_options.yaml`: `import 'package:fluxy/fluxy.dart'` (named `get`, with GetX's type names, up to v0.7.3; see the README's "Coming from GetX").
 
@@ -22,7 +22,7 @@ Everything:
 fluxy:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v1.7.2
+    ref: v1.8.0
 ```
 
 Only one package (for example state management):
@@ -31,7 +31,7 @@ Only one package (for example state management):
 fluxy_state:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v1.7.2
+    ref: v1.8.0
     path: packages/fluxy_state
 ```
 
@@ -182,7 +182,7 @@ fluxy_state:
 - v1.7.1, from moving an app: a `FluxyApp` replaced by another one (a new key in the same place) no longer clears the new app's root and overlay count when it is disposed; before, the next page build threw `FluxyRoot is not part of the tree`.
 - v1.7.2, from moving an app: the codemod lower-cases GetX 4's upper-case enum values (`SnackPosition.TOP/BOTTOM`, `SnackStyle.FLOATING/GROUNDED`, `SnackbarStatus.OPEN/CLOSED/OPENING/CLOSING`; pairs at the end of `tool/renames.txt`). `dart fix` cannot do these (the analyzer has no data-driven fix for `undefined_enum_constant`), so `lib/fix_data.yaml` is unchanged and the README says so. With `--material-ui`, the codemod also lists under Review the other plain `package:flutter/<library>.dart` imports next to the Material / Cupertino one: `material_ui` re-exports `flutter/widgets` but only parts of `foundation`, `rendering`, `services` …, so some may now be unnecessary (`unnecessary_import`, which `dart fix` does not remove).
 
-- Unreleased, started: `fluxy_lints`, an analyzer plugin (`analysis_server_plugin`). First rule, `fluxy_own_unsupported` (warning): `own(x)` with a type `own()` cannot dispose (it throws when the controller starts), or `own(() => …)` meant as `onDispose`; quick fix to `onDispose(...)`. Second rule, `fluxy_worker_not_disposed` (warning): a field of a `State` or a Fluxy controller / service holding a `Worker`, `Workers` or `Effect` (or a collection of them) that nothing in the class disposes; workers created directly in a controller's `onInit` / `onReady`, or passed to `own()`, count as disposed. Quick fix: add the disposal to `dispose()` / `onClose()`, creating the method if needed. Third rule, `fluxy_rx_in_build` (warning): `.obs`, an Rx / `Computed` / `Effect` constructor, `effect()` or a worker (`ever`, `debounce` …) called directly in a `build` method or a builder closure (`Obx`, `FluxyX`, `FluxyBuilder`, or any closure taking a `BuildContext`), which makes a new one on every build; closures that run later (`onPressed`), `x ??= 0.obs` and `ObxValue`'s initial data are not reported. Fourth rule, `fluxy_in_place_edit` (warning): an assignment, `++` / `--` or List / Map / Set edit on an object read out of an Rx (`rows[i]['qty'] = 3`, `rows[i].tags.add(t)`, `rows.value.add(x)`, `map.peek[k] = v`), which does not notify; writes through the Rx itself and to an Rx inside an item are fine, test/ is skipped. Quick fixes: `rows.patch(i, {k: v})` and `doc.setIn([a, b, c], v)` where the shape fits. Fifth rule, `fluxy_discarded_worker` (lint, off until enabled under `diagnostics:`): a statement throwing away the `Worker` / `Effect` of `ever` … `watchRx` / `effect`, or an Rx `listen()` subscription; workers / effects made directly in a controller's `onInit` / `onReady` are not reported (subscriptions are). Quick fix in a controller: `own(...)`. Docs in `packages/fluxy_lints/README.md`; CI analyzes `example/` with the plugin on.
+- v1.8.0: new package `fluxy_lints`, an analyzer plugin (`analysis_server_plugin`; apps enable it under `plugins:` in `analysis_options.yaml`, see its README). First rule, `fluxy_own_unsupported` (warning): `own(x)` with a type `own()` cannot dispose (it throws when the controller starts), or `own(() => …)` meant as `onDispose`; quick fix to `onDispose(...)`. Second rule, `fluxy_worker_not_disposed` (warning): a field of a `State` or a Fluxy controller / service holding a `Worker`, `Workers` or `Effect` (or a collection of them) that nothing in the class disposes; workers created directly in a controller's `onInit` / `onReady`, or passed to `own()`, count as disposed. Quick fix: add the disposal to `dispose()` / `onClose()`, creating the method if needed. Third rule, `fluxy_rx_in_build` (warning): `.obs`, an Rx / `Computed` / `Effect` constructor, `effect()` or a worker (`ever`, `debounce` …) called directly in a `build` method or a builder closure (`Obx`, `FluxyX`, `FluxyBuilder`, or any closure taking a `BuildContext`), which makes a new one on every build; closures that run later (`onPressed`), `x ??= 0.obs` and `ObxValue`'s initial data are not reported. Fourth rule, `fluxy_in_place_edit` (warning): an assignment, `++` / `--` or List / Map / Set edit on an object read out of an Rx (`rows[i]['qty'] = 3`, `rows[i].tags.add(t)`, `rows.value.add(x)`, `map.peek[k] = v`), which does not notify; writes through the Rx itself and to an Rx inside an item are fine, test/ is skipped. Quick fixes: `rows.patch(i, {k: v})` and `doc.setIn([a, b, c], v)` where the shape fits. Fifth rule, `fluxy_discarded_worker` (lint, off until enabled under `diagnostics:`): a statement throwing away the `Worker` / `Effect` of `ever` … `watchRx` / `effect`, or an Rx `listen()` subscription; workers / effects made directly in a controller's `onInit` / `onReady` are not reported (subscriptions are). Quick fix in a controller: `own(...)`. Docs in `packages/fluxy_lints/README.md`; CI analyzes `example/` with the plugin on.
 ## Tests
 
 Each package has its own tests in `packages/*/test`; CI (`.github/workflows/main.yml`) runs `flutter analyze` and `flutter test` in every package (`dart test` in the plain Dart `fluxy_lints`), so no package can reach outside its listed dependencies. In fluxy_state alone, reset with `Fluxy.resetInstance()`; `Fluxy.reset()` (state and translations) is in fluxy_nav.
