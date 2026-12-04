@@ -221,6 +221,19 @@ class FluxyDelegate extends RouterDelegate<Uri>
     for (final e in next.entries) {
       if (!before.contains(e.token)) _call(e.page.onEnter, e);
     }
+    final newTop = next.top;
+    final oldTop = previous.top;
+    if (!_platformChange &&
+        newTop != null &&
+        oldTop != null &&
+        !before.contains(newTop.token) &&
+        kept.contains(oldTop.token) &&
+        newTop.location == oldTop.location) {
+      // A page pushed at the address already shown: the router would
+      // replace the browser's history entry, as the address didn't change.
+      _pushHistoryEntry = true;
+    }
+    _platformChange = false;
     if (notify) _notify();
   }
 
@@ -240,20 +253,85 @@ class FluxyDelegate extends RouterDelegate<Uri>
 
   bool _notifyScheduled = false;
 
+  /// Set by [setNewRoutePath]: the platform asked for this change (browser
+  /// back / forward, a typed URL), so the router must not add a history
+  /// entry for it.
+  bool _platformChange = false;
+
+  /// Set by [_commit] when the next report must add a browser history
+  /// entry although the address is the same.
+  bool _pushHistoryEntry = false;
+
   /// Tells the router, or, while a frame is being built (a navigation
   /// called from a build method), right after that frame.
   void _notify() {
     if (SchedulerBinding.instance.schedulerPhase !=
         SchedulerPhase.persistentCallbacks) {
-      notifyListeners();
+      _tellRouter();
       return;
     }
     if (_notifyScheduled) return;
     _notifyScheduled = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _notifyScheduled = false;
-      notifyListeners();
+      _tellRouter();
     });
+  }
+
+  void _tellRouter() {
+    final push = _pushHistoryEntry;
+    _pushHistoryEntry = false;
+    final context = push ? navigatorKey.currentContext : null;
+    if (context != null && Router.maybeOf(context) != null) {
+      Router.navigate(context, notifyListeners);
+    } else {
+      notifyListeners();
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Browser history
+
+  /// Tells this delegate's history ids from a previous run of the app (a
+  /// reloaded web page keeps its history states).
+  final String _session = DateTime.now().microsecondsSinceEpoch.toRadixString(
+    36,
+  );
+  int _lastHistoryId = 0;
+  final _historyIds = Expando<int>('history id');
+
+  String _historyId(NavEntry entry) =>
+      '$_session:${_historyIds[entry.token] ??= ++_lastHistoryId}';
+
+  Object? _arrivedHistoryState;
+
+  /// The state the router stores with the top page's address in the
+  /// browser history: which entry of the stack it is, so that browser back /
+  /// forward finds that page even when another one has the same address.
+  /// Null when [configuration] isn't the top page's address.
+  Object? historyStateFor(Uri configuration) {
+    final top = _stack.top;
+    if (top == null || top.match.uri != configuration) return null;
+    return <String, Object?>{'fluxy': _historyId(top)};
+  }
+
+  /// Called by [FluxyInformationParser] with the state the platform gave
+  /// with the address it's about to open (see [historyStateFor]); used by
+  /// the next [setNewRoutePath].
+  void historyStateArrived(Object? state) => _arrivedHistoryState = state;
+
+  NavEntry? _entryOfHistoryState(Object? state, Uri configuration) {
+    if (state is! Map) return null;
+    final id = state['fluxy'];
+    if (id is! String) return null;
+    for (final e in _stack.entries.reversed) {
+      if (_historyIds[e.token] != null &&
+          _historyId(e) == id &&
+          e.match.uri == configuration) {
+        return e;
+      }
+    }
+    return null;
   }
 
   /// Runs [change] in the queue, synchronously when it's idle.
@@ -577,16 +655,28 @@ class FluxyDelegate extends RouterDelegate<Uri>
   ///
   /// An address already on the stack is gone back to: the entries above it
   /// leave (their futures complete with null) and its page keeps its state,
-  /// so browser back pops instead of reordering the history. Other
-  /// addresses are pushed.
+  /// so browser back pops instead of reordering the history. When the
+  /// browser gives back the history state [historyStateFor] stored, that
+  /// exact entry is gone back to, even if another one has the same address.
+  /// Other addresses are pushed.
   @override
   Future<void> setNewRoutePath(Uri configuration) {
+    final state = _arrivedHistoryState;
+    _arrivedHistoryState = null;
     final result = _navigate(
-      () => _resolve<dynamic>(configuration.toString()),
-      (stack, entry) => stack.add(
-        entry,
-        mode: PreventDuplicateHandlingMode.popUntilOriginalRoute,
-      ),
+      () =>
+          _entryOfHistoryState(state, configuration) ??
+          _resolve<dynamic>(configuration.toString()),
+      (stack, entry) {
+        _platformChange = true;
+        if (stack.entries.any((e) => identical(e.token, entry.token))) {
+          return stack.popUntil((e) => identical(e.token, entry.token));
+        }
+        return stack.add(
+          entry,
+          mode: PreventDuplicateHandlingMode.popUntilOriginalRoute,
+        );
+      },
     );
     if (result is Future<NavEntry?>) return result;
     return SynchronousFuture<void>(null);

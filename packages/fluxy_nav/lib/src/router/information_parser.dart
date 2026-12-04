@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:fluxy_core/fluxy_core.dart';
 
+import 'fluxy_delegate.dart';
+
 /// Turns the platform's route information (the URL on the web, the
 /// initial route elsewhere) into the address the [FluxyDelegate] opens.
 class FluxyInformationParser extends RouteInformationParser<Uri> {
@@ -27,9 +29,15 @@ class FluxyInformationParser extends RouteInformationParser<Uri> {
   /// use `FluxyApp(redirect: ...)`, which also sees the first address.
   final bool redirectRootToInitialRoute;
 
+  /// The delegate whose history states this parser passes on (see
+  /// [FluxyDelegate.historyStateFor]). `FluxyApp` sets it to its delegate.
+  /// Without it, browser back / forward is matched by address only.
+  FluxyDelegate? delegate;
+
   FluxyInformationParser({
     this.initialRoute = '/',
     this.redirectRootToInitialRoute = false,
+    this.delegate,
   }) {
     Fluxy.log('FluxyInformationParser is created !');
   }
@@ -38,6 +46,7 @@ class FluxyInformationParser extends RouteInformationParser<Uri> {
   SynchronousFuture<Uri> parseRouteInformation(
     RouteInformation routeInformation,
   ) {
+    delegate?.historyStateArrived(routeInformation.state);
     final uri = routeInformation.uri;
     var location = uri.toString();
     if (location.isEmpty ||
@@ -50,6 +59,9 @@ class FluxyInformationParser extends RouteInformationParser<Uri> {
 
   @override
   RouteInformation restoreRouteInformation(Uri configuration) {
-    return RouteInformation(uri: configuration);
+    return RouteInformation(
+      uri: configuration,
+      state: delegate?.historyStateFor(configuration),
+    );
   }
 }

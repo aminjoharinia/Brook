@@ -421,10 +421,58 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
     }
   }
 
+  bool _routingReportScheduled = false;
+  bool _stackChanged = false;
+  int _overlaysReported = 0;
+  Routing? _lastRouting;
+
+  void _onStackChange() {
+    _stackChanged = true;
+    _scheduleRoutingReport();
+  }
+
+  void _onOverlayChange() => _scheduleRoutingReport();
+
+  /// Reports once the navigator has applied the change (after the frame), so
+  /// `route` is the route now on top, and several notifications of one
+  /// change (a page and the dialogs closed with it) make one report.
+  void _scheduleRoutingReport() {
+    if (_routingReportScheduled) return;
+    _routingReportScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _routingReportScheduled = false;
+      if (mounted) _reportRouting();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   void _reportRouting() {
     final delegate = config.routerDelegate;
-    if (delegate is FluxyDelegate) config.routingCallback?.call(delegate.routing);
+    if (delegate is! FluxyDelegate) return;
+    final routing = delegate.routing;
+    final overlays = FluxyOverlays.dialogs + FluxyOverlays.bottomSheets;
+    if (!_stackChanged && overlays != _overlaysReported) {
+      // Only a dialog or sheet opened or closed: the page stayed.
+      routing.isBack = overlays < _overlaysReported;
+      routing.removed = '';
+    }
+    _stackChanged = false;
+    _overlaysReported = overlays;
+    final last = _lastRouting;
+    if (last != null && _sameRouting(last, routing)) return;
+    _lastRouting = routing;
+    config.routingCallback?.call(routing);
   }
+
+  static bool _sameRouting(Routing a, Routing b) =>
+      a.current == b.current &&
+      a.previous == b.previous &&
+      a.removed == b.removed &&
+      a.isBack == b.isBack &&
+      a.isDialog == b.isDialog &&
+      a.isBottomSheet == b.isBottomSheet &&
+      identical(a.route, b.route) &&
+      identical(a.args, b.args);
 
   /// Tears down what the app itself set up: its navigator (pages close their
   /// scopes with their routes), overlays, snackbars and listeners.
@@ -435,8 +483,8 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
   /// find them, as in GetX 4. Tests clear everything with `Fluxy.reset()`.
   void onClose() {
     _home.dispose();
-    config.routerDelegate?.removeListener(_reportRouting);
-    FluxyOverlays.changes.removeListener(_reportRouting);
+    config.routerDelegate?.removeListener(_onStackChange);
+    FluxyOverlays.changes.removeListener(_onOverlayChange);
     // A FluxyApp replaced by another one (a new key in the same place, as in
     // a test pumping a fresh app) is disposed after the new one has mounted:
     // the shared root and overlay count are the new app's by then.
@@ -489,8 +537,8 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
     // routingCallback hears about page changes and overlays opening or
     // closing, whether FluxyRoot made the delegate or the app passed its own.
     if (config.routingCallback != null) {
-      config.routerDelegate!.addListener(_reportRouting);
-      FluxyOverlays.changes.addListener(_reportRouting);
+      config.routerDelegate!.addListener(_onStackChange);
+      FluxyOverlays.changes.addListener(_onOverlayChange);
     }
 
     if (config.routeInformationParser == null) {
@@ -504,6 +552,13 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
 
       config =
           config.copyWith(routeInformationParser: newRouteInformationParser);
+    }
+
+    final parser = config.routeInformationParser;
+    if (parser is FluxyInformationParser &&
+        parser.delegate == null &&
+        delegate is FluxyDelegate) {
+      parser.delegate = delegate;
     }
 
     if (config.locale != null) {
