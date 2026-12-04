@@ -10,7 +10,7 @@ plugins:
   fluxy_lints:
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v1.8.2
+      ref: v1.8.3
       path: packages/fluxy_lints
     diagnostics:
       fluxy_discarded_worker: true   # the one opt-in rule
