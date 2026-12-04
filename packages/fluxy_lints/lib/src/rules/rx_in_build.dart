@@ -156,7 +156,8 @@ String? buildContextOf(AstNode node) {
 }
 
 /// `ObxValue(builder, data)`: the second argument is its documented
-/// initial state.
+/// initial state; the widget keeps the first one it gets, so a new one made
+/// on a later build is dropped.
 bool _isObxValueData(AstNode node) {
   final list = node.parent;
   if (list is! ArgumentList || node is NamedArgument) return false;

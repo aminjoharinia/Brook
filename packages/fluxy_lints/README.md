@@ -68,7 +68,7 @@ class _PageState extends State<Page> {
 
 ### fluxy_rx_in_build
 
-`.obs`, an Rx / `Computed` / `Effect` constructor, `effect()` or a worker called directly in a `build` method or a builder closure (`Obx`, `FluxyX`, `FluxyBuilder`, or any closure taking a `BuildContext`, like a bottom sheet's `builder`) makes a new one on every build: its value starts over, and workers pile up. Closures that run later (`onPressed`), `x ??= 0.obs` and `ObxValue`'s initial data are not reported.
+`.obs`, an Rx / `Computed` / `Effect` constructor, `effect()` or a worker called directly in a `build` method or a builder closure (`Obx`, `FluxyX`, `FluxyBuilder`, or any closure taking a `BuildContext`, like a bottom sheet's `builder`) makes a new one on every build: its value starts over, and workers pile up. Closures that run later (`onPressed`), `x ??= 0.obs` and `ObxValue`'s initial data (the widget keeps the first one) are not reported.
 
 ```dart
 Widget build(BuildContext context) {
