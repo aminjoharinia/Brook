@@ -134,7 +134,8 @@ class FluxyXState<T extends FluxyLifeCycleMixin> extends State<FluxyX<T>> {
   }
 
   final disposers = <Disposer>[];
-  late final subscriptions = TrackedSources()..listen(_update);
+  late final subscriptions = TrackedSources()
+    ..listen(_update, versions: false);
   late final _notifyData = NotifyData(
       disposers: disposers, subscriptions: subscriptions, updater: _update);
 

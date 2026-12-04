@@ -144,9 +144,15 @@ mixin ListNotifierSingleMixin on Listenable {
   @protected
   @pragma('vm:prefer-inline')
   void reportRead() {
-    // Outside an observer build there is nothing to record: one static
-    // field check, no call.
-    if (Notifier._notifyData != null) Notifier._readTracked(this);
+    // Inside a Computed / Effect / Obx run (the hot case): its tracker,
+    // read straight from one static field. Outside any observer there is
+    // nothing to record: two static field checks, no call.
+    final tracker = Notifier._tracker;
+    if (tracker != null) {
+      tracker._readFast(this);
+    } else if (Notifier._notifyData != null) {
+      Notifier._readUntrackedData(this);
+    }
   }
 
   @protected
@@ -777,8 +783,12 @@ abstract class ScheduledReaction {
 }
 
 class _Source {
-  _Source(this.notifier);
+  _Source(this.notifier) : derived = notifier._derived;
   final ListNotifierSingleMixin notifier;
+
+  /// The source is a derived value (`Computed`), kept here so a read can
+  /// tell without loading the source object.
+  final bool derived;
 
   /// [ListNotifierSingleMixin.reactiveVersion] when it was last read.
   int version = 0;
@@ -827,6 +837,29 @@ class TrackedSources extends ReadTracker {
   /// by position are stamped lazily, only when a read leaves the fast path.
   int _stamped = 0;
   bool _tracking = false;
+
+  /// While a run still reads in the last run's order: the length of
+  /// [_list]; otherwise 0. One compare in [_readFast] stands for "tracking,
+  /// no [_next] yet, and the cursor is inside the list".
+  int _fastLimit = 0;
+
+  /// Whether reads record a plain source's version (for [changed]). Off for
+  /// observers that never ask (`Obx`, `FluxyX`) and for a subscribed
+  /// `Computed` (a plain source that changes marks it stale; it asks only
+  /// [derivedChanged]). Skipping it means a read of a plain Rx does not
+  /// touch the Rx object at all: wide derived values read 1,000 of them.
+  bool _recordVersions = true;
+
+  /// False while the recorded versions may be out of date (they were not
+  /// recorded for a while): [changed] then answers true once.
+  bool _versionsKnown = true;
+
+  /// Stops / starts recording versions; see [_recordVersions].
+  set recordVersions(bool record) {
+    if (record == _recordVersions) return;
+    _recordVersions = record;
+    if (!record) _versionsKnown = false;
+  }
 
   /// Set once a run reads something out of the last run's order; from
   /// there it collects into a new list.
@@ -892,12 +925,13 @@ class TrackedSources extends ReadTracker {
   /// Whether a source read on the last run changed since.
   @pragma('vm:prefer-inline')
   bool get changed {
+    if (!_versionsKnown) return true;
     final list = _list;
     for (var i = 0; i < list.length; i++) {
       final source = list[i];
       final notifier = source.notifier;
       // A derived source brings itself up to date first (its getter).
-      final version = notifier._derived
+      final version = source.derived
           ? notifier.reactiveVersion
           : notifier._reactiveVersion;
       if (version != source.version) return true;
@@ -905,10 +939,31 @@ class TrackedSources extends ReadTracker {
     return false;
   }
 
-  /// Subscribes [listener] to every source, now and on later runs.
-  void listen(FluxyStateUpdate listener) {
+  /// Whether a derived source (`Computed`) read on the last run has a new
+  /// result; each one checked is brought up to date first, in read order,
+  /// up to the first that changed. For a subscribed `Computed`: a plain
+  /// source that changes marks it stale, so only derived ones are asked
+  /// (their versions are recorded even when [_recordVersions] is off).
+  @pragma('vm:prefer-inline')
+  bool get derivedChanged {
+    final list = _list;
+    for (var i = 0; i < list.length; i++) {
+      final source = list[i];
+      if (source.derived &&
+          source.notifier.reactiveVersion != source.version) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Subscribes [listener] to every source, now and on later runs. With
+  /// [versions] false, reads stop recording versions ([changed] is then
+  /// always true): for an observer that only needs to hear changes.
+  void listen(FluxyStateUpdate listener, {bool versions = true}) {
     if (isListening) return;
     _listener = listener;
+    if (!versions) recordVersions = false;
     _subscribeAll();
   }
 
@@ -969,6 +1024,7 @@ class TrackedSources extends ReadTracker {
     _stamped = 0;
     _next = null;
     _tracking = true;
+    _fastLimit = _list.length;
   }
 
   /// Stamps the sources matched by position so far with this run.
@@ -986,20 +1042,30 @@ class TrackedSources extends ReadTracker {
   /// else goes to [_read].
   @pragma('vm:prefer-inline')
   void _readFast(ListNotifierSingleMixin notifier) {
-    if (_next == null && _tracking) {
-      final list = _list;
-      final cursor = _cursor;
-      if (cursor < list.length) {
-        final source = list[cursor];
-        if (identical(source.notifier, notifier)) {
-          _cursor = cursor + 1;
+    final cursor = _cursor;
+    if (cursor < _fastLimit) {
+      final source = _list[cursor];
+      if (identical(source.notifier, notifier)) {
+        _cursor = cursor + 1;
+        // A plain source's version only when recorded at all (it is the one
+        // load that touches the source object); a derived one's always (see
+        // [derivedChanged]).
+        if (_recordVersions || source.derived) {
           source.version = notifier._reactiveVersion;
-          return;
         }
+        return;
       }
+    }
+    _readOffPath(notifier);
+  }
+
+  /// [_readFast] did not match the next source of the last run.
+  void _readOffPath(ListNotifierSingleMixin notifier) {
+    if (_next == null && _tracking) {
       // The source just matched, read again (a loop over a list's items):
       // already recorded this run.
-      if (cursor > 0 && identical(list[cursor - 1].notifier, notifier)) {
+      final cursor = _cursor;
+      if (cursor > 0 && identical(_list[cursor - 1].notifier, notifier)) {
         return;
       }
     }
@@ -1031,6 +1097,7 @@ class TrackedSources extends ReadTracker {
       final seen = _lookup(notifier);
       if (seen != null && seen.run == _run) return;
       next = _next = list.sublist(0, cursor);
+      _fastLimit = 0;
     }
     var source = _lookup(notifier);
     if (source == null) {
@@ -1057,6 +1124,8 @@ class TrackedSources extends ReadTracker {
   @override
   void _end() {
     _tracking = false;
+    _fastLimit = 0;
+    if (_recordVersions) _versionsKnown = true;
     final next = _next;
     final list = _list;
     if (next == null) {
@@ -1078,6 +1147,7 @@ class TrackedSources extends ReadTracker {
   @override
   void _abort() {
     _tracking = false;
+    _fastLimit = 0;
     final next = _next;
     // Still in the last run's order: every old source is kept anyway.
     if (next == null) return;

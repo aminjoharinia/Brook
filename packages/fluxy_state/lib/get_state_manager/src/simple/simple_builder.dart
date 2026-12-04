@@ -103,7 +103,7 @@ mixin StatelessObserverComponent on StatelessElement {
   /// Matched by position like a `Computed`'s sources: a rebuild that reads
   /// the same values in the same order costs no lookup and no allocation.
   late final TrackedSources subscriptions = TrackedSources()
-    ..listen(getUpdate);
+    ..listen(getUpdate, versions: false);
 
   /// Reused by every build.
   late final NotifyData _notifyData = NotifyData(

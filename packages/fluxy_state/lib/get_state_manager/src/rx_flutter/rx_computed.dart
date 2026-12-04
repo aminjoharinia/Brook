@@ -147,8 +147,11 @@ class Computed<T> extends ListNotifierSingle
       _state = _clean;
       try {
         // Only maybe stale: recompute if a Computed source really changed
-        // (checking it brings it up to date first).
-        if (state == _stale || !_hasRun || _sources.changed) _recompute();
+        // (checking it brings it up to date first). Plain sources are not
+        // asked: one that changed would have marked it stale.
+        if (state == _stale || !_hasRun || _sources.derivedChanged) {
+          _recompute();
+        }
       } catch (_) {
         _state = _stale;
         rethrow;
@@ -244,12 +247,16 @@ class Computed<T> extends ListNotifierSingle
     _subscribed = true;
     _state = _clean;
     _sources.listenAsDependent(this);
+    // Marked by every plain source from now on: only derived sources'
+    // versions are needed (see TrackedSources.derivedChanged).
+    _sources.recordVersions = false;
   }
 
   void _maybeSleep() {
     if (isDisposed || _hasSubscribers || !_subscribed) return;
     _sources.unlisten();
     _subscribed = false;
+    _sources.recordVersions = true;
     // Not told about changes any more: check the sources on the next read.
     _checkedAt = -1;
   }
