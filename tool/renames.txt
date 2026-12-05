@@ -34,14 +34,12 @@ GetTickerProviderStateMixin FluxyTickerProviderStateMixin
 GetSingleTickerProviderStateMixin FluxySingleTickerProviderStateMixin
 GetReactiveExt FluxyReactiveExt
 GetPlatform FluxyPlatform
-GetUtils FluxyUtils
 GetStringUtils FluxyStringUtils
 GetNumUtils FluxyNumUtils
 GetDurationUtils FluxyDurationUtils
 GetDynamicUtils FluxyDynamicUtils
 GetQueue FluxyQueue
 GetQueueCancelledException FluxyQueueCancelledException
-GetMicrotask FluxyMicrotask
 
 # Phase 3: the Fluxy object and navigation types.
 Get Fluxy

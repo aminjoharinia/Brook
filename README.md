@@ -119,14 +119,13 @@ Since v1.7.0 a language never turns the app right-to-left by itself (GetX flippe
 | `GetResponsiveMixin` | removed after v1.9.0: `ScreenTypeBuilder` |
 | `GetAnimatedBuilder`, `.fadeIn()` … | removed after v1.9.0: Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package |
 | `GetPlatform` | `FluxyPlatform` |
-| `GetUtils` | `FluxyUtils` |
+| `GetUtils` | removed after v1.9.0: the String extensions (`s.isEmail`, `s.camelCase` …) |
 | `GetStringUtils` | `FluxyStringUtils` |
 | `GetNumUtils` | `FluxyNumUtils` |
 | `GetDurationUtils` | `FluxyDurationUtils` |
 | `GetDynamicUtils` | `FluxyDynamicUtils` |
 | `GetQueue` | `FluxyQueue` |
 | `GetQueueCancelledException` | `FluxyQueueCancelledException` |
-| `GetMicrotask` | `FluxyMicrotask` |
 | `Get.until((route) => route.isFirst)` | `Fluxy.backToFirst()` (closes dialogs and sheets too; since v1.6.0) |
 | `Get.key.currentState` (null without an app) | `Fluxy.navigator` (null without an app; `Fluxy.key` throws there; since v1.6.0) |
 | automatic right-to-left for `fa` / `ar` / `he` / `ps` / `ur` | `FluxyApp(textDirection:)` / `directionFor:` (left-to-right otherwise; since v1.7.0) |

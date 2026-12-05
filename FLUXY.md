@@ -7,7 +7,7 @@ Fluxy is a fork of [GetX](https://github.com/jonataslaw/getx) (from commit `a294
 | [`fluxy_core`](packages/fluxy_core) | `Fluxy` object, logging, engine, `Equality` | — |
 | [`fluxy_state`](packages/fluxy_state) | Rx, `Obx`, `Computed`, `RxFuture`, controllers, workers, DI, copy-on-write edits | core |
 | [`fluxy_i18n`](packages/fluxy_i18n) | `Translations`, `.tr`, locale state | core, state |
-| [`fluxy_utils`](packages/fluxy_utils) | `FluxyPlatform`, validators, extensions, queue | core |
+| [`fluxy_utils`](packages/fluxy_utils) | string checks, duration / widget / context extensions, `FluxyPlatform`, queue | flutter, material_ui |
 | [`fluxy_nav`](packages/fluxy_nav) | router, `Fluxy.to/back`, dialogs, sheets, snackbars | core, state, i18n, utils |
 | [`fluxy_ui`](packages/fluxy_ui) | responsive layout by window size class, `context.hp`/`wp` | flutter only |
 | [`fluxy_lints`](packages/fluxy_lints) | analyzer plugin reporting Fluxy mistakes (enabled in `analysis_options.yaml`) | — (analyzer) |
@@ -214,6 +214,12 @@ fluxy_state:
   - Responsive layout reads the window through `MediaQuery`, so it rebuilds on resize and split screen: `context.screenType` (`watch` / `phone` / `tablet` / `desktop` from the window width), `context.responsive(phone: …, desktop: …)` and `ScreenTypeBuilder(phone: …, desktop: …)`, both falling back to the nearest smaller screen type, then the nearest larger (`responsiveValue` returned null on a phone given only tablet and desktop values). `ScreenBreakpoints` (300 / 600 / 1200 by default) can be changed for a subtree with `ScreenBreakpointsScope`. Removed: `FluxyResponsiveView`, `FluxyResponsiveMixin`, `ResponsiveScreen` (it kept a `BuildContext` in a mutable field), `ResponsiveScreenSettings`.
   - `50.0.hp` / `30.0.wp` (the raw window size, read without a context, so nothing rebuilt on resize) are `context.hp(50)` / `context.wp(30)`.
   - fluxy_ui depends on Flutter only (no fluxy_core, fluxy_state, fluxy_utils or material_ui).
+- Unreleased, fluxy_utils trimmed and fixed (breaking):
+  - The String extensions are the one API for the checks and conversions (`s.isEmail`, `s.camelCase` …); the `FluxyUtils` static class that mirrored them is removed. Patterns are compiled once instead of on every call. New `s.snakeCase`.
+  - Fixed: `isDateTime` accepts ISO 8601 without milliseconds (`2024-01-31`, `2024-01-31T10:00:00Z`, offsets) and rejects impossible dates (`2024-02-30`, hour 24); `camelCase` no longer throws on a leading separator.
+  - Removed: the CPF / CNPJ / SSN / passport checks, the file-type-by-extension checks (`isImageFileName`, `isPPTFileName` …), `isPalindrome`, `isOneAKind`, `isCurrency`, `isUsername`, `isNull` / `nil` / `isNullOrBlank`, the `isLength*` checks, `isLowerThan` / `isGreaterThan` / `isEqual` on num; `isBlank` / `printInfo` / `printError` (extensions on `dynamic`, so on every object); `firstWhereOrNull` (clashed with package:collection's; use `where(...).firstOrNull`) and `mapMany` (`expand`); `OptimizedListView` (never exported) and `FluxyMicrotask` (unused).
+  - `BuildContext`: the screen-size helpers (`isPhone`, `isTablet`, `isDesktop` (which was "1200 or narrower"), `isSmallTablet…`, `isLargeTablet…`, `showNavbar`, `responsiveValue`) are removed in favour of fluxy_ui's `context.screenType` / `context.responsive(...)`. The MediaQuery / Theme shortcuts stay.
+  - `FluxyPlatform` reads Flutter's `kIsWeb` / `defaultTargetPlatform` instead of `dart:io` and the browser's user agent, so tests can set it with `debugDefaultTargetPlatformOverride`; no `web` or fluxy_core dependency.
 
 ## Tests
 

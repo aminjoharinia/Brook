@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxy_utils/fluxy_utils.dart';
 
-
 void main() {
   testWidgets("context extensions match MediaQuery / Theme", (tester) async {
     await tester.pumpWidget(MaterialApp(home: Scaffold(body: Container())));
@@ -38,16 +37,8 @@ void main() {
     var width = mediaQuerySize.width;
     expect(width, context.width);
 
-    var isLargeTabletOrWider = (width >= 720);
-    expect(isLargeTabletOrWider, context.isLargeTabletOrWider);
-    var isPhoneOrLess = (width < 600);
-    expect(isPhoneOrLess, context.isPhoneOrLess);
     var isPortrait = orientation == Orientation.portrait;
     expect(isPortrait, context.isPortrait);
-    var isSmallTabletOrWider = (width >= 600);
-    expect(isSmallTabletOrWider, context.isSmallTabletOrWider);
-    var isTablet = isSmallTabletOrWider || isLargeTabletOrWider;
-    expect(isTablet, context.isSmallTabletOrWider);
     var mediaQueryPadding = mediaQuery.padding;
     expect(mediaQueryPadding, context.mediaQueryPadding);
     var mediaQueryViewInsets = mediaQuery.viewInsets;
@@ -60,8 +51,6 @@ void main() {
     var ratio = heightTransformer / widthTransformer;
     expect(ratio, context.ratio());
 
-    var showNavbar = (width > 800);
-    expect(showNavbar, context.showNavbar);
     var textScaleFactor = mediaQuery.textScaler;
     expect(textScaleFactor, context.textScaleFactor);
   });

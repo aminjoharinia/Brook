@@ -26,7 +26,7 @@ void main() {
         "    emm, lemme        think !",
         "Bro, $letters is a good word",
         "THIS IS A SENTENCE WITH ALL CAPITAL LETTERS",
-        ""
+        "",
       ];
       expect(text.capitalizeAllWordsFirstLetter(), "Oi");
       expect(digit.capitalizeAllWordsFirstLetter(), "5");
@@ -35,20 +35,34 @@ void main() {
       expect(numbers.capitalizeAllWordsFirstLetter(), "123");
       expect(letters.capitalizeAllWordsFirstLetter(), "Foo");
       expect(sentences[0].capitalizeAllWordsFirstLetter(), "Getx");
-      expect(sentences[1].capitalizeAllWordsFirstLetter(),
-          "This Is An Example Sentence");
-      expect(sentences[2].capitalizeAllWordsFirstLetter(),
-          "This Is An Example Sentence With A Number 5");
-      expect(sentences[3].capitalizeAllWordsFirstLetter(),
-          "This Is An Example Sentence With A Number 5 And A Special Character #");
-      expect(sentences[4].capitalizeAllWordsFirstLetter(),
-          "This Is An Example Sentence With A Number 5 And A Special Character # And B Letter C");
       expect(
-          sentences[5].capitalizeAllWordsFirstLetter(), "Emm, Lemme Think !");
-      expect(sentences[6].capitalizeAllWordsFirstLetter(),
-          "Bro, Foo Is A Good Word");
-      expect(sentences[7].capitalizeAllWordsFirstLetter(),
-          "This Is A Sentence With All Capital Letters");
+        sentences[1].capitalizeAllWordsFirstLetter(),
+        "This Is An Example Sentence",
+      );
+      expect(
+        sentences[2].capitalizeAllWordsFirstLetter(),
+        "This Is An Example Sentence With A Number 5",
+      );
+      expect(
+        sentences[3].capitalizeAllWordsFirstLetter(),
+        "This Is An Example Sentence With A Number 5 And A Special Character #",
+      );
+      expect(
+        sentences[4].capitalizeAllWordsFirstLetter(),
+        "This Is An Example Sentence With A Number 5 And A Special Character # And B Letter C",
+      );
+      expect(
+        sentences[5].capitalizeAllWordsFirstLetter(),
+        "Emm, Lemme Think !",
+      );
+      expect(
+        sentences[6].capitalizeAllWordsFirstLetter(),
+        "Bro, Foo Is A Good Word",
+      );
+      expect(
+        sentences[7].capitalizeAllWordsFirstLetter(),
+        "This Is A Sentence With All Capital Letters",
+      );
       expect(sentences[8].capitalizeAllWordsFirstLetter(), "");
     });
 
@@ -72,118 +86,6 @@ void main() {
       expect(trueString.isBool, true);
     });
 
-    test('var.isVectorFileName', () {
-      const path = "logo.svg";
-      const fullPath = "C:/Users/Getx/Documents/logo.svg";
-      expect(path.isVectorFileName, true);
-      expect(fullPath.isVectorFileName, true);
-      expect(alphaNumeric.isVectorFileName, false);
-    });
-
-    test('var.isImageFileName', () {
-      const jpgPath = "logo.jpg";
-      const jpegPath = "logo.jpeg";
-      const pngPath = "logo.png";
-      const gifPath = "logo.gif";
-      const bmpPath = "logo.bmp";
-      const svgPath = "logo.svg";
-
-      expect(jpgPath.isImageFileName, true);
-      expect(jpegPath.isImageFileName, true);
-      expect(pngPath.isImageFileName, true);
-      expect(gifPath.isImageFileName, true);
-      expect(bmpPath.isImageFileName, true);
-      expect(svgPath.isImageFileName, false);
-    });
-
-    test('var.isAudioFileName', () {
-      const mp3Path = "logo.mp3";
-      const wavPath = "logo.wav";
-      const wmaPath = "logo.wma";
-      const amrPath = "logo.amr";
-      const oggPath = "logo.ogg";
-      const svgPath = "logo.svg";
-
-      expect(mp3Path.isAudioFileName, true);
-      expect(wavPath.isAudioFileName, true);
-      expect(wmaPath.isAudioFileName, true);
-      expect(amrPath.isAudioFileName, true);
-      expect(oggPath.isAudioFileName, true);
-      expect(svgPath.isAudioFileName, false);
-    });
-
-    test('var.isVideoFileName', () {
-      const mp4Path = "logo.mp4";
-      const aviPath = "logo.avi";
-      const wmvPath = "logo.wmv";
-      const rmvbPath = "logo.rmvb";
-      const mpgPath = "logo.mpg";
-      const mpegPath = "logo.mpeg";
-      const threegpPath = "logo.3gp";
-      const svgPath = "logo.svg";
-
-      expect(mp4Path.isVideoFileName, true);
-      expect(aviPath.isVideoFileName, true);
-      expect(wmvPath.isVideoFileName, true);
-      expect(rmvbPath.isVideoFileName, true);
-      expect(mpgPath.isVideoFileName, true);
-      expect(mpegPath.isVideoFileName, true);
-      expect(threegpPath.isVideoFileName, true);
-      expect(svgPath.isAudioFileName, false);
-    });
-
-    test('var.isTxtFileName', () {
-      const txtPath = 'file.txt';
-      expect(txtPath.isTxtFileName, true);
-      expect(alphaNumeric.isTxtFileName, false);
-    });
-
-    test('var.isDocumentFileName', () {
-      const docPath = "file.doc";
-      const docxPath = "file.docx";
-
-      expect(docPath.isDocumentFileName, true);
-      expect(docxPath.isDocumentFileName, true);
-      expect(alphaNumeric.isDocumentFileName, false);
-    });
-
-    test('var.isExcelFileName', () {
-      const xlsPath = "file.xls";
-      const xlsxPath = "file.xlsx";
-
-      expect(xlsPath.isExcelFileName, true);
-      expect(xlsxPath.isExcelFileName, true);
-      expect(alphaNumeric.isExcelFileName, false);
-    });
-
-    test('var.isPPTFileName', () {
-      const pptPath = "file.ppt";
-      const pptxPath = "file.pptx";
-
-      expect(pptPath.isPPTFileName, true);
-      expect(pptxPath.isPPTFileName, true);
-      expect(alphaNumeric.isPPTFileName, false);
-    });
-
-    test('var.isAPKFileName', () {
-      const apkPath = "file.apk";
-
-      expect(apkPath.isAPKFileName, true);
-      expect(alphaNumeric.isAPKFileName, false);
-    });
-
-    test('var.isPDFFileName', () {
-      const pdfPath = "file.pdf";
-
-      expect(pdfPath.isPDFFileName, true);
-      expect(alphaNumeric.isPDFFileName, false);
-    });
-    test('var.isHTMLFileName', () {
-      const htmlPath = "file.html";
-
-      expect(htmlPath.isHTMLFileName, true);
-      expect(alphaNumeric.isHTMLFileName, false);
-    });
     test('var.isURL', () {
       // Url's generated in https://www.randomlists.com/urls
       final urls = [
@@ -288,7 +190,7 @@ void main() {
         '(31) 66557744',
         '(21) 946576541',
         '(11) 3432-3333',
-        '02131973585858'
+        '02131973585858',
       ];
 
       for (final phone in phoneNumbers) {
@@ -349,6 +251,11 @@ void main() {
         // print('testing $dateTime');
         expect(dateTime.isDateTime, true);
       }
+      expect('2024-01-01T10:00:00Z'.isDateTime, true);
+      expect('2024-01-31'.isDateTime, true);
+      expect('2024-13-45 99:99'.isDateTime, false);
+      expect('2024-02-30'.isDateTime, false);
+      expect('2024-01-31 24:00'.isDateTime, false);
       expect(alphaNumeric.isDateTime, false);
     });
     test('var.isMD5', () {
@@ -555,143 +462,6 @@ void main() {
 
       expect(alphaNumeric.isHexadecimal, false);
     });
-    test('var.isPalindrome', () {
-      final palindroms = [
-        'Anna',
-        'Civic',
-        'Kayak',
-        'Level',
-        'Madam',
-        'Mom',
-        'Noon',
-        'Racecar',
-        'Radar',
-        'Redder',
-        'Refer',
-        'Repaper',
-        'Don\'t nod.',
-        'I did, did I?',
-        'My gym',
-        'Red rum, sir, is murder',
-        'Step on no pets',
-        'Top spot',
-        'Was it a cat I saw?',
-        'Eva, can I see bees in a cave?',
-        'No lemon, no melon',
-        'A base do teto desaba.',
-        'A cara rajada da jararaca.',
-        'Acuda cadela da Leda caduca.',
-        'A dama admirou o rim da amada.',
-        'A Daniela ama a lei? Nada!',
-
-        // TODO make isPalindrome regex support UTF8 characters
-        // 'Adias a data da saída.',
-        // 'A diva em Argel alegra-me a vida.',
-        // 'A droga do dote é todo da gorda.',
-        // 'A gorda ama a droga.',
-        // 'A grama é amarga.',
-        // 'Aí, Lima falou: “Olá, família!”.',
-        // 'anã',
-        // 'anilina',
-        // 'ata',
-        // 'arara',
-        // 'asa',
-        // 'ele',
-        // 'esse',
-        // 'mamam',
-        // 'matam',
-        // 'metem',
-        // 'mirim',
-        // 'oco',
-        // 'omissíssimo',
-      ];
-      for (final palindrom in palindroms) {
-        // print("testing $palindrom");
-        expect(palindrom.isPalindrome, true);
-      }
-      expect(alphaNumeric.isPalindrome, false);
-    });
-    test('var.isPassport', () {
-      final passports = [
-        '12ss46',
-        'jdmg5dg',
-        '5f7fj5d7',
-        'w8a9s6f3z',
-      ];
-
-      for (final passport in passports) {
-        expect(passport.isPassport, true);
-      }
-
-      expect(specialCaracters.isPassport, false);
-    });
-
-    test('var.isCurrency', () {
-      final currencies = [
-        'R\$50.58',
-        '\$82.48',
-        '₩54.24',
-        '¥81.04',
-        '€4.06',
-        '₹37.40',
-        '₽18.12',
-        'fr95.15',
-        'R81.04',
-        '9.35USD',
-        '98.48AUD',
-        '29.20NZD',
-        '50.58CAD',
-        '82.48CHF',
-        '54.24GBP',
-        '81.04CNY',
-        '4.06EUR',
-        '37.40JPY',
-        '18.12IDR',
-        '95.15MXN',
-        '81.04NOK',
-        '9.35KRW',
-        '98.48TRY',
-        '29.20INR',
-      ];
-
-      for (final currency in currencies) {
-        // print('currency $currency');
-        expect(currency.isCurrency, true);
-      }
-
-      expect(specialCaracters.isCurrency, false);
-    });
-
-    test('var.isCpf', () {
-      final cpfs = [
-        '370.559.380-31',
-        '055.878.430-50',
-        '655.232.870-24',
-        '86497047000',
-        '12341309046',
-        '31496294033',
-      ];
-
-      for (final cpf in cpfs) {
-        expect(cpf.isCpf, true);
-      }
-
-      expect(specialCaracters.isCpf, false);
-    });
-    test('var.isCnpj', () {
-      final cnpjs = [
-        '11.066.893/0001-94',
-        '21.883.660/0001-38',
-        '59.705.218/0001-94',
-      ];
-
-      for (final cnpj in cnpjs) {
-        expect(cnpj.isCnpj, true);
-      }
-
-      expect(specialCaracters.isCnpj, false);
-    });
-
     test('var.isCaseInsensitiveContains(string)', () {
       const phrase = 'Back to Square One';
 
@@ -745,10 +515,7 @@ void main() {
 
     test('var.numericOnly()', () {
       expect('date: 2020/09/13, time: 00:00'.numericOnly(), '202009130000');
-      expect(
-        'and 1, and 2, and 1 2 3'.numericOnly(),
-        '12123',
-      );
+      expect('and 1, and 2, and 1 2 3'.numericOnly(), '12123');
       expect(''.numericOnly(), '');
     });
   });

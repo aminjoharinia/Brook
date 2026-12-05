@@ -1,25 +1,24 @@
-import 'platform_stub.dart'
-    if (dart.library.js_interop) 'platform_web.dart'
-    if (dart.library.io) 'platform_io.dart';
+import 'package:flutter/foundation.dart';
 
-// ignore: avoid_classes_with_only_static_members
-class FluxyPlatform {
-  static bool get isWeb => GeneralPlatform.isWeb;
+/// Which platform the app runs on, from Flutter's own [kIsWeb] and
+/// [defaultTargetPlatform]: on the web the OS is the browser's, and tests
+/// can set it with `debugDefaultTargetPlatformOverride`.
+abstract final class FluxyPlatform {
+  static bool get isWeb => kIsWeb;
 
-  static bool get isMacOS => GeneralPlatform.isMacOS;
+  static bool get isMacOS => defaultTargetPlatform == TargetPlatform.macOS;
 
-  static bool get isWindows => GeneralPlatform.isWindows;
+  static bool get isWindows => defaultTargetPlatform == TargetPlatform.windows;
 
-  static bool get isLinux => GeneralPlatform.isLinux;
+  static bool get isLinux => defaultTargetPlatform == TargetPlatform.linux;
 
-  static bool get isAndroid => GeneralPlatform.isAndroid;
+  static bool get isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
-  static bool get isIOS => GeneralPlatform.isIOS;
+  static bool get isIOS => defaultTargetPlatform == TargetPlatform.iOS;
 
-  static bool get isFuchsia => GeneralPlatform.isFuchsia;
+  static bool get isFuchsia => defaultTargetPlatform == TargetPlatform.fuchsia;
 
-  static bool get isMobile => FluxyPlatform.isIOS || FluxyPlatform.isAndroid;
+  static bool get isMobile => isIOS || isAndroid;
 
-  static bool get isDesktop =>
-      FluxyPlatform.isMacOS || FluxyPlatform.isWindows || FluxyPlatform.isLinux;
+  static bool get isDesktop => isMacOS || isWindows || isLinux;
 }

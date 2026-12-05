@@ -13,7 +13,7 @@ void main() {
     expect(Fluxy, isNotNull); // fluxy_core
     expect(0.obs, isA<RxInt>()); // fluxy_state
     expect('k'.tr, 'k'); // fluxy_i18n
-    expect(FluxyUtils.isEmail('a@b.io'), isTrue); // fluxy_utils
+    expect('a@b.io'.isEmail, isTrue); // fluxy_utils
     expect(FluxyPage(name: '/', page: () => const SizedBox()).name, '/'); // nav
     expect(ScreenType.values, isNotEmpty); // fluxy_ui
     expect(Fluxy.reset, isA<Function>()); // moved into fluxy_nav

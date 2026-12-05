@@ -1,17 +1,8 @@
 import 'dart:async';
 
-import '../utils/utils.dart';
-
 extension FluxyNumUtils on num {
-  bool isLowerThan(num b) => FluxyUtils.isLowerThan(this, b);
-
-  bool isGreaterThan(num b) => FluxyUtils.isGreaterThan(this, b);
-
-  bool isEqual(num b) => FluxyUtils.isEqual(this, b);
-
-  /// Utility to delay some callback (or code execution).
-  /// TODO: Add a separated implementation of delay() with the ability
-  /// to stop it.
+  /// Waits this many seconds, then runs [callback] (use a `Timer` for a
+  /// delay you can cancel).
   ///
   /// Sample:
   /// ```
@@ -24,8 +15,6 @@ extension FluxyNumUtils on num {
   ///   print('currently running callback 1.2sec');
   /// }
   ///```
-  Future delay([FutureOr Function()? callback]) async => Future.delayed(
-        Duration(milliseconds: (this * 1000).round()),
-        callback,
-      );
+  Future delay([FutureOr Function()? callback]) async =>
+      Future.delayed(Duration(milliseconds: (this * 1000).round()), callback);
 }

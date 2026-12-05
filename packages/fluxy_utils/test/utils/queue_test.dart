@@ -19,14 +19,16 @@ void main() {
     expect(log, [1, 2]);
   });
 
-  test('a job that throws an Error fails its future and the queue goes on',
-      () async {
-    final q = FluxyQueue();
-    final failed = q.add<void>(() async => throw StateError('boom'));
-    final next = q.add(() async => 7);
-    await expectLater(failed, throwsStateError);
-    expect(await next, 7);
-  });
+  test(
+    'a job that throws an Error fails its future and the queue goes on',
+    () async {
+      final q = FluxyQueue();
+      final failed = q.add<void>(() async => throw StateError('boom'));
+      final next = q.add(() async => 7);
+      await expectLater(failed, throwsStateError);
+      expect(await next, 7);
+    },
+  );
 
   test('a job that throws a non-Exception object fails its future', () async {
     final q = FluxyQueue();
@@ -50,8 +52,7 @@ void main() {
     expect(await q.add(() => 3), 3);
   });
 
-  test('cancelling a job nobody listens to is not an uncaught error',
-      () async {
+  test('cancelling a job nobody listens to is not an uncaught error', () async {
     final q = FluxyQueue();
     q.add(() => Future<void>.delayed(const Duration(milliseconds: 5)));
     q.add(() {});

@@ -22,7 +22,7 @@ class ProductsController extends FluxyController {
 
   @override
   void onClose() {
-    Fluxy.printInfo(info: 'Products: onClose');
+    Fluxy.log('Products: onClose');
     super.onClose();
   }
 }
