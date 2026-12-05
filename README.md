@@ -21,12 +21,12 @@ dependencies:
   fluxy:                   # everything
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v1.9.0
+      ref: v2.0.0
   # or one package:
   fluxy_state:
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v1.9.0
+      ref: v2.0.0
       path: packages/fluxy_state
 ```
 
@@ -101,8 +101,8 @@ Since v1.7.0 a language never turns the app right-to-left by itself (GetX flippe
 | `GetxServiceMixin` | `FluxyServiceMixin` |
 | `GetLifeCycleMixin` | `FluxyLifeCycleMixin` |
 | `GetView` | `FluxyView` |
-| `Bindings` | `Binding` (`dependencies()` returns a list of `Bind`s), or implement `BindingsInterface<void>` (removed after v1.9.0) |
-| `GetWidget` | removed after v1.9.0: `FluxyView` with a page binding, or `FluxyBuilder(init: …, global: false)` |
+| `Bindings` | `Binding` (`dependencies()` returns a list of `Bind`s), or implement `BindingsInterface<void>` (removed in v2.0.0) |
+| `GetWidget` | removed in v2.0.0: `FluxyView` with a page binding, or `FluxyBuilder(init: …, global: false)` |
 | `GetBuilder` | `FluxyBuilder` |
 | `GetControllerBuilder` | `FluxyControllerBuilder` |
 | `GetX` | `FluxyX` |
@@ -114,12 +114,12 @@ Since v1.7.0 a language never turns the app right-to-left by itself (GetX flippe
 | `GetTickerProviderStateMixin` | `FluxyTickerProviderStateMixin` |
 | `GetSingleTickerProviderStateMixin` | `FluxySingleTickerProviderStateMixin` |
 | `GetReactiveExt` | `FluxyReactiveExt` |
-| `GetResponsiveView` | removed after v1.9.0: `ScreenTypeBuilder` / `context.screenType` (controller through `Fluxy.find` or `FluxyView`) |
-| `GetResponsiveWidget` | removed after v1.9.0: `ScreenTypeBuilder` |
-| `GetResponsiveMixin` | removed after v1.9.0: `ScreenTypeBuilder` |
-| `GetAnimatedBuilder`, `.fadeIn()` … | removed after v1.9.0: Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package |
+| `GetResponsiveView` | removed in v2.0.0: `ScreenTypeBuilder` / `context.screenType` (controller through `Fluxy.find` or `FluxyView`) |
+| `GetResponsiveWidget` | removed in v2.0.0: `ScreenTypeBuilder` |
+| `GetResponsiveMixin` | removed in v2.0.0: `ScreenTypeBuilder` |
+| `GetAnimatedBuilder`, `.fadeIn()` … | removed in v2.0.0: Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package |
 | `GetPlatform` | `FluxyPlatform` |
-| `GetUtils` | removed after v1.9.0: the String extensions (`s.isEmail`, `s.camelCase` …) |
+| `GetUtils` | removed in v2.0.0: the String extensions (`s.isEmail`, `s.camelCase` …) |
 | `GetStringUtils` | `FluxyStringUtils` |
 | `GetNumUtils` | `FluxyNumUtils` |
 | `GetDurationUtils` | `FluxyDurationUtils` |
