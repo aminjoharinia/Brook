@@ -35,6 +35,39 @@ void main() {
     expect(find.byType(YourDialogWidget), findsOneWidget);
   });
 
+  testWidgets("defaultDialog's Cancel closes only its own dialog", (
+    tester,
+  ) async {
+    await tester.pumpWidget(Wrapper(child: Container()));
+    await tester.pump();
+
+    Fluxy.dialog(const YourDialogWidget());
+    await tester.pumpAndSettle();
+    Fluxy.defaultDialog(middleText: 'Sure?', textCancel: 'Cancel');
+    await tester.pumpAndSettle();
+    expect(find.text('Sure?'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sure?'), findsNothing);
+    expect(find.byType(YourDialogWidget), findsOneWidget);
+    expect(Fluxy.isDialogOpen, true);
+  });
+
+  test("Routing is a value: copyWith changes a copy, == compares", () {
+    const a = Routing(current: '/a', previous: '/', isBack: false);
+    final b = a.copyWith(isBack: true, removed: '/b');
+    expect(a.isBack, false);
+    expect(b.isBack, true);
+    expect(b.removed, '/b');
+    expect(b.current, '/a');
+    expect(b.copyWith(isBack: false, removed: ''), a);
+    expect(b.copyWith(isBack: false, removed: '').hashCode, a.hashCode);
+    expect(a.copyWith(args: 1).args, 1);
+    expect(a.copyWith(args: 1).copyWith(args: null).args, isNull);
+  });
+
   group("Get dialog close tests", () {
     /// Set up the test by opening a dialog and checking to ensure state is correct
     Future<void> setUpCloseTest(WidgetTester tester) async {

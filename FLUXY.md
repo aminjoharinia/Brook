@@ -199,6 +199,9 @@ fluxy_state:
   - fluxy_core, fluxy_state, fluxy_utils and fluxy_ui keep their files under `lib/src/` as fluxy_nav does since v1.2.0 (`get_core`, `get_rx`, `get_state_manager`, `get_utils`, `get_animations`, `get_responsive` are gone), with files named after what they hold (`fluxy_interface.dart`, `fluxy_main.dart`, `controllers.dart`, `fluxy_builder.dart`, `fluxy_view.dart`, `fluxy_x.dart`, `ticker_provider_mixin.dart`, `queue.dart` …). Each package's library file lists its exports; what each package exports is unchanged. Only code importing a `src` file directly (`package:fluxy_state/get_state_manager/src/...`) needs the new path.
   - `SingleGetTickerProviderMixin`, deprecated upstream and missed by the rename's phase 4, is removed: use `FluxySingleTickerProviderStateMixin`.
   - Error messages and doc comments no longer name GetX types (`GetSingleTickerProviderStateMixin`, `GetSnackbar`, `GetLifeCycle`, `GetQueueCancelledException`, "[Get] the improper use of a GetX"); private classes lose their `_Get` prefix. Comments that compare with GetX's behaviour stay.
+- Unreleased, the two TODOs left from upstream in fluxy_nav:
+  - `defaultDialog`'s Cancel button (with no `onCancel`) closes its own dialog, on whichever navigator it is on. It called `closeAllDialogs()`, which also closed the dialogs under it, and only on the root navigator.
+  - `Routing` is immutable: final fields, a `const` constructor, `copyWith`, and `==` / `hashCode` (same paths and flags, the same route and arguments objects). `update(fn)` is gone. `FluxyObserver` only logs: its `(routing, Routing)` constructor arguments, never used since v1.2.0 computes `Fluxy.routing` from the stack, are removed. An app that passed them (GetX's `GetObserver(callback, Get.routing)`) uses `FluxyApp(routingCallback:)` instead.
 
 ## Tests
 

@@ -136,31 +136,37 @@ extension ExtensionDialog on FluxyInterface {
     } else {
       if (leanCancel) {
         actions.add(
-          TextButton(
-            style: TextButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              shape: RoundedRectangleBorder(
-                side: BorderSide(
-                  color: buttonColor ?? theme.colorScheme.secondary,
-                  width: 2,
-                  style: BorderStyle.solid,
+          // Its own context: Cancel closes this dialog, on whichever
+          // navigator it is, and nothing under it.
+          Builder(
+            builder: (context) => TextButton(
+              style: TextButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
                 ),
-                borderRadius: BorderRadius.circular(radius),
+                shape: RoundedRectangleBorder(
+                  side: BorderSide(
+                    color: buttonColor ?? theme.colorScheme.secondary,
+                    width: 2,
+                    style: BorderStyle.solid,
+                  ),
+                  borderRadius: BorderRadius.circular(radius),
+                ),
               ),
-            ),
-            onPressed: () {
-              if (onCancel == null) {
-                //TODO: Close current dialog after api change
-                closeAllDialogs();
-              } else {
-                onCancel.call();
-              }
-            },
-            child: Text(
-              textCancel ?? "Cancel",
-              style: TextStyle(
-                color: cancelTextColor ?? theme.colorScheme.secondary,
+              onPressed: () {
+                if (onCancel == null) {
+                  Navigator.of(context).pop();
+                } else {
+                  onCancel.call();
+                }
+              },
+              child: Text(
+                textCancel ?? "Cancel",
+                style: TextStyle(
+                  color: cancelTextColor ?? theme.colorScheme.secondary,
+                ),
               ),
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
+
 import '../overlays/dialog_route.dart';
 
 /// Extracts the name of a route based on it's instance type
@@ -26,148 +27,82 @@ String? _extractRouteName(Route? route) {
   return null;
 }
 
+/// Logs page changes and overlays through [Fluxy.log]. [FluxyDelegate]
+/// always installs one, so apps don't add it.
+///
+/// It reports nothing else: where the app is comes from [Fluxy.routing]
+/// (read from the router's stack) and changes from
+/// `FluxyApp(routingCallback:)`.
 class FluxyObserver extends NavigatorObserver {
-  final Function(Routing?)? routing;
-
-  final Routing? _routeSend;
-
-  FluxyObserver([this.routing, this._routeSend]);
+  FluxyObserver();
 
   @override
   void didPop(Route route, Route? previousRoute) {
     super.didPop(route, previousRoute);
-    final currentRoute = _RouteData.ofRoute(route);
-    final newRoute = _RouteData.ofRoute(previousRoute);
-
-    if (currentRoute.isBottomSheet || currentRoute.isDialog) {
-      Fluxy.log("CLOSE ${currentRoute.name}");
-    } else if (currentRoute.isGetPageRoute) {
-      Fluxy.log("CLOSE TO ROUTE ${currentRoute.name}");
+    final closed = _RouteData.ofRoute(route);
+    if (closed.isBottomSheet || closed.isDialog) {
+      Fluxy.log("CLOSE ${closed.name}");
+    } else if (closed.isPageRoute) {
+      Fluxy.log("CLOSE TO ROUTE ${closed.name}");
     }
-
-    // Here we use a 'inverse didPush set', meaning that we use
-    // previous route instead of 'route' because this is
-    // a 'inverse push'
-    _routeSend?.update((value) {
-      // Only PageRoute is allowed to change current value
-      if (previousRoute is PageRoute) {
-        value.current = _extractRouteName(previousRoute) ?? '';
-        value.previous = newRoute.name ?? '';
-      } else if (value.previous.isNotEmpty) {
-        value.current = value.previous;
-      }
-
-      value.args = previousRoute?.settings.arguments;
-      value.route = previousRoute;
-      value.isBack = true;
-      value.removed = '';
-      value.isBottomSheet = newRoute.isBottomSheet;
-      value.isDialog = newRoute.isDialog;
-    });
-
-    routing?.call(_routeSend);
   }
 
   @override
   void didPush(Route route, Route? previousRoute) {
     super.didPush(route, previousRoute);
-    final newRoute = _RouteData.ofRoute(route);
-
-    if (newRoute.isBottomSheet || newRoute.isDialog) {
-      Fluxy.log("OPEN ${newRoute.name}");
-    } else if (newRoute.isGetPageRoute) {
-      Fluxy.log("GOING TO ROUTE ${newRoute.name}");
-    }
-
-    _routeSend?.update((value) {
-      if (route is PageRoute) {
-        value.current = newRoute.name ?? '';
-      }
-      final previousRouteName = _extractRouteName(previousRoute);
-      if (previousRouteName != null) {
-        value.previous = previousRouteName;
-      }
-
-      value.args = route.settings.arguments;
-      value.route = route;
-      value.isBack = false;
-      value.removed = '';
-      value.isBottomSheet =
-          newRoute.isBottomSheet ? true : value.isBottomSheet ?? false;
-      value.isDialog = newRoute.isDialog ? true : value.isDialog ?? false;
-    });
-
-    if (routing != null) {
-      routing!(_routeSend);
+    final opened = _RouteData.ofRoute(route);
+    if (opened.isBottomSheet || opened.isDialog) {
+      Fluxy.log("OPEN ${opened.name}");
+    } else if (opened.isPageRoute) {
+      Fluxy.log("GOING TO ROUTE ${opened.name}");
     }
   }
 
   @override
   void didRemove(Route route, Route? previousRoute) {
     super.didRemove(route, previousRoute);
-    final routeName = _extractRouteName(route);
-    final currentRoute = _RouteData.ofRoute(route);
-    final previousRouteName = _extractRouteName(previousRoute);
-
-    Fluxy.log("REMOVING ROUTE $routeName");
-    Fluxy.log("PREVIOUS ROUTE $previousRouteName");
-
-    _routeSend?.update((value) {
-      value.route = previousRoute;
-      value.isBack = false;
-      value.removed = routeName ?? '';
-      value.previous = previousRouteName ?? '';
-      value.isBottomSheet =
-          currentRoute.isBottomSheet ? false : value.isBottomSheet;
-      value.isDialog = currentRoute.isDialog ? false : value.isDialog;
-    });
-
-    routing?.call(_routeSend);
+    Fluxy.log("REMOVING ROUTE ${_extractRouteName(route)}");
+    Fluxy.log("PREVIOUS ROUTE ${_extractRouteName(previousRoute)}");
   }
 
   @override
   void didReplace({Route? newRoute, Route? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
-    final newName = _extractRouteName(newRoute);
-    final oldName = _extractRouteName(oldRoute);
-    final currentRoute = _RouteData.ofRoute(oldRoute);
-
-    Fluxy.log("REPLACE ROUTE $oldName");
-    Fluxy.log("NEW ROUTE $newName");
-
-
-    _routeSend?.update((value) {
-      // Only PageRoute is allowed to change current value
-      if (newRoute is PageRoute) {
-        value.current = newName ?? '';
-      }
-
-      value.args = newRoute?.settings.arguments;
-      value.route = newRoute;
-      value.isBack = false;
-      value.removed = '';
-      value.previous = oldName ?? '';
-      value.isBottomSheet =
-          currentRoute.isBottomSheet ? false : value.isBottomSheet;
-      value.isDialog = currentRoute.isDialog ? false : value.isDialog;
-    });
-
-    routing?.call(_routeSend);
+    Fluxy.log("REPLACE ROUTE ${_extractRouteName(oldRoute)}");
+    Fluxy.log("NEW ROUTE ${_extractRouteName(newRoute)}");
   }
 }
 
-//TODO: Use copyWith, and remove mutate variables
+/// Where the app is: a snapshot taken from the router's stack and the open
+/// overlays ([Fluxy.routing], `FluxyApp(routingCallback:)`). Immutable;
+/// [copyWith] makes a changed copy.
+@immutable
 class Routing {
-  String current;
-  String previous;
-  dynamic args;
-  String removed;
-  Route<dynamic>? route;
-  bool? isBack;
-  bool? isBottomSheet;
-  bool? isDialog;
+  /// Path of the top page (inside nested pages too).
+  final String current;
 
-  Routing({
+  /// Path of the page under it.
+  final String previous;
+
+  /// The top page's arguments.
+  final dynamic args;
+
+  /// Path of the page the last change removed, if any.
+  final String removed;
+
+  /// The navigator's top route: a page, or a dialog or sheet over it.
+  final Route<dynamic>? route;
+
+  /// Whether the last change went back (a pop, a dialog or sheet closed).
+  final bool? isBack;
+
+  /// Whether a bottom sheet is open.
+  final bool? isBottomSheet;
+
+  /// Whether a dialog is open.
+  final bool? isDialog;
+
+  const Routing({
     this.current = '',
     this.previous = '',
     this.args,
@@ -178,21 +113,65 @@ class Routing {
     this.isDialog,
   });
 
-  void update(void Function(Routing value) fn) {
-    fn(this);
-  }
+  Routing copyWith({
+    String? current,
+    String? previous,
+    Object? args = _keep,
+    String? removed,
+    Object? route = _keep,
+    bool? isBack,
+    bool? isBottomSheet,
+    bool? isDialog,
+  }) => Routing(
+    current: current ?? this.current,
+    previous: previous ?? this.previous,
+    args: identical(args, _keep) ? this.args : args,
+    removed: removed ?? this.removed,
+    route: identical(route, _keep) ? this.route : route as Route<dynamic>?,
+    isBack: isBack ?? this.isBack,
+    isBottomSheet: isBottomSheet ?? this.isBottomSheet,
+    isDialog: isDialog ?? this.isDialog,
+  );
+
+  static const _keep = Object();
+
+  /// Same place: equal paths and flags, the same route and arguments
+  /// objects.
+  @override
+  bool operator ==(Object other) =>
+      other is Routing &&
+      other.current == current &&
+      other.previous == previous &&
+      other.removed == removed &&
+      other.isBack == isBack &&
+      other.isDialog == isDialog &&
+      other.isBottomSheet == isBottomSheet &&
+      identical(other.route, route) &&
+      identical(other.args, args);
+
+  @override
+  int get hashCode => Object.hash(
+    current,
+    previous,
+    removed,
+    isBack,
+    isDialog,
+    isBottomSheet,
+    identityHashCode(route),
+    identityHashCode(args),
+  );
 }
 
 /// This is basically a util for rules about 'what a route is'
 class _RouteData {
-  final bool isGetPageRoute;
+  final bool isPageRoute;
   final bool isBottomSheet;
   final bool isDialog;
   final String? name;
 
   const _RouteData({
     required this.name,
-    required this.isGetPageRoute,
+    required this.isPageRoute,
     required this.isBottomSheet,
     required this.isDialog,
   });
@@ -200,7 +179,7 @@ class _RouteData {
   factory _RouteData.ofRoute(Route? route) {
     return _RouteData(
       name: _extractRouteName(route),
-      isGetPageRoute: route is FluxyPageRoute,
+      isPageRoute: route is FluxyPageRoute,
       isDialog: route is FluxyDialogRoute,
       isBottomSheet: route is FluxyModalBottomSheetRoute,
     );

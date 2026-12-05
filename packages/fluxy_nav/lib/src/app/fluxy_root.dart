@@ -449,30 +449,21 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
   void _reportRouting() {
     final delegate = config.routerDelegate;
     if (delegate is! FluxyDelegate) return;
-    final routing = delegate.routing;
+    var routing = delegate.routing;
     final overlays = FluxyOverlays.dialogs + FluxyOverlays.bottomSheets;
     if (!_stackChanged && overlays != _overlaysReported) {
       // Only a dialog or sheet opened or closed: the page stayed.
-      routing.isBack = overlays < _overlaysReported;
-      routing.removed = '';
+      routing = routing.copyWith(
+        isBack: overlays < _overlaysReported,
+        removed: '',
+      );
     }
     _stackChanged = false;
     _overlaysReported = overlays;
-    final last = _lastRouting;
-    if (last != null && _sameRouting(last, routing)) return;
+    if (_lastRouting == routing) return;
     _lastRouting = routing;
     config.routingCallback?.call(routing);
   }
-
-  static bool _sameRouting(Routing a, Routing b) =>
-      a.current == b.current &&
-      a.previous == b.previous &&
-      a.removed == b.removed &&
-      a.isBack == b.isBack &&
-      a.isDialog == b.isDialog &&
-      a.isBottomSheet == b.isBottomSheet &&
-      identical(a.route, b.route) &&
-      identical(a.args, b.args);
 
   /// Tears down what the app itself set up: its navigator (pages close their
   /// scopes with their routes), overlays, snackbars and listeners.
