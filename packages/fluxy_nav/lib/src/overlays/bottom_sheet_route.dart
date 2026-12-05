@@ -90,7 +90,7 @@ class FluxyModalBottomSheetRoute<T> extends PopupRoute<T>
       child: Padding(
         padding:
             EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: _GetModalBottomSheet<T>(
+        child: _FluxyModalBottomSheet<T>(
           route: this,
           backgroundColor: backgroundColor ??
               sheetTheme.modalBackgroundColor ??
@@ -109,8 +109,8 @@ class FluxyModalBottomSheetRoute<T> extends PopupRoute<T>
   }
 }
 
-class _GetModalBottomSheet<T> extends StatefulWidget {
-  const _GetModalBottomSheet({
+class _FluxyModalBottomSheet<T> extends StatefulWidget {
+  const _FluxyModalBottomSheet({
     super.key,
     this.route,
     this.backgroundColor,
@@ -131,10 +131,10 @@ class _GetModalBottomSheet<T> extends StatefulWidget {
   final bool enableDrag;
 
   @override
-  _GetModalBottomSheetState<T> createState() => _GetModalBottomSheetState<T>();
+  _FluxyModalBottomSheetState<T> createState() => _FluxyModalBottomSheetState<T>();
 }
 
-class _GetModalBottomSheetState<T> extends State<_GetModalBottomSheet<T>> {
+class _FluxyModalBottomSheetState<T> extends State<_FluxyModalBottomSheet<T>> {
   String _getRouteLabel(MaterialLocalizations localizations) {
     if ((Theme.of(context).platform == TargetPlatform.android) ||
         (Theme.of(context).platform == TargetPlatform.fuchsia)) {
@@ -167,7 +167,7 @@ class _GetModalBottomSheetState<T> extends State<_GetModalBottomSheet<T>> {
           explicitChildNodes: true,
           child: ClipRect(
             child: CustomSingleChildLayout(
-                delegate: _GetModalBottomSheetLayout(
+                delegate: _FluxyModalBottomSheetLayout(
                     animationValue, widget.isScrollControlled),
                 child: widget.isPersistent == false
                     ? BottomSheet(
@@ -208,8 +208,8 @@ class _GetModalBottomSheetState<T> extends State<_GetModalBottomSheet<T>> {
   }
 }
 
-class _GetPerModalBottomSheet<T> extends StatefulWidget {
-  const _GetPerModalBottomSheet({
+class _FluxyPerModalBottomSheet<T> extends StatefulWidget {
+  const _FluxyPerModalBottomSheet({
     super.key,
     this.route,
     this.isPersistent,
@@ -231,13 +231,13 @@ class _GetPerModalBottomSheet<T> extends StatefulWidget {
 
   @override
   // ignore: lines_longer_than_80_chars
-  _GetPerModalBottomSheetState<T> createState() =>
-      _GetPerModalBottomSheetState<T>();
+  _FluxyPerModalBottomSheetState<T> createState() =>
+      _FluxyPerModalBottomSheetState<T>();
 }
 
 // ignore: lines_longer_than_80_chars
-class _GetPerModalBottomSheetState<T>
-    extends State<_GetPerModalBottomSheet<T>> {
+class _FluxyPerModalBottomSheetState<T>
+    extends State<_FluxyPerModalBottomSheet<T>> {
   String _getRouteLabel(MaterialLocalizations localizations) {
     if ((Theme.of(context).platform == TargetPlatform.android) ||
         (Theme.of(context).platform == TargetPlatform.fuchsia)) {
@@ -270,7 +270,7 @@ class _GetPerModalBottomSheetState<T>
           explicitChildNodes: true,
           child: ClipRect(
             child: CustomSingleChildLayout(
-                delegate: _GetModalBottomSheetLayout(
+                delegate: _FluxyModalBottomSheetLayout(
                     animationValue, widget.isScrollControlled),
                 child: widget.isPersistent == false
                     ? BottomSheet(
@@ -311,8 +311,8 @@ class _GetPerModalBottomSheetState<T>
   }
 }
 
-class _GetModalBottomSheetLayout extends SingleChildLayoutDelegate {
-  _GetModalBottomSheetLayout(this.progress, this.isScrollControlled);
+class _FluxyModalBottomSheetLayout extends SingleChildLayoutDelegate {
+  _FluxyModalBottomSheetLayout(this.progress, this.isScrollControlled);
 
   final double progress;
   final bool isScrollControlled;
@@ -335,7 +335,7 @@ class _GetModalBottomSheetLayout extends SingleChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_GetModalBottomSheetLayout oldDelegate) {
+  bool shouldRelayout(_FluxyModalBottomSheetLayout oldDelegate) {
     return progress != oldDelegate.progress;
   }
 }

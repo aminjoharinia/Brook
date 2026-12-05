@@ -4,16 +4,16 @@ import 'package:flutter/foundation.dart';
 
 import 'package:fluxy_core/fluxy_core.dart';
 
-import '../../get_rx/src/rx_workers/rx_workers.dart';
-import '../../get_state_manager/src/rx_flutter/rx_computed.dart';
-import '../../get_state_manager/src/rx_flutter/rx_notifier.dart';
-import '../../get_state_manager/src/simple/list_notifier.dart';
-import '../../get_state_manager/src/simple/reactive_owner.dart';
+import '../rx/rx_workers/rx_workers.dart';
+import '../rx_flutter/rx_computed.dart';
+import '../rx_flutter/rx_notifier.dart';
+import '../simple/list_notifier.dart';
+import '../simple/reactive_owner.dart';
 
-/// The [GetLifeCycle]
+/// The [FluxyLifeCycleMixin]
 ///
 /// ```dart
-/// class SomeController with GetLifeCycle {
+/// class SomeController with FluxyLifeCycleMixin {
 ///   SomeController() {
 ///     configureLifeCycle();
 ///   }
@@ -135,7 +135,7 @@ mixin FluxyLifeCycleMixin {
 //     if (_initialized) {
 //       throw """You can only call configureLifeCycle once.
 // The proper place to insert it is in your class's constructor
-// that inherits GetLifeCycle.""";
+// that inherits FluxyLifeCycleMixin.""";
 //     }
 //   }
 }

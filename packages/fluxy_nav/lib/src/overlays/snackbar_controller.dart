@@ -60,8 +60,8 @@ class SnackbarController {
     await future;
   }
 
-  /// Adds GetSnackbar to a view queue.
-  /// Only one GetSnackbar will be displayed at a time, and this method returns
+  /// Adds FluxySnackBar to a view queue.
+  /// Only one FluxySnackBar will be displayed at a time, and this method returns
   /// a future to when the snackbar disappears.
   Future<void> show() {
     return FluxyRootState.controller.config.snackBarQueue.addJob(this);

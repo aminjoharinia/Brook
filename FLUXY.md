@@ -195,6 +195,10 @@ fluxy_state:
   - A `Computed` source is checked through a direct call (`DerivedValue.validatedVersion`, one implementation) instead of the virtual `reactiveVersion` getter: one call per level of a chain.
   - `Computed(fn, fixedSources: true)`: for a `Computed` that reads the same values on every run. Release builds track its first run only and compute untracked afterwards (wide derived 1.34 ms with it; GetX 4's hand-wired listeners: 1.26 ms). Debug builds keep tracking and throw a `StateError` at the read when a run reads different values.
   - Benchmark: the apps run with nothing on screen (`--hidden`: transparent click-through window, no Dock icon); `BENCH_ONLY` picks scenarios; `benchmark/ab.sh <ref>` runs the Fluxy app built from the working tree and from a ref alternately.
+- Unreleased, the rest of the move off GetX's layout and names:
+  - fluxy_core, fluxy_state, fluxy_utils and fluxy_ui keep their files under `lib/src/` as fluxy_nav does since v1.2.0 (`get_core`, `get_rx`, `get_state_manager`, `get_utils`, `get_animations`, `get_responsive` are gone), with files named after what they hold (`fluxy_interface.dart`, `fluxy_main.dart`, `controllers.dart`, `fluxy_builder.dart`, `fluxy_view.dart`, `fluxy_x.dart`, `ticker_provider_mixin.dart`, `queue.dart` …). Each package's library file lists its exports; what each package exports is unchanged. Only code importing a `src` file directly (`package:fluxy_state/get_state_manager/src/...`) needs the new path.
+  - `SingleGetTickerProviderMixin`, deprecated upstream and missed by the rename's phase 4, is removed: use `FluxySingleTickerProviderStateMixin`.
+  - Error messages and doc comments no longer name GetX types (`GetSingleTickerProviderStateMixin`, `GetSnackbar`, `GetLifeCycle`, `GetQueueCancelledException`, "[Get] the improper use of a GetX"); private classes lose their `_Get` prefix. Comments that compare with GetX's behaviour stay.
 
 ## Tests
 

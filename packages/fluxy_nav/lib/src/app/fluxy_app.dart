@@ -7,7 +7,7 @@ import 'package:fluxy_nav/fluxy_nav.dart';
 
 import 'fluxy_root.dart';
 
-/// A Material application configured for GetX navigation and route handling.
+/// A Material application configured for Fluxy navigation and route handling.
 ///
 /// Material types accepted by this widget, including [ThemeData] and
 /// [ThemeMode], come from `package:material_ui/material_ui.dart`. Applications
