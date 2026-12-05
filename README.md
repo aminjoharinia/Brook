@@ -21,12 +21,12 @@ dependencies:
   fluxy:                   # everything
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v1.8.3
+      ref: v1.9.0
   # or one package:
   fluxy_state:
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v1.8.3
+      ref: v1.9.0
       path: packages/fluxy_state
 ```
 

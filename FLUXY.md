@@ -22,7 +22,7 @@ Everything:
 fluxy:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v1.8.3
+    ref: v1.9.0
 ```
 
 Only one package (for example state management):
@@ -31,7 +31,7 @@ Only one package (for example state management):
 fluxy_state:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v1.8.3
+    ref: v1.9.0
     path: packages/fluxy_state
 ```
 
@@ -189,7 +189,7 @@ fluxy_state:
 - v1.8.3, two fluxy_state clean-ups:
   - `ObxValue` keeps the first `data` it gets for as long as it stays in the tree (it read `widget.data` on every build, so a parent rebuild with `false.obs` as data started the documented "local state" over). To switch to another Rx, give the widget a new `key`; the kept Rx is not closed when the widget leaves. Breaking only for code that passed a different Rx to the same `ObxValue` on purpose. `fluxy_rx_in_build` keeps not reporting `ObxValue`'s data, now with a reason.
   - fluxy_state no longer depends on `material_ui` (now a dev dependency, for its tests): it imports only `flutter/widgets`. The one Material widget it used, `obx()`'s default loading `CircularProgressIndicator`, is now `FluxyLoadingIndicator`, a turning arc drawn with plain widgets in the surrounding text color (exported; `color:` / `size:`). `StateExt.defaultOnLoading` sets what every `obx()` without `onLoading` shows (`StateExt.defaultOnLoading = () => const Center(child: CircularProgressIndicator());` puts Material's back). The root `fluxy` package still depends on `material_ui` through fluxy_nav / fluxy_ui.
-- Unreleased, faster derived values (release builds, Apple M4 Pro, against v1.8.3: wide derived 2.73 → 1.63 ms, deep chain 3.06 → 2.64 ms, batch 109 → 102 µs; the other scenarios and memory per value unchanged):
+- v1.9.0, faster derived values (release builds, Apple M4 Pro, against v1.8.3: wide derived 2.73 → 1.63 ms, deep chain 3.06 → 2.64 ms, batch 109 → 102 µs; the other scenarios and memory per value unchanged):
   - A tracked read checks one static field (the current tracker) and one limit (`_fastLimit`: still reading in the last run's order) instead of four conditions. A plain Rx's version is recorded only for those that compare versions (`Effect`, a `Computed` nobody subscribes to): a subscribed `Computed`, `Obx` and `FluxyX` are told about every change of a plain source, so they skip it, and a subscribed `Computed` that may be stale checks only its `Computed` sources. A `Computed` that went to sleep counts its recorded versions as unknown (one recompute on the next read).
   - A tracker with more than 4 sources keeps a fixed-length list of them, rebuilt only when the read order changes, so a read compares against it without loading the per-source record. Smaller trackers (an `Obx` reading a value or two) allocate nothing more.
   - A `Computed` source is checked through a direct call (`DerivedValue.validatedVersion`, one implementation) instead of the virtual `reactiveVersion` getter: one call per level of a chain.
