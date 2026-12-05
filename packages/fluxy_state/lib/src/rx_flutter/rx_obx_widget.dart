@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../rx/rx_types/rx_types.dart';
-import '../simple/simple_builder.dart';
+import 'obx_element.dart';
 
 typedef WidgetCallback = Widget Function();
 

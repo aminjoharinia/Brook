@@ -67,21 +67,6 @@ class FluxyResponsiveView<T> extends FluxyView<T> with FluxyResponsiveMixin {
   }) : screen = ResponsiveScreen(settings);
 }
 
-class FluxyResponsiveWidget<T extends FluxyLifeCycleMixin> extends FluxyWidget<T>
-    with FluxyResponsiveMixin {
-  @override
-  final bool alwaysUseBuilder;
-
-  @override
-  final ResponsiveScreen screen;
-
-  FluxyResponsiveWidget({
-    this.alwaysUseBuilder = false,
-    ResponsiveScreenSettings settings = const ResponsiveScreenSettings(),
-    super.key,
-  }) : screen = ResponsiveScreen(settings);
-}
-
 class ResponsiveScreenSettings {
   /// When the width is greater als this value
   /// the display will be set as [ScreenType.Desktop]

@@ -101,7 +101,7 @@ Since v1.7.0 a language never turns the app right-to-left by itself (GetX flippe
 | `GetxServiceMixin` | `FluxyServiceMixin` |
 | `GetLifeCycleMixin` | `FluxyLifeCycleMixin` |
 | `GetView` | `FluxyView` |
-| `GetWidget` | `FluxyWidget` |
+| `GetWidget` | removed after v1.9.0: `FluxyView` with a page binding, or `FluxyBuilder(init: …, global: false)` |
 | `GetBuilder` | `FluxyBuilder` |
 | `GetControllerBuilder` | `FluxyControllerBuilder` |
 | `GetX` | `FluxyX` |
@@ -114,7 +114,7 @@ Since v1.7.0 a language never turns the app right-to-left by itself (GetX flippe
 | `GetSingleTickerProviderStateMixin` | `FluxySingleTickerProviderStateMixin` |
 | `GetReactiveExt` | `FluxyReactiveExt` |
 | `GetResponsiveView` | `FluxyResponsiveView` |
-| `GetResponsiveWidget` | `FluxyResponsiveWidget` |
+| `GetResponsiveWidget` | removed after v1.9.0: `FluxyResponsiveView` |
 | `GetResponsiveMixin` | `FluxyResponsiveMixin` |
 | `GetAnimatedBuilder` | `FluxyAnimatedBuilder` |
 | `GetAnimatedBuilderState` | `FluxyAnimatedBuilderState` |

@@ -21,9 +21,6 @@ GetxService FluxyService
 GetxServiceMixin FluxyServiceMixin
 GetLifeCycleMixin FluxyLifeCycleMixin
 GetView FluxyView
-GetWidget FluxyWidget
-GetWidgetCache FluxyWidgetCache
-GetWidgetCacheElement FluxyWidgetCacheElement
 GetBuilder FluxyBuilder
 GetControllerBuilder FluxyControllerBuilder
 GetX FluxyX
@@ -37,7 +34,6 @@ GetTickerProviderStateMixin FluxyTickerProviderStateMixin
 GetSingleTickerProviderStateMixin FluxySingleTickerProviderStateMixin
 GetReactiveExt FluxyReactiveExt
 GetResponsiveView FluxyResponsiveView
-GetResponsiveWidget FluxyResponsiveWidget
 GetResponsiveMixin FluxyResponsiveMixin
 GetAnimatedBuilder FluxyAnimatedBuilder
 GetAnimatedBuilderState FluxyAnimatedBuilderState

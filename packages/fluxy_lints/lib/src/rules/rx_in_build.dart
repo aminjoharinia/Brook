@@ -23,8 +23,7 @@ const creatingFunctions = {
 
 /// Fluxy widgets whose builder closure runs on every build.
 const builderWidgets = {
-  'Obx', 'ObxValue', 'FluxyX', 'FluxyBuilder', 'MixinBuilder', //
-  'ValueBuilder',
+  'Obx', 'ObxValue', 'FluxyX', 'FluxyBuilder',
 };
 
 class RxInBuild extends AnalysisRule {

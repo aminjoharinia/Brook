@@ -43,14 +43,6 @@ transforms:
     changes:
       - kind: rename
         newName: 'FluxyView'
-  - title: "Rename to 'FluxyWidget'"
-    date: 2026-11-17
-    element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
-      typedef: 'GetWidget'
-    changes:
-      - kind: rename
-        newName: 'FluxyWidget'
   - title: "Rename to 'FluxyBuilder'"
     date: 2026-11-17
     element:
@@ -147,14 +139,6 @@ transforms:
     changes:
       - kind: rename
         newName: 'FluxyResponsiveView'
-  - title: "Rename to 'FluxyResponsiveWidget'"
-    date: 2026-11-17
-    element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
-      typedef: 'GetResponsiveWidget'
-    changes:
-      - kind: rename
-        newName: 'FluxyResponsiveWidget'
   - title: "Rename to 'FluxyResponsiveMixin'"
     date: 2026-11-17
     element:
