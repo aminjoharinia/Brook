@@ -58,7 +58,7 @@ class FluxySnackBar extends StatefulWidget {
   /// Check (this example)[https://github.com/flutter/flutter/blob/master/packages/flutter/lib/src/material/shadows.dart]
   final List<BoxShadow>? boxShadows;
 
-  /// Give to GetSnackbar a gradient background.
+  /// Give the FluxySnackBar a gradient background.
   /// It Makes [backgroundColor] be ignored.
   final Gradient? backgroundGradient;
 

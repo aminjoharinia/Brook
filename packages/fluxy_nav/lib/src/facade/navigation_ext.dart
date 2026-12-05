@@ -34,7 +34,7 @@ extension FluxyNavigationExt on FluxyInterface {
   ///
   /// If you're using the [BindingsInterface] api, you must define it here
   ///
-  /// By default, GetX will prevent you from push a route that you already in,
+  /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
   Future<T?>? to<T extends Object?>(
     Widget Function() page, {
@@ -85,7 +85,7 @@ extension FluxyNavigationExt on FluxyInterface {
   /// [id] is for when you are using nested navigation,
   /// as explained in documentation
   ///
-  /// By default, GetX will prevent you from push a route that you already in,
+  /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
   ///
   /// Note: Always put a slash on the route ('/page1'), to avoid unexpected errors
@@ -118,7 +118,7 @@ extension FluxyNavigationExt on FluxyInterface {
   /// [id] is for when you are using nested navigation,
   /// as explained in documentation
   ///
-  /// By default, GetX will prevent you from push a route that you already in,
+  /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
   ///
   /// Note: Always put a slash on the route ('/page1'), to avoid unexpected errors
@@ -347,7 +347,7 @@ extension FluxyNavigationExt on FluxyInterface {
   ///
   /// If you're using the [BindingsInterface] api, you must define it here
   ///
-  /// By default, GetX will prevent you from push a route that you already in,
+  /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
   Future<T?>? off<T>(
     Widget Function() page, {
@@ -418,7 +418,7 @@ extension FluxyNavigationExt on FluxyInterface {
   ///
   /// If you're using the [BindingsInterface] api, you must define it here
   ///
-  /// By default, GetX will prevent you from push a route that you already in,
+  /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
   Future<T?>? offAll<T>(
     Widget Function() page, {

@@ -752,7 +752,7 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
       key,
       () => FluxyDelegate(
         showHashOnUrl: true,
-        //debugLabel: 'Getx nested key: ${key.toString()}',
+        //debugLabel: 'Fluxy nested key: ${key.toString()}',
         pages: rootDelegate.routeTable.match(key).page?.children ?? [],
       ),
     );

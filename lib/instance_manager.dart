@@ -1,4 +1,4 @@
-/// Dependency injection ( Get.put / find ... ). Same as package:fluxy_state.
+/// Dependency injection ( Fluxy.put / find ... ). Same as package:fluxy_state.
 library;
 
 export 'package:fluxy_core/fluxy_core.dart';

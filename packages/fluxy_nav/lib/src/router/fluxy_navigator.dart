@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// A [Navigator] for GetX pages.
+/// A [Navigator] for Fluxy pages.
 ///
 /// It does **not** add a [HeroController] to its observers. A Navigator takes
 /// its hero controller from the closest [HeroControllerScope]:
@@ -60,10 +60,10 @@ class FluxyHeroScope extends StatefulWidget {
   final CreateRectTween? createRectTween;
 
   @override
-  State<FluxyHeroScope> createState() => _GetHeroScopeState();
+  State<FluxyHeroScope> createState() => _FluxyHeroScopeState();
 }
 
-class _GetHeroScopeState extends State<FluxyHeroScope> {
+class _FluxyHeroScopeState extends State<FluxyHeroScope> {
   HeroController? _controller;
 
   @override
