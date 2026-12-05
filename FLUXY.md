@@ -208,6 +208,7 @@ fluxy_state:
   - Removed `ValueBuilder` (use Flutter's `StatefulBuilder`, or `ObxValue` with a local Rx), `MixinBuilder` (it was not exported), and `MiniStream` / `MiniSubscription` / `FastList` / `Node` (`rx_stream`, unused, and they put generic names into every app).
   - The `Obx` element (`ObxElement`, `ObxStatelessWidget`, `StatelessObserverComponent`, `Observer`) lives in `rx_flutter/obx_element.dart` instead of `simple/simple_builder.dart`; exports unchanged.
   - `lib/fix_data.yaml` and `tool/renames.txt` no longer rename `GetWidget` / `GetResponsiveWidget` (the README's GetX table says what to use); `fluxy_rx_in_build` no longer lists the removed builders. `example_nav2`'s product page is a `FluxyView` over a page-scoped `Bind.lazyPut`.
+- Unreleased: `Bindings` (deprecated since the fork, missed by the rename's "no deprecated names") is removed, with the orphan `BindingBuilderCallback` typedef. Extend `Binding` (`List<Bind> dependencies()`), or implement `BindingsInterface<void>` for a binding that calls `Fluxy.put` itself.
 
 ## Tests
 

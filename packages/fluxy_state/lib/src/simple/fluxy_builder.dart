@@ -592,7 +592,7 @@ class BindError<T> extends Error {
 /// [Binding] should be extended.
 /// When using `FluxyApp`, all `FluxyPage`s and navigation
 /// methods (like Fluxy.to()) have a `binding` property that takes an
-/// instance of Bindings to manage the
+/// instance of [Binding] to manage the
 /// dependencies() (via Fluxy.put()) for the Route you are opening.
 // ignore: one_member_abstracts
 abstract class Binding extends BindingsInterface<List<Bind>> {}
