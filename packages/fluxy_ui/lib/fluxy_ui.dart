@@ -1,7 +1,6 @@
+/// Responsive layout: the window's [ScreenType] (`context.screenType`),
+/// `context.responsive(...)`, [ScreenTypeBuilder], [ScreenBreakpointsScope] and
+/// `context.hp` / `context.wp`.
 library;
 
-export 'src/animations/animated_builder.dart';
-export 'src/animations/animations.dart';
-export 'src/animations/extensions.dart';
 export 'src/responsive/responsive.dart';
-export 'src/responsive/size_percent_extension.dart';

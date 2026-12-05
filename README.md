@@ -9,7 +9,7 @@ Fluxy is a private fork of [GetX](https://github.com/jonataslaw/getx) (MIT), spl
 | `fluxy_i18n` | `Translations`, reactive `.tr`, `.trParams`, CLDR plurals (`trCount`), native digits, locale and direction state |
 | `fluxy_utils` | `FluxyPlatform`, validators, extensions, `FluxyQueue` |
 | `fluxy_nav` | `FluxyApp` / `FluxyCupertinoApp`, router, `Fluxy.to` / `back`, dialogs, sheets, snackbars |
-| `fluxy_ui` | responsive views, `hp` / `wp`, animation extensions |
+| `fluxy_ui` | responsive layout: `context.screenType`, `context.responsive(...)`, `ScreenTypeBuilder`, `context.hp` / `wp` |
 | `fluxy_lints` | analyzer plugin: undisposed workers, state made on every build, in-place edits an Rx never hears about |
 
 The root package `fluxy` re-exports everything (`import 'package:fluxy/fluxy.dart'`) except `fluxy_lints`, which apps enable in `analysis_options.yaml`. Up to v0.7.3 it was named `get` and used GetX's names; see [Coming from GetX](#coming-from-getx).
@@ -114,11 +114,10 @@ Since v1.7.0 a language never turns the app right-to-left by itself (GetX flippe
 | `GetTickerProviderStateMixin` | `FluxyTickerProviderStateMixin` |
 | `GetSingleTickerProviderStateMixin` | `FluxySingleTickerProviderStateMixin` |
 | `GetReactiveExt` | `FluxyReactiveExt` |
-| `GetResponsiveView` | `FluxyResponsiveView` |
-| `GetResponsiveWidget` | removed after v1.9.0: `FluxyResponsiveView` |
-| `GetResponsiveMixin` | `FluxyResponsiveMixin` |
-| `GetAnimatedBuilder` | `FluxyAnimatedBuilder` |
-| `GetAnimatedBuilderState` | `FluxyAnimatedBuilderState` |
+| `GetResponsiveView` | removed after v1.9.0: `ScreenTypeBuilder` / `context.screenType` (controller through `Fluxy.find` or `FluxyView`) |
+| `GetResponsiveWidget` | removed after v1.9.0: `ScreenTypeBuilder` |
+| `GetResponsiveMixin` | removed after v1.9.0: `ScreenTypeBuilder` |
+| `GetAnimatedBuilder`, `.fadeIn()` … | removed after v1.9.0: Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package |
 | `GetPlatform` | `FluxyPlatform` |
 | `GetUtils` | `FluxyUtils` |
 | `GetStringUtils` | `FluxyStringUtils` |

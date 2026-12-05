@@ -1,156 +1,134 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:fluxy_utils/fluxy_utils.dart';
-import 'package:fluxy_state/fluxy_state.dart';
+/// A window size class, from the width of the window the app is drawn in.
+enum ScreenType { watch, phone, tablet, desktop }
 
-mixin FluxyResponsiveMixin on Widget {
-  ResponsiveScreen get screen;
-  bool get alwaysUseBuilder;
+/// Where one [ScreenType] ends and the next begins, in logical pixels of
+/// window width. A width below [phone] is a watch, from [phone] a phone,
+/// from [tablet] a tablet, from [desktop] a desktop.
+@immutable
+class ScreenBreakpoints {
+  final double phone;
+  final double tablet;
+  final double desktop;
 
-  @protected
-  Widget build(BuildContext context) {
-    screen.context = context;
-    Widget? widget;
-    if (alwaysUseBuilder) {
-      widget = builder();
-      if (widget != null) return widget;
-    }
-    if (screen.isDesktop) {
-      widget = desktop() ?? widget;
-      if (widget != null) return widget;
-    }
-    if (screen.isTablet) {
-      widget = tablet() ?? desktop();
-      if (widget != null) return widget;
-    }
-    if (screen.isPhone) {
-      widget = phone() ?? tablet() ?? desktop();
-      if (widget != null) return widget;
-    }
-    return watch() ?? phone() ?? tablet() ?? desktop() ?? builder()!;
+  const ScreenBreakpoints({
+    this.phone = 300,
+    this.tablet = 600,
+    this.desktop = 1200,
+  }) : assert(phone <= tablet && tablet <= desktop);
+
+  ScreenType typeFor(double width) {
+    if (width >= desktop) return ScreenType.desktop;
+    if (width >= tablet) return ScreenType.tablet;
+    if (width >= phone) return ScreenType.phone;
+    return ScreenType.watch;
   }
 
-  Widget? builder() => null;
+  @override
+  bool operator ==(Object other) =>
+      other is ScreenBreakpoints &&
+      other.phone == phone &&
+      other.tablet == tablet &&
+      other.desktop == desktop;
 
-  Widget? desktop() => null;
-
-  Widget? phone() => null;
-
-  Widget? tablet() => null;
-
-  Widget? watch() => null;
+  @override
+  int get hashCode => Object.hash(phone, tablet, desktop);
 }
 
-/// Extend this widget to build responsive view.
-/// this widget contains the `screen` property that have all
-/// information about the screen size and type.
-/// You have two options to build it.
-/// 1- with `builder` method you return the widget to build.
-/// 2- with methods `desktop`, `tablet`,`phone`, `watch`. the specific
-/// method will be built when the screen type matches the method
-/// when the screen is [ScreenType.Tablet] the `tablet` method
-/// will be exuded and so on.
-/// Note if you use this method please set the
-/// property `alwaysUseBuilder` to false
-/// With `settings` property you can set the width limit for the screen types.
-class FluxyResponsiveView<T> extends FluxyView<T> with FluxyResponsiveMixin {
-  @override
-  final bool alwaysUseBuilder;
+/// Gives the widgets below it other [ScreenBreakpoints] than the defaults.
+class ScreenBreakpointsScope extends InheritedWidget {
+  final ScreenBreakpoints breakpoints;
 
-  @override
-  final ResponsiveScreen screen;
-
-  FluxyResponsiveView({
-    this.alwaysUseBuilder = false,
-    ResponsiveScreenSettings settings = const ResponsiveScreenSettings(),
+  const ScreenBreakpointsScope({
     super.key,
-  }) : screen = ResponsiveScreen(settings);
+    required this.breakpoints,
+    required super.child,
+  });
+
+  /// The nearest [ScreenBreakpointsScope]' value, or the defaults.
+  static ScreenBreakpoints of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ScreenBreakpointsScope>()
+          ?.breakpoints ??
+      const ScreenBreakpoints();
+
+  @override
+  bool updateShouldNotify(ScreenBreakpointsScope oldWidget) =>
+      breakpoints != oldWidget.breakpoints;
 }
 
-class ResponsiveScreenSettings {
-  /// When the width is greater als this value
-  /// the display will be set as [ScreenType.Desktop]
-  final double desktopChangePoint;
+/// Screen size helpers that read the window through [MediaQuery], so the
+/// widget calling them rebuilds when the window is resized or split.
+extension ResponsiveContext on BuildContext {
+  /// The [ScreenType] of the window's width, by the nearest [ScreenBreakpointsScope].
+  ScreenType get screenType =>
+      ScreenBreakpointsScope.of(this).typeFor(MediaQuery.sizeOf(this).width);
 
-  /// When the width is greater als this value
-  /// the display will be set as [ScreenType.Tablet]
-  /// or when width greater als [watchChangePoint] and smaller als this value
-  /// the display will be [ScreenType.Phone]
-  final double tabletChangePoint;
+  /// The value given for the current [screenType]. When that one is not
+  /// given: the nearest smaller screen type's value, then the nearest
+  /// larger one's. At least one value must be given.
+  T responsive<T>({T? watch, T? phone, T? tablet, T? desktop}) {
+    final values = [watch, phone, tablet, desktop];
+    assert(values.any((v) => v != null), 'responsive() needs a value');
+    return _pick(values, screenType.index) as T;
+  }
 
-  /// When the width is smaller als this value
-  /// the display will be set as [ScreenType.Watch]
-  /// or when width greater als this value and smaller als [tabletChangePoint]
-  /// the display will be [ScreenType.Phone]
-  final double watchChangePoint;
+  /// [percent] % of the window height: `context.hp(50)`.
+  double hp(num percent) => MediaQuery.sizeOf(this).height * percent / 100;
 
-  const ResponsiveScreenSettings(
-      {this.desktopChangePoint = 1200,
-      this.tabletChangePoint = 600,
-      this.watchChangePoint = 300});
+  /// [percent] % of the window width: `context.wp(30)`.
+  double wp(num percent) => MediaQuery.sizeOf(this).width * percent / 100;
 }
 
-class ResponsiveScreen {
-  late BuildContext context;
-  final ResponsiveScreenSettings settings;
+/// Builds the widget for the current [ScreenType].
+///
+/// When the builder for the current type is not given, the nearest smaller
+/// type's builder is used, then the nearest larger one's:
+///
+/// ```dart
+/// ScreenTypeBuilder(
+///   phone: (context) => const ListPage(),
+///   desktop: (context) => const ListAndDetailPage(),
+/// ) // a tablet gets ListPage, a watch ListPage too
+/// ```
+class ScreenTypeBuilder extends StatelessWidget {
+  final WidgetBuilder? watch;
+  final WidgetBuilder? phone;
+  final WidgetBuilder? tablet;
+  final WidgetBuilder? desktop;
 
-  late bool _isPlatformDesktop;
-  ResponsiveScreen(this.settings) {
-    _isPlatformDesktop = FluxyPlatform.isDesktop;
-  }
+  const ScreenTypeBuilder({
+    super.key,
+    this.watch,
+    this.phone,
+    this.tablet,
+    this.desktop,
+  }) : assert(
+         watch != null || phone != null || tablet != null || desktop != null,
+         'ScreenTypeBuilder needs a builder',
+       );
 
-  double get height => context.height;
-  double get width => context.width;
-
-  /// Is [screenType] [ScreenType.Desktop]
-  bool get isDesktop => (screenType == ScreenType.desktop);
-
-  /// Is [screenType] [ScreenType.Tablet]
-  bool get isTablet => (screenType == ScreenType.tablet);
-
-  /// Is [screenType] [ScreenType.Phone]
-  bool get isPhone => (screenType == ScreenType.phone);
-
-  /// Is [screenType] [ScreenType.Watch]
-  bool get isWatch => (screenType == ScreenType.watch);
-
-  double get _getDeviceWidth {
-    if (_isPlatformDesktop) {
-      return width;
-    }
-    return context.mediaQueryShortestSide;
-  }
-
-  ScreenType get screenType {
-    final deviceWidth = _getDeviceWidth;
-    if (deviceWidth >= settings.desktopChangePoint) return ScreenType.desktop;
-    if (deviceWidth >= settings.tabletChangePoint) return ScreenType.tablet;
-    if (deviceWidth < settings.watchChangePoint) return ScreenType.watch;
-    return ScreenType.phone;
-  }
-
-  /// Return widget according to screen type
-  /// if the [screenType] is [ScreenType.Desktop] and
-  /// `desktop` object is null the `tablet` object will be returned
-  /// and if `tablet` object is null the `mobile` object will be returned
-  /// and if `mobile` object is null the `watch` object will be returned
-  ///  also when it is null.
-  T? responsiveValue<T>({
-    T? mobile,
-    T? tablet,
-    T? desktop,
-    T? watch,
-  }) {
-    if (isDesktop && desktop != null) return desktop;
-    if (isTablet && tablet != null) return tablet;
-    if (isPhone && mobile != null) return mobile;
-    return watch;
+  @override
+  Widget build(BuildContext context) {
+    final builder = _pick([
+      watch,
+      phone,
+      tablet,
+      desktop,
+    ], context.screenType.index) as WidgetBuilder;
+    return builder(context);
   }
 }
 
-enum ScreenType {
-  watch,
-  phone,
-  tablet,
-  desktop,
+/// [values] in [ScreenType] order: the one at [index], else the nearest
+/// below it, else the nearest above it.
+Object? _pick(List<Object?> values, int index) {
+  for (var i = index; i >= 0; i--) {
+    if (values[i] != null) return values[i];
+  }
+  for (var i = index + 1; i < values.length; i++) {
+    if (values[i] != null) return values[i];
+  }
+  return null;
 }

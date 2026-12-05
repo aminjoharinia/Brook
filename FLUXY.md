@@ -9,7 +9,7 @@ Fluxy is a fork of [GetX](https://github.com/jonataslaw/getx) (from commit `a294
 | [`fluxy_i18n`](packages/fluxy_i18n) | `Translations`, `.tr`, locale state | core, state |
 | [`fluxy_utils`](packages/fluxy_utils) | `FluxyPlatform`, validators, extensions, queue | core |
 | [`fluxy_nav`](packages/fluxy_nav) | router, `Fluxy.to/back`, dialogs, sheets, snackbars | core, state, i18n, utils |
-| [`fluxy_ui`](packages/fluxy_ui) | responsive views, `hp`/`wp`, animations | core, state, utils |
+| [`fluxy_ui`](packages/fluxy_ui) | responsive layout by window size class, `context.hp`/`wp` | flutter only |
 | [`fluxy_lints`](packages/fluxy_lints) | analyzer plugin reporting Fluxy mistakes (enabled in `analysis_options.yaml`) | — (analyzer) |
 
 The root package `fluxy` re-exports all of them except `fluxy_lints`, which apps enable in `analysis_options.yaml`: `import 'package:fluxy/fluxy.dart'` (named `get`, with GetX's type names, up to v0.7.3; see the README's "Coming from GetX").
@@ -209,6 +209,11 @@ fluxy_state:
   - The `Obx` element (`ObxElement`, `ObxStatelessWidget`, `StatelessObserverComponent`, `Observer`) lives in `rx_flutter/obx_element.dart` instead of `simple/simple_builder.dart`; exports unchanged.
   - `lib/fix_data.yaml` and `tool/renames.txt` no longer rename `GetWidget` / `GetResponsiveWidget` (the README's GetX table says what to use); `fluxy_rx_in_build` no longer lists the removed builders. `example_nav2`'s product page is a `FluxyView` over a page-scoped `Bind.lazyPut`.
 - Unreleased: `Bindings` (deprecated since the fork, missed by the rename's "no deprecated names") is removed, with the orphan `BindingBuilderCallback` typedef. Extend `Binding` (`List<Bind> dependencies()`), or implement `BindingsInterface<void>` for a binding that calls `Fluxy.put` itself.
+- Unreleased, fluxy_ui rebuilt (breaking):
+  - The animation extensions are removed (`.fadeIn()`, `.bounce()` …, `FluxyAnimatedBuilder` and the `*Animation` widgets). A delayed one left its timer running after the widget was gone ("A Timer is still pending" in widget tests), `ColorAnimation` jumped to its end color, and settings changed after the first build were ignored. Use Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package.
+  - Responsive layout reads the window through `MediaQuery`, so it rebuilds on resize and split screen: `context.screenType` (`watch` / `phone` / `tablet` / `desktop` from the window width), `context.responsive(phone: …, desktop: …)` and `ScreenTypeBuilder(phone: …, desktop: …)`, both falling back to the nearest smaller screen type, then the nearest larger (`responsiveValue` returned null on a phone given only tablet and desktop values). `ScreenBreakpoints` (300 / 600 / 1200 by default) can be changed for a subtree with `ScreenBreakpointsScope`. Removed: `FluxyResponsiveView`, `FluxyResponsiveMixin`, `ResponsiveScreen` (it kept a `BuildContext` in a mutable field), `ResponsiveScreenSettings`.
+  - `50.0.hp` / `30.0.wp` (the raw window size, read without a context, so nothing rebuilt on resize) are `context.hp(50)` / `context.wp(30)`.
+  - fluxy_ui depends on Flutter only (no fluxy_core, fluxy_state, fluxy_utils or material_ui).
 
 ## Tests
 
