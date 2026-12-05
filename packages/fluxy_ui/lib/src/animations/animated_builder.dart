@@ -36,11 +36,7 @@ class FluxyAnimatedBuilderState<T> extends State<FluxyAnimatedBuilder<T>>
   late final AnimationController _controller;
   late final Animation<T> _animation;
 
-  // AnimationController get controller => _controller;
-  // Animation<T> get animation => _animation;
-
   bool _wasStarted = false;
-  // bool get wasStarted => _wasStarted;
 
   late T _idleValue;
 

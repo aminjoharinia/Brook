@@ -121,7 +121,6 @@ mixin FluxyNavigation {
 
   Future<T?>? offAllNamed<T>(
     String newRouteName, {
-    // bool Function(FluxyPage route)? predicate,
     dynamic arguments,
     String? id,
     Map<String, String>? parameters,

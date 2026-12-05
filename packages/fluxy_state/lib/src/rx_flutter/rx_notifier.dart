@@ -10,7 +10,6 @@ import '../simple/list_notifier.dart';
 extension _Empty on Object {
   bool _isEmpty() {
     final val = this;
-    // if (val == null) return true;
     var result = false;
     if (val is Iterable) {
       result = val.isEmpty;

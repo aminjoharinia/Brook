@@ -77,7 +77,7 @@ void main() {
   });
 
   group('routing state', () {
-    testWidgets('an app-provided delegate keeps Get.routing current, with '
+    testWidgets('an app-provided delegate keeps Fluxy.routing current, with '
         'no observer', (tester) async {
       final delegate = FluxyDelegate(pages: _pages());
       await tester.pumpWidget(FluxyApp.router(

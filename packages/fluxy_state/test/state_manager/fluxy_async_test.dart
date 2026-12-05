@@ -16,7 +16,7 @@ String describe(FluxyStatus<int> status) => switch (status) {
     };
 
 void main() {
-  group('GetStatus', () {
+  group('FluxyStatus', () {
     test('sealed switch, data carried through loading and error', () {
       FluxyStatus<int> s = FluxyStatus<int>.loading();
       expect(describe(s), 'loading');

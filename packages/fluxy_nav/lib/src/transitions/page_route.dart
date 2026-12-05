@@ -42,7 +42,6 @@ class FluxyPageRoute<T> extends PageRoute<T>
 
   final FluxyPageBuilder? page;
   final String? routeName;
-  //final String reference;
   final CustomTransition? customTransition;
   final List<BindingsInterface> bindings;
   final Map<String, String>? parameter;

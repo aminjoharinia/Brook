@@ -5,7 +5,7 @@ import 'package:fluxy_state/fluxy_state.dart';
 
 void main() {
   Fluxy.lazyPut<Controller2>(() => Controller2());
-  testWidgets("GetxController smoke test", (test) async {
+  testWidgets("FluxyController smoke test", (test) async {
     await test.pumpWidget(
       MaterialApp(
         home: FluxyBuilder<Controller>(

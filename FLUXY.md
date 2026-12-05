@@ -202,6 +202,7 @@ fluxy_state:
 - Unreleased, the two TODOs left from upstream in fluxy_nav:
   - `defaultDialog`'s Cancel button (with no `onCancel`) closes its own dialog, on whichever navigator it is on. It called `closeAllDialogs()`, which also closed the dialogs under it, and only on the root navigator.
   - `Routing` is immutable: final fields, a `const` constructor, `copyWith`, and `==` / `hashCode` (same paths and flags, the same route and arguments objects). `update(fn)` is gone. `FluxyObserver` only logs: its `(routing, Routing)` constructor arguments, never used since v1.2.0 computes `Fluxy.routing` from the stack, are removed. An app that passed them (GetX's `GetObserver(callback, Get.routing)`) uses `FluxyApp(routingCallback:)` instead.
+- Unreleased, tidy-ups: about 200 lines of commented-out upstream code removed (old getters and setters in the Rx collections, a commented `BindingsBuilder`, `SlideAnimation` / `ZoomAnimation`, `_checkIfAlreadyConfigured` …). `ObxError` was declared twice: the public one (from `rx_interface.dart`) was never thrown, so `on ObxError` caught nothing; now the thrown one is the exported one (test). Test names say `Fluxy` / `FluxyX` / `FluxyPage` … instead of `Get` / `GetX` / `GetPage`.
 
 ## Tests
 

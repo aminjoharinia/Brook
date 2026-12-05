@@ -4,26 +4,28 @@ import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_state/fluxy_state.dart';
 
 void main() {
-  testWidgets("GetxController smoke test", (tester) async {
+  testWidgets("FluxyController smoke test", (tester) async {
     final controller = Fluxy.put(Controller());
     await tester.pumpWidget(
       MaterialApp(
         home: Column(
           children: [
             Obx(
-              () => Column(children: [
-                Text('Count: ${controller.counter.value}'),
-                Text('Double: ${controller.doubleNum.value}'),
-                Text('String: ${controller.string.value}'),
-                Text('List: ${controller.list.length}'),
-                Text('Bool: ${controller.boolean.value}'),
-                Text('Map: ${controller.map.length}'),
-                TextButton(
-                  onPressed: controller.increment,
-                  child: const Text("increment"),
-                ),
-                Obx(() => Text('Obx: ${controller.map.length}'))
-              ]),
+              () => Column(
+                children: [
+                  Text('Count: ${controller.counter.value}'),
+                  Text('Double: ${controller.doubleNum.value}'),
+                  Text('String: ${controller.string.value}'),
+                  Text('List: ${controller.list.length}'),
+                  Text('Bool: ${controller.boolean.value}'),
+                  Text('Map: ${controller.map.length}'),
+                  TextButton(
+                    onPressed: controller.increment,
+                    child: const Text("increment"),
+                  ),
+                  Obx(() => Text('Obx: ${controller.map.length}')),
+                ],
+              ),
             ),
           ],
         ),
@@ -49,6 +51,15 @@ void main() {
     await tester.pump();
 
     expect(find.text("Count: 2"), findsOneWidget);
+  });
+
+  testWidgets("an Obx that reads no Rx throws the public ObxError", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Obx(() => const Text('x', textDirection: TextDirection.ltr)),
+    );
+    expect(tester.takeException(), isA<ObxError>());
   });
 }
 

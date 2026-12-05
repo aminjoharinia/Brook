@@ -100,7 +100,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('GetHeroScope makes one controller when there is no app scope', (
+  testWidgets('FluxyHeroScope makes one controller when there is no app scope', (
     tester,
   ) async {
     late HeroController? first;
@@ -122,7 +122,7 @@ void main() {
     expect(first, same(created), reason: 'kept across rebuilds');
   });
 
-  testWidgets('GetHeroScope uses the app scope unless nested', (tester) async {
+  testWidgets('FluxyHeroScope uses the app scope unless nested', (tester) async {
     final outer = HeroController();
     HeroController? root;
     HeroController? nested;

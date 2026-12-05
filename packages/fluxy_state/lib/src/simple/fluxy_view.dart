@@ -55,8 +55,6 @@ abstract class FluxyWidget<S extends FluxyLifeCycleMixin> extends FluxyWidgetCac
 
   S get controller => FluxyWidget._cache[this] as S;
 
-  // static final _cache = <FluxyWidget, FluxyLifeCycleMixin>{};
-
   static final _cache = Expando<FluxyLifeCycleMixin>();
 
   @protected
@@ -92,7 +90,6 @@ class _FluxyCache<S extends FluxyLifeCycleMixin> extends WidgetCache<FluxyWidget
         widget!.controller.onDelete();
         Fluxy.log('"${widget!.controller.runtimeType}" onClose() called');
         Fluxy.log('"${widget!.controller.runtimeType}" deleted from memory');
-        // FluxyWidget._cache[widget!] = null;
       });
     }
     info = null;

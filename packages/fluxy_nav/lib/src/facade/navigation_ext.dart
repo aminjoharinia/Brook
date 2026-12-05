@@ -544,10 +544,8 @@ extension FluxyNavigationExt on FluxyInterface {
     return rootController.rootDelegate.arguments<T>();
   }
 
-  // @Deprecated('Use FluxyTestMode.active=true instead')
   set testMode(bool isTest) => FluxyTestMode.active = isTest;
 
-  // @Deprecated('Use FluxyTestMode.active instead')
   bool get testMode => FluxyTestMode.active;
 
   Map<String, String?> get parameters {

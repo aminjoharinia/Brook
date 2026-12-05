@@ -448,9 +448,6 @@ class FluxyUtils {
 
   /// Checks if the cpf is valid.
   static bool isCpf(String cpf) {
-    // if (cpf == null) {
-    //   return false;
-    // }
 
     // get only the numbers
     final numbers = cpf.replaceAll(RegExp(r'[^0-9]'), '');

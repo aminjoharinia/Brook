@@ -25,12 +25,6 @@ extension ReadExt on BuildContext {
   }
 }
 
-// extension FilterExt on BuildContext {
-//   T filter<T extends FluxyController>(Object Function(T value)? filter) {
-//     return Bind.of(this, filter: filter, rebuild: true);
-//   }
-// }
-
 class FluxyBuilder<T extends FluxyController> extends StatelessWidget {
   final FluxyControllerBuilder<T> builder;
   final bool global;
@@ -82,7 +76,6 @@ class FluxyBuilder<T extends FluxyController> extends StatelessWidget {
         return builder(controller);
       }),
     );
-    // return widget.builder(controller!);
   }
 }
 
@@ -205,7 +198,6 @@ abstract class Bind<T> extends StatelessWidget {
     void Function(Binder<T> oldWidget, BindElement<T> state)? didUpdateWidget,
   }) =>
       _FactoryBind<T>(
-        // key: key,
         init: init,
         create: create,
         global: global,
@@ -224,7 +216,6 @@ abstract class Bind<T> extends StatelessWidget {
   static T of<T>(
     BuildContext context, {
     bool rebuild = false,
-    // Object Function(T value)? filter,
   }) {
     final inheritedElement =
         context.getElementForInheritedWidgetOfExactType<Binder<T>>()
@@ -235,12 +226,7 @@ abstract class Bind<T> extends StatelessWidget {
     }
 
     if (rebuild) {
-      // var newFilter = filter?.call(inheritedElement.controller!);
-      // if (newFilter != null) {
-      //  context.dependOnInheritedElement(inheritedElement, aspect: newFilter);
-      // } else {
       context.dependOnInheritedElement(inheritedElement);
-      // }
     }
 
     final controller = inheritedElement.controller;
@@ -563,11 +549,7 @@ class BindElement<T> extends InheritedElement {
     if (_dirty) {
       notifyClients(widget);
     }
-    // return Notifier.instance.notifyAppend(
-    //   NotifyData(
-    //       disposers: disposers, updater: getUpdate, throwException: false),
     return super.build();
-    //);
   }
 
   void getUpdate() {

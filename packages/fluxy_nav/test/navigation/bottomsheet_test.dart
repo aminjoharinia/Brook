@@ -6,7 +6,7 @@ import 'package:fluxy_nav/fluxy_nav.dart';
 import 'utils/wrapper.dart';
 
 void main() {
-  testWidgets("Get.bottomSheet smoke test", (tester) async {
+  testWidgets("Fluxy.bottomSheet smoke test", (tester) async {
     await tester.pumpWidget(
       Wrapper(child: Container()),
     );
@@ -28,7 +28,7 @@ void main() {
     expect(find.byIcon(Icons.music_note), findsOneWidget);
   });
 
-  testWidgets("Get.bottomSheet close test", (tester) async {
+  testWidgets("Fluxy.bottomSheet close test", (tester) async {
     await tester.pumpWidget(
       Wrapper(child: Container()),
     );

@@ -67,7 +67,7 @@ void main() {
     expect(FluxyUtils.isNullOrBlank(map["foo"]), false);
     expect(FluxyUtils.isNullOrBlank(map["other"]), true);
   });
-  group('GetUtils.isLength* functions', () {
+  group('FluxyUtils.isLength* functions', () {
     test('isLengthEqualTo should validate iterable lengths', () {
       // iterables should cover list and set
       expect(FluxyUtils.isLengthEqualTo([].map(newId), 0), true);

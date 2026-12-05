@@ -1,6 +1,4 @@
 // ignore: one_member_abstracts
-
-// ignore: one_member_abstracts
 abstract class BindingsInterface<T> {
   T dependencies();
 }
@@ -16,53 +14,5 @@ abstract class Bindings extends BindingsInterface<void> {
   @override
   void dependencies();
 }
-
-// /// Simplifies Bindings generation from a single callback.
-// /// To avoid the creation of a custom Binding instance per route.
-// ///
-// /// Example:
-// /// ```
-// /// FluxyPage(
-// ///   name: '/',
-// ///   page: () => Home(),
-// ///   // This might cause you an error.
-// ///   // binding: BindingsBuilder(() => Fluxy.put(HomeController())),
-// ///   binding: BindingsBuilder(() { Fluxy.put(HomeController(); })),
-// ///   // Using .lazyPut() works fine.
-// ///   // binding: BindingsBuilder(() => Fluxy.lazyPut(() => HomeController())),
-// /// ),
-// /// ```
-// class BindingsBuilder<T> extends Bindings {
-//   /// Register your dependencies in the [builder] callback.
-//   final BindingBuilderCallback builder;
-
-//   /// Shortcut to register 1 Controller with Fluxy.put(),
-//   /// Prevents the issue of the fat arrow function with the constructor.
-//   /// BindingsBuilder(() => Fluxy.put(HomeController())),
-//   ///
-//   /// Sample:
-//   /// ```
-//   /// FluxyPage(
-//   ///   name: '/',
-//   ///   page: () => Home(),
-//   ///   binding: BindingsBuilder.put(() => HomeController()),
-//   /// ),
-//   /// ```
-//   factory BindingsBuilder.put(InstanceBuilderCallback<T> builder,
-//       {String? tag, bool permanent = false}) {
-//     return BindingsBuilder(
-//         () => Fluxy.put<T>(builder(), tag: tag, permanent: permanent));
-//   }
-
-//   /// WARNING: don't use `()=> Fluxy.put(Controller())`,
-//   /// if only passing 1 callback use `BindingsBuilder.put(Controller())`
-//   /// or `BindingsBuilder(()=> Fluxy.lazyPut(Controller()))`
-//   BindingsBuilder(this.builder);
-
-//   @override
-//   void dependencies() {
-//     builder();
-//   }
-// }
 
 typedef BindingBuilderCallback = void Function();

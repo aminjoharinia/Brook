@@ -5,7 +5,7 @@ import 'package:fluxy_nav/fluxy_nav.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('GetMaterialApp accepts standalone Material theme types', (
+  testWidgets('FluxyApp accepts standalone Material theme types', (
     tester,
   ) async {
     final theme = ThemeData();

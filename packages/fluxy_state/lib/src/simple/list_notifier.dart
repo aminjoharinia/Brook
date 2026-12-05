@@ -749,6 +749,8 @@ class ObserverSubscriptions extends ReadTracker {
     _seen.clear();
   }
 }
+
+/// Thrown by `Obx` / `FluxyX` when a build reads no Rx value.
 class ObxError {
   const ObxError();
   @override

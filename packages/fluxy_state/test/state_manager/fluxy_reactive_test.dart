@@ -67,7 +67,7 @@ void main() {
       expect(a.listenersLength, 0);
     });
 
-    testWidgets('GetX<T> widget prunes the same way', (tester) async {
+    testWidgets('FluxyX<T> widget prunes the same way', (tester) async {
       final showA = true.obs;
       final a = 0.obs;
       final b = 0.obs;
@@ -84,7 +84,7 @@ void main() {
   });
 
   group('peek / untrack / writes do not subscribe', () {
-    testWidgets('peek and Get.untrack read without subscribing',
+    testWidgets('peek and Fluxy.untrack read without subscribing',
         (tester) async {
       final tracked = 0.obs;
       final peeked = 0.obs;
@@ -125,7 +125,7 @@ void main() {
     });
   });
 
-  group('Get.batch', () {
+  group('Fluxy.batch', () {
     test('each changed Rx notifies once, with its final value', () {
       final a = 0.obs;
       final b = 0.obs;

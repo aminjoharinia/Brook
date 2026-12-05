@@ -30,7 +30,7 @@ Widget app({PreventDuplicateHandlingMode? aMode}) => FluxyApp(
     );
 
 void main() {
-  testWidgets('Get.to with preventDuplicates: false pushes a second page of '
+  testWidgets('Fluxy.to with preventDuplicates: false pushes a second page of '
       'the same class, and builds the new one', (t) async {
     await t.pumpWidget(FluxyApp(home: const Text('home')));
     await t.pumpAndSettle();
@@ -45,7 +45,7 @@ void main() {
     expect(find.text('detail 1'), findsOneWidget);
   });
 
-  testWidgets('Get.toNamed with preventDuplicates: false pushes again',
+  testWidgets('Fluxy.toNamed with preventDuplicates: false pushes again',
       (t) async {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
     expect(await again, isNull);
   });
 
-  testWidgets('Get.removeRoute removes a page by name', (t) async {
+  testWidgets('Fluxy.removeRoute removes a page by name', (t) async {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     var done = false;
@@ -139,7 +139,7 @@ void main() {
     expect(done, true);
   });
 
-  testWidgets('GetPage.copyWith keeps preventDuplicateHandlingMode',
+  testWidgets('FluxyPage.copyWith keeps preventDuplicateHandlingMode',
       (t) async {
     final page = FluxyPage(
       name: '/x',

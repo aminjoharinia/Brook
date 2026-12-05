@@ -30,7 +30,6 @@ class FluxyX<T extends FluxyLifeCycleMixin> extends StatefulWidget {
     this.autoRemove = true,
     this.initState,
     this.assignId = false,
-    //  this.stream,
     this.dispose,
     this.didChangeDependencies,
     this.didUpdateWidget,

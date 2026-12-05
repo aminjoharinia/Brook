@@ -200,7 +200,6 @@ extension ExtensionSnackbar on FluxyInterface {
     if (instantInit) {
       controller.show();
     } else {
-      //routing.isSnackbar = true;
       Engine.instance.addPostFrameCallback((_) {
         controller.show();
       });

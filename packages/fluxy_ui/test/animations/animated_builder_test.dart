@@ -13,7 +13,7 @@ class _Wrapper extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('GetAnimatedBuilder defaults', (WidgetTester tester) async {
+  testWidgets('FluxyAnimatedBuilder defaults', (WidgetTester tester) async {
     await tester.pumpWidget(
       _Wrapper(
         child: FluxyAnimatedBuilder<int>(
@@ -37,7 +37,7 @@ void main() {
     expect(find.text('10'), findsOneWidget);
   });
 
-  testWidgets('GetAnimatedBuilder changes value over time', (tester) async {
+  testWidgets('FluxyAnimatedBuilder changes value over time', (tester) async {
     await tester.pumpWidget(
       _Wrapper(
         child: FluxyAnimatedBuilder<double>(
@@ -152,7 +152,7 @@ void main() {
     expect(onStartCalled, isTrue);
   });
 
-  testWidgets('GetAnimatedBuilder delay', (WidgetTester tester) async {
+  testWidgets('FluxyAnimatedBuilder delay', (WidgetTester tester) async {
     await tester.pumpWidget(
       _Wrapper(
         child: FluxyAnimatedBuilder<int>(

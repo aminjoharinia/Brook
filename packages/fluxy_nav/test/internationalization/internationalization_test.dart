@@ -7,7 +7,7 @@ import 'package:fluxy_nav/fluxy_nav.dart';
 import '../navigation/utils/wrapper.dart';
 
 void main() {
-  testWidgets("Get.defaultDialog smoke test", (tester) async {
+  testWidgets("Fluxy.defaultDialog smoke test", (tester) async {
     await tester.pumpWidget(
       Wrapper(child: Container()),
     );

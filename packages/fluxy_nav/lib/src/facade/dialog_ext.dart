@@ -26,7 +26,6 @@ extension ExtensionDialog on FluxyInterface {
   }) {
     assert(debugCheckHasMaterialLocalizations(context!));
 
-    //  final theme = Theme.of(context, shadowThemeOnly: true);
     final theme = Theme.of(context!);
     return generalDialog<T>(
       pageBuilder: (buildContext, animation, secondaryAnimation) {
@@ -118,7 +117,6 @@ extension ExtensionDialog on FluxyInterface {
     String middleText = "\n",
     TextStyle? middleTextStyle,
     double radius = 20.0,
-    //   ThemeData themeData,
     List<Widget>? actions,
 
     // onWillPop Scope
@@ -235,7 +233,6 @@ extension ExtensionDialog on FluxyInterface {
               ),
             ],
           ),
-          // actions: actions, // ?? <Widget>[cancelButton, confirmButton],
           buttonPadding: EdgeInsets.zero,
         );
       },
@@ -246,7 +243,6 @@ extension ExtensionDialog on FluxyInterface {
           ? PopScope<T>(
               onPopInvokedWithResult: (didPop, result) =>
                   onWillPop(didPop, result),
-              // onPopInvoked: onWillPop,
               child: baseAlertDialog,
             )
           : baseAlertDialog,

@@ -4,7 +4,7 @@ import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
 
 void main() {
-  testWidgets("test if Get.isSnackbarOpen works with Get.snackbar",
+  testWidgets("test if Fluxy.isSnackbarOpen works with Fluxy.snackbar",
       (tester) async {
     await tester.pumpWidget(
       FluxyApp(
@@ -35,7 +35,7 @@ void main() {
     expect(Fluxy.isSnackbarOpen, false);
   });
 
-  testWidgets("Get.rawSnackbar test", (tester) async {
+  testWidgets("Fluxy.rawSnackbar test", (tester) async {
     await tester.pumpWidget(
       FluxyApp(
         popGesture: true,
@@ -222,7 +222,7 @@ void main() {
     await getBarController.close(withAnimations: false);
   });
 
-  testWidgets("Get test actions and icon", (tester) async {
+  testWidgets("Fluxy test actions and icon", (tester) async {
     const icon = Icon(Icons.alarm);
     final action = TextButton(onPressed: () {}, child: const Text('button'));
 

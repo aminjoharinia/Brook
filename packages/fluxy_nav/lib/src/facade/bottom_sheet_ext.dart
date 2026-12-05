@@ -28,7 +28,6 @@ extension ExtensionBottomSheet on FluxyInterface {
       FluxyModalBottomSheetRoute<T>(
         builder: (_) => bottomsheet,
         isPersistent: persistent,
-        // theme: Theme.of(key.currentContext, shadowThemeOnly: true),
         theme: Theme.of(key.currentContext!),
         isScrollControlled: isScrollControlled,
 

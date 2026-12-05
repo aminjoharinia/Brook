@@ -5,7 +5,6 @@ part of '../rx_types.dart';
 /// of those `Widgets` and Rx values.
 
 mixin RxObjectMixin<T> on FluxyListenable<T> {
-  //late T _value;
 
   /// Makes a direct update of [value] adding it to the Stream
   /// useful when you make use of Rx for custom Types to refresh your UI.
@@ -25,9 +24,6 @@ mixin RxObjectMixin<T> on FluxyListenable<T> {
   /// person.refresh();
   /// print( person );
   /// ```
-  // void refresh() {
-  //   subject.add(value);
-  // }
 
   /// updates the value to `null` and adds it to the Stream.
   /// Even with null-safety coming, is still an important feature to support, as
@@ -39,9 +35,6 @@ mixin RxObjectMixin<T> on FluxyListenable<T> {
   /// final inputError = ''.obs..nil();
   /// print('${inputError.runtimeType}: $inputError'); // outputs > RxString: null
   /// ```
-  // void nil() {
-  //   subject.add(_value = null);
-  // }
 
   // `call` (`rx()` / `rx(v)` / `rxn(null)`) is defined on FluxyListenable.
   // It lets an Rx be passed where a `ValueChanged` is expected:

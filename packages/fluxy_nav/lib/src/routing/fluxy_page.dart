@@ -31,11 +31,6 @@ class FluxyPage<T> extends Page<T> {
   final bool fullscreenDialog;
   final bool preventDuplicates;
   final Completer<T?>? completer;
-  // @override
-  // final LocalKey? key;
-
-  // @override
-  // RouteSettings get settings => this;
 
   @override
   final Object? arguments;
@@ -68,7 +63,6 @@ class FluxyPage<T> extends Page<T> {
     this.title,
     this.participatesInRootNavigator,
     this.gestureWidth,
-    // RouteSettings settings,
     this.maintainState = true,
     this.curve = Curves.linear,
     this.alignment,
@@ -103,9 +97,7 @@ class FluxyPage<T> extends Page<T> {
         super(
           key: key ?? ValueKey(name),
           name: name,
-          // arguments: Fluxy.arguments,
         );
-  // settings = RouteSettings(name: name, arguments: Fluxy.arguments);
 
   FluxyPage<T> copyWith({
     LocalKey? key,

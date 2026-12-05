@@ -273,7 +273,7 @@ void main() {
     });
   });
 
-  group('Get.find', () {
+  group('Fluxy.find', () {
     tearDown(Fluxy.resetInstance);
 
     test('finds, starts lazy instances once, and reports missing ones', () {
@@ -292,7 +292,7 @@ void main() {
       expect(Fluxy.findOrNull<_Controller>(), same(a));
     });
 
-    test('tagged instances and Get.spawn', () {
+    test('tagged instances and Fluxy.spawn', () {
       Fluxy.put(_Controller(), tag: 'x');
       expect(Fluxy.find<_Controller>(tag: 'x'), isA<_Controller>());
       expect(() => Fluxy.find<_Controller>(), throwsA(anything));

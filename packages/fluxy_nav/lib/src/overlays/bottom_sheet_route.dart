@@ -37,7 +37,6 @@ class FluxyModalBottomSheetRoute<T> extends PopupRoute<T>
   final Color? modalBarrierColor;
   final bool isDismissible;
   final bool enableDrag;
-  // final String name;
   final Duration enterBottomSheetDuration;
   final Duration exitBottomSheetDuration;
   final Curve? curve;
@@ -189,9 +188,6 @@ class _FluxyModalBottomSheetState<T> extends State<_FluxyModalBottomSheet<T>> {
                           animationController:
                               widget.route!._animationController,
                           onClosing: () {
-                            // if (widget.route.isCurrent) {
-                            //   Navigator.pop(context);
-                            // }
                           },
                           builder: widget.route!.builder!,
                           backgroundColor: widget.backgroundColor,
@@ -292,9 +288,6 @@ class _FluxyPerModalBottomSheetState<T>
                           animationController:
                               widget.route!._animationController,
                           onClosing: () {
-                            // if (widget.route.isCurrent) {
-                            //   Navigator.pop(context);
-                            // }
                           },
                           builder: widget.route!.builder!,
                           backgroundColor: widget.backgroundColor,

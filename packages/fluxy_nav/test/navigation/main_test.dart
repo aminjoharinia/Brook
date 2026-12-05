@@ -6,7 +6,7 @@ import 'package:fluxy_nav/fluxy_nav.dart';
 import 'utils/wrapper.dart';
 
 void main() {
-  testWidgets("Get.to navigates to provided route", (tester) async {
+  testWidgets("Fluxy.to navigates to provided route", (tester) async {
     await tester.pumpWidget(Wrapper(child: Container()));
 
     Fluxy.to(() => const FirstScreen());
@@ -16,7 +16,7 @@ void main() {
     expect(find.byType(FirstScreen), findsOneWidget);
   });
 
-  testWidgets("Get.toNamed navigates to provided named route", (tester) async {
+  testWidgets("Fluxy.toNamed navigates to provided named route", (tester) async {
     await tester.pumpWidget(FluxyApp(
       initialRoute: '/first',
       getPages: [
@@ -54,7 +54,7 @@ void main() {
     expect(Fluxy.currentRoute, '/secondd');
   });
 
-  testWidgets("Get.off navigates to provided route", (tester) async {
+  testWidgets("Fluxy.off navigates to provided route", (tester) async {
     await tester.pumpWidget(const Wrapper(child: FirstScreen()));
     // await tester.pump();
 
@@ -65,7 +65,7 @@ void main() {
     expect(find.byType(SecondScreen), findsOneWidget);
   });
 
-  testWidgets("Get.off removes current route", (tester) async {
+  testWidgets("Fluxy.off removes current route", (tester) async {
     await tester.pumpWidget(const Wrapper(child: FirstScreen()));
     await tester.pump();
 
@@ -77,7 +77,7 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Get.offNamed navigates to provided named route", (tester) async {
+  testWidgets("Fluxy.offNamed navigates to provided named route", (tester) async {
     await tester.pumpWidget(FluxyApp(
       initialRoute: '/first',
       getPages: [
@@ -96,7 +96,7 @@ void main() {
     expect(find.byType(SecondScreen), findsOneWidget);
   });
 
-  testWidgets("Get.offNamed removes current route", (tester) async {
+  testWidgets("Fluxy.offNamed removes current route", (tester) async {
     await tester.pumpWidget(FluxyApp(
       initialRoute: '/first',
       getPages: [
@@ -117,7 +117,7 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Get.offNamed removes only current route", (tester) async {
+  testWidgets("Fluxy.offNamed removes only current route", (tester) async {
     await tester.pumpWidget(FluxyApp(
       initialRoute: '/first',
       getPages: [
@@ -140,7 +140,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets("Get.offAll navigates to provided route", (tester) async {
+  testWidgets("Fluxy.offAll navigates to provided route", (tester) async {
     await tester.pumpWidget(const Wrapper(child: FirstScreen()));
     await tester.pump();
 
@@ -151,7 +151,7 @@ void main() {
     expect(find.byType(SecondScreen), findsOneWidget);
   });
 
-  testWidgets("Get.offAll removes all previous routes", (tester) async {
+  testWidgets("Fluxy.offAll removes all previous routes", (tester) async {
     await tester.pumpWidget(const Wrapper(child: FirstScreen()));
     await tester.pump();
 
@@ -171,7 +171,7 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Get.offAllNamed navigates to provided named route",
+  testWidgets("Fluxy.offAllNamed navigates to provided named route",
       (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
@@ -191,7 +191,7 @@ void main() {
     expect(find.byType(SecondScreen), findsOneWidget);
   });
 
-  testWidgets("Get.offAllNamed removes all previous routes", (tester) async {
+  testWidgets("Fluxy.offAllNamed removes all previous routes", (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
       namedRoutes: [
@@ -219,7 +219,7 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Get.offAndToNamed navigates to provided route", (tester) async {
+  testWidgets("Fluxy.offAndToNamed navigates to provided route", (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
       namedRoutes: [
@@ -236,7 +236,7 @@ void main() {
     expect(find.byType(SecondScreen), findsOneWidget);
   });
 
-  testWidgets("Get.offAndToNamed removes previous route", (tester) async {
+  testWidgets("Fluxy.offAndToNamed removes previous route", (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
       namedRoutes: [
@@ -256,7 +256,7 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Get.offUntil navigates to provided route", (tester) async {
+  testWidgets("Fluxy.offUntil navigates to provided route", (tester) async {
     await tester.pumpWidget(Wrapper(child: Container()));
 
     Fluxy.to(() => const FirstScreen());
@@ -271,7 +271,7 @@ void main() {
     expect(find.byType(ThirdScreen), findsOneWidget);
   });
 
-  testWidgets("Get.until removes each route that meet the predicate",
+  testWidgets("Fluxy.until removes each route that meet the predicate",
       (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
@@ -317,7 +317,7 @@ void main() {
   });
 
   testWidgets(
-      "Get.offUntil leaves previous routes that match provided predicate",
+      "Fluxy.offUntil leaves previous routes that match provided predicate",
       (tester) async {
     await tester.pumpWidget(Wrapper(child: Container()));
 
@@ -335,7 +335,7 @@ void main() {
     expect(find.byType(FirstScreen), findsOneWidget);
   });
 
-  group('Get.offNamedUntil Tests', () {
+  group('Fluxy.offNamedUntil Tests', () {
     testWidgets("Navigates to provided route", (tester) async {
       await tester.pumpWidget(WrapperNamed(
         initialRoute: '/first',
@@ -449,7 +449,7 @@ void main() {
     });
   });
 
-  testWidgets("Get.offNamedUntil navigates to provided route", (tester) async {
+  testWidgets("Fluxy.offNamedUntil navigates to provided route", (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
       namedRoutes: [
@@ -488,7 +488,7 @@ void main() {
   });
 
   testWidgets(
-      "Get.offNamedUntil leaves previous routes that match provided predicate",
+      "Fluxy.offNamedUntil leaves previous routes that match provided predicate",
       (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
@@ -510,7 +510,7 @@ void main() {
     expect(find.byType(FirstScreen), findsOneWidget);
   });
 
-  testWidgets("Get.back navigates back", (tester) async {
+  testWidgets("Fluxy.back navigates back", (tester) async {
     await tester.pumpWidget(
       Wrapper(
         defaultTransition: Transition.circularReveal,
@@ -561,7 +561,7 @@ void main() {
     expect(find.byType(FirstScreen), findsOneWidget);
   });
 
-  testWidgets("Get.until", (tester) async {
+  testWidgets("Fluxy.until", (tester) async {
     await tester.pumpWidget(WrapperNamed(
       initialRoute: '/first',
       namedRoutes: [
@@ -583,7 +583,7 @@ void main() {
     expect(find.byType(FirstScreen), findsOneWidget);
   });
 
-  group("Get.defaultTransition smoke test", () {
+  group("Fluxy.defaultTransition smoke test", () {
     testWidgets("fadeIn", (tester) async {
       await tester.pumpWidget(
         Wrapper(

@@ -594,7 +594,6 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
   }
 
   set parameters(Map<String, String?> newParameters) {
-    // rootController.parameters = newParameters;
     config = config.copyWith(parameters: newParameters);
   }
 
@@ -743,7 +742,6 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
       key,
       () => FluxyDelegate(
         showHashOnUrl: true,
-        //debugLabel: 'Fluxy nested key: ${key.toString()}',
         pages: rootDelegate.routeTable.match(key).page?.children ?? [],
       ),
     );

@@ -61,7 +61,7 @@ void main() {
     });
   });
 
-  group('GetBuilder / Bind', () {
+  group('FluxyBuilder / Bind', () {
     testWidgets('follows a changed id', (tester) async {
       final controller = Fluxy.put(_IdController());
       var builds = 0;

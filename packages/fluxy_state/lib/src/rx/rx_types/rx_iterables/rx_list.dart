@@ -50,7 +50,6 @@ class RxList<E> extends FluxyListenable<List<E>>
   @override
   RxList<E> operator +(Iterable<E> val) {
     addAll(val);
-    // refresh();
     return this;
   }
 
@@ -166,13 +165,6 @@ class RxList<E> extends FluxyListenable<List<E>>
   @override
   int get length => value.length;
 
-  // @override
-  // @protected
-  // List<E> get value {
-  //   RxInterface.proxy?.addListener(subject);
-  //   return subject.value;
-  // }
-
   @override
   set length(int newLength) {
     peek.length = newLength;
@@ -187,12 +179,6 @@ class RxList<E> extends FluxyListenable<List<E>>
 
   @override
   Iterable<E> get reversed => value.reversed;
-
-  // @override
-  // set value(List<E> val) {
-  //   value = val;
-  //   refresh();
-  // }
 
   @override
   Iterable<E> where(bool Function(E) test) {
@@ -338,9 +324,6 @@ extension ListExtension<E> on List<E> {
 
   /// Replaces all existing items of this list with [item]
   void assign(E item) {
-    // if (this is RxList) {
-    //   (this as RxList)._value;
-    // }
 
     if (this is RxList) {
       (this as RxList<E>).peek.clear();

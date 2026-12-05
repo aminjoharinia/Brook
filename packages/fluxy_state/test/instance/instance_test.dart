@@ -35,13 +35,13 @@ void main() {
   fluxyKeyTests();
 
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('Get.put test', () async {
+  test('Fluxy.put test', () async {
     final instance = Fluxy.put<Controller>(Controller());
     expect(instance, Fluxy.find<Controller>());
     Fluxy.resetInstance();
   });
 
-  test('Get start and delete called just one time', () async {
+  test('Fluxy start and delete called just one time', () async {
     Fluxy
       ..put(Controller())
       ..put(Controller());
@@ -56,7 +56,7 @@ void main() {
     Fluxy.resetInstance();
   });
 
-  test('Get.put tag test', () async {
+  test('Fluxy.put tag test', () async {
     final instance = Fluxy.put<Controller>(Controller(), tag: 'one');
     final instance2 = Fluxy.put<Controller>(Controller(), tag: 'two');
     expect(instance == instance2, false);
@@ -69,7 +69,7 @@ void main() {
     Fluxy.resetInstance();
   });
 
-  test('Get.lazyPut tag test', () async {
+  test('Fluxy.lazyPut tag test', () async {
     Fluxy.lazyPut<Controller>(() => Controller(), tag: 'one');
     Fluxy.lazyPut<Controller>(() => Controller(), tag: 'two');
 
@@ -82,7 +82,7 @@ void main() {
     Fluxy.resetInstance();
   });
 
-  test('Get.lazyPut test', () async {
+  test('Fluxy.lazyPut test', () async {
     final controller = Controller();
     Fluxy.lazyPut<Controller>(() => controller);
     final ct1 = Fluxy.find<Controller>();
@@ -111,7 +111,7 @@ void main() {
     Fluxy.resetInstance();
   });
 
-  test('Get.reloadInstance test', () async {
+  test('Fluxy.reloadInstance test', () async {
     Fluxy.lazyPut<Controller>(() => Controller());
     var ct1 = Fluxy.find<Controller>();
     ct1.increment();
@@ -124,7 +124,7 @@ void main() {
     Fluxy.resetInstance();
   });
 
-  test('GetxService test', () async {
+  test('FluxyService test', () async {
     Fluxy.lazyPut<PermanentService>(() => PermanentService());
     var sv1 = Fluxy.find<PermanentService>();
     var sv2 = Fluxy.find<PermanentService>();
@@ -137,7 +137,7 @@ void main() {
     Fluxy.resetInstance();
   });
 
-  test('Get.lazyPut with abstract class test', () async {
+  test('Fluxy.lazyPut with abstract class test', () async {
     final api = Api();
     Fluxy.lazyPut<Service>(() => api);
     final ct1 = Fluxy.find<Service>();
@@ -145,7 +145,7 @@ void main() {
     Fluxy.resetInstance();
   });
 
-  test('Get.create with abstract class test', () async {
+  test('Fluxy.create with abstract class test', () async {
     Fluxy.spawn<Service>(() => Api());
     final ct1 = Fluxy.find<Service>();
     final ct2 = Fluxy.find<Service>();
@@ -158,20 +158,20 @@ void main() {
   group('test put, delete and check onInit execution', () {
     tearDownAll(Fluxy.resetInstance);
 
-    test('Get.put test with init check', () async {
+    test('Fluxy.put test with init check', () async {
       final instance = Fluxy.put(DisposableController());
       expect(instance, Fluxy.find<DisposableController>());
       expect(instance.initialized, true);
     });
 
-    test('Get.delete test with disposable controller', () async {
+    test('Fluxy.delete test with disposable controller', () async {
       // Fluxy.put(DisposableController());
       expect(Fluxy.delete<DisposableController>(), true);
       expect(() => Fluxy.find<DisposableController>(),
           throwsA(const m.TypeMatcher<DependencyNotFound>()));
     });
 
-    test('Get.put test after delete with disposable controller and init check',
+    test('Fluxy.put test after delete with disposable controller and init check',
         () async {
       final instance = Fluxy.put<DisposableController>(DisposableController());
       expect(instance, Fluxy.find<DisposableController>());
@@ -179,7 +179,7 @@ void main() {
     });
   });
 
-  group('Get.replace test for replacing parent instance that is', () {
+  group('Fluxy.replace test for replacing parent instance that is', () {
     tearDown(Fluxy.resetInstance);
     test('temporary', () async {
       Fluxy.put(DisposableController());
@@ -225,7 +225,7 @@ void main() {
     });
   });
 
-  group('Get.lazyReplace replaces parent instance', () {
+  group('Fluxy.lazyReplace replaces parent instance', () {
     tearDown(Fluxy.resetInstance);
     test('a put instance', () async {
       Fluxy.put(DisposableController());
@@ -260,7 +260,7 @@ void main() {
     });
   });
 
-  group('Get.findOrNull test', () {
+  group('Fluxy.findOrNull test', () {
     tearDown(Fluxy.resetInstance);
     test('checking results', () async {
       Fluxy.put<int>(1);

@@ -112,7 +112,7 @@ void main() {
     });
   });
 
-  group('Get singleton', () {
+  group('Fluxy singleton', () {
     test('defaults', () {
       expect(Fluxy.isLogEnable, kDebugMode);
     });

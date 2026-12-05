@@ -10,15 +10,9 @@ import '../rx_flutter/rx_notifier.dart';
 import '../simple/list_notifier.dart';
 import '../simple/reactive_owner.dart';
 
-/// The [FluxyLifeCycleMixin]
-///
-/// ```dart
-/// class SomeController with FluxyLifeCycleMixin {
-///   SomeController() {
-///     configureLifeCycle();
-///   }
-/// }
-/// ```
+/// The lifecycle of a controller or service: [onInit] when it is first
+/// registered, [onReady] after the next frame, [onClose] when it is
+/// deleted. [FluxyController] and [FluxyService] mix it in.
 mixin FluxyLifeCycleMixin {
   /// Called immediately after the widget is allocated in memory.
   /// You might use this to initialize something for the controller.
@@ -58,11 +52,9 @@ mixin FluxyLifeCycleMixin {
   /// It uses an internal "callable" type, to avoid any @overrides in subclasses.
   /// This method should be internal and is required to define the
   /// lifetime cycle of the subclass.
-  // @protected
   @mustCallSuper
   @nonVirtual
   void onStart() {
-    // _checkIfAlreadyConfigured();
     if (_initialized) return;
     _owner.run(onInit);
     _initialized = true;
@@ -130,14 +122,6 @@ mixin FluxyLifeCycleMixin {
       _owner.dispose();
     }
   }
-
-//   void _checkIfAlreadyConfigured() {
-//     if (_initialized) {
-//       throw """You can only call configureLifeCycle once.
-// The proper place to insert it is in your class's constructor
-// that inherits FluxyLifeCycleMixin.""";
-//     }
-//   }
 }
 
 /// Allow track difference between GetxServices and GetxControllers
