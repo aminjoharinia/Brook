@@ -22,7 +22,7 @@ Everything:
 fluxy:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v2.1.0
+    ref: v2.2.0
 ```
 
 Only one package (for example state management):
@@ -31,7 +31,7 @@ Only one package (for example state management):
 fluxy_state:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v2.1.0
+    ref: v2.2.0
     path: packages/fluxy_state
 ```
 
@@ -229,7 +229,7 @@ fluxy_state:
   - `fix_data.yaml` and `tool/renames.txt` no longer rename `GetView`, `GetBuilder`, `GetControllerBuilder`, `GetX`, `GetXState`, `GetXControllerBuilder`: their uses fail to compile and MIGRATING.md says what replaces them. `fluxy_rx_in_build` no longer lists `FluxyX` / `FluxyBuilder`.
   - The examples follow the rule: `example/` declares its repository and controllers as `Dep`s and its tests swap the repository with `overrideWith`; every `example_nav2` page registers its own `Dep` in its `Binding`, and `AuthService` is an app-wide `Dep`. The nav benchmark's DI scenarios use handles (`di read`, `di put + delete`, `di register + read + delete`).
   - `FluxyController.update()` takes no arguments: `update(['id'])` and the id listeners behind it (`addListenerId`, `removeListenerId`, `refreshGroup`, `notifyGroupChildrens`, `containsId`, `disposeId`, `ListNotifierGroupMixin`, `ListNotifierGroup`) are removed; only the removed `FluxyBuilder(id:)` listened by id. The `condition` argument is gone too (`if (c) update();`).
-- Unreleased:
+- v2.2.0: typed routes, a lighter fluxy_nav, a getting-started guide:
   - Typed route arguments: `FluxyRoute<A>('/product/:id')` with `to` / `off` / `offAll` (only an `A` compiles), `of(context)`, `maybeOf(context)`, `current`, `location(path)` (fills `:param` segments, URL-encoded). Arguments of another type throw `RouteArgumentError` (route and both types) instead of a cast error.
   - Fixed: `offNamed` to the address on top, or a duplicate reordered to the top, with other arguments kept the old page (same key) on screen with the old arguments; it now gets a new key.
   - fluxy_nav depends on fluxy_core and fluxy_state only. The language state (`Fluxy.locale`, `fallbackLocale`, `textDirection`, the dictionaries, `Translations`, `rtlLanguages`) moved to `package:fluxy_state/locales.dart` (not in the `fluxy_state.dart` barrel); fluxy_i18n keeps `.tr`, plurals, args and digits and re-exports it, fluxy_nav re-exports `Translations`. `FluxyApp`'s parameters are unchanged. fluxy_nav uses `kIsWeb` / `defaultTargetPlatform` instead of `FluxyPlatform`, `Theme.of` / `MediaQuery.paddingOf` instead of utils' context extensions.
