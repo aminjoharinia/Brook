@@ -2,11 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import 'scope.dart';
 
-/// Gives [child] its own [FluxyScope]: [dependencies] run inside it (their
-/// `Fluxy.put` / `lazyPut` register there), and everything in it is closed
-/// when this widget goes.
+/// Gives [child] its own [FluxyScope]: [dependencies] run inside it (a
+/// `Dep.register()` / `Dep.put()` there registers in it), and everything in
+/// it is closed when this widget goes.
 ///
-/// `context.find<T>()` below it looks in this scope, then the enclosing
+/// `handle.of(context)` below it looks in this scope, then the enclosing
 /// ones, then the root.
 class DependencyScope extends StatefulWidget {
   const DependencyScope({
@@ -67,7 +67,7 @@ class _DependencyScopeState extends State<DependencyScope> {
 }
 
 /// Makes [scope] the scope of [child] for [DependencyScope.of] and
-/// `context.find`. It doesn't close the scope; whoever made it does (a
+/// `Dep.of`. It doesn't close the scope; whoever made it does (a
 /// page route closes its page scope when it's disposed).
 class ScopeProvider extends InheritedWidget {
   const ScopeProvider({super.key, required this.scope, required super.child});
@@ -77,10 +77,4 @@ class ScopeProvider extends InheritedWidget {
   @override
   bool updateShouldNotify(ScopeProvider oldWidget) =>
       !identical(scope, oldWidget.scope);
-}
-
-extension FluxyScopeContext on BuildContext {
-  /// The registered [S], looked up from this context's scope outwards to
-  /// the root (see [DependencyScope]).
-  S find<S>({String? tag}) => DependencyScope.of(this).find<S>(tag: tag);
 }

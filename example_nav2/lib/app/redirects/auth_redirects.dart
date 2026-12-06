@@ -6,7 +6,7 @@ import '../routes/app_pages.dart';
 /// Only enter when signed in; otherwise go to the login page, which comes
 /// back here afterwards.
 String? ensureAuth(NavRequest request) {
-  if (!AuthService.to.isLoggedInValue) {
+  if (!authService().isLoggedInValue) {
     return Routes.LOGIN_THEN(request.location);
   }
   return null;
@@ -14,6 +14,6 @@ String? ensureAuth(NavRequest request) {
 
 /// Never show the login page to a signed-in user.
 String? ensureNotAuthed(NavRequest request) {
-  if (AuthService.to.isLoggedInValue) return NavRequest.stop;
+  if (authService().isLoggedInValue) return NavRequest.stop;
   return null;
 }

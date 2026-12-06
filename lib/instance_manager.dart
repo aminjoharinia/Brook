@@ -1,4 +1,4 @@
-/// Dependency injection ( Fluxy.put / find ... ). Same as package:fluxy_state.
+/// Dependency injection (`Dep` handles, bindings, scopes). Same as package:fluxy_state.
 ///
 /// Kept for apps moving from GetX: these are the entry points GetX had, and
 /// `lib/fix_data.yaml` lists them so `dart fix` renames GetX names imported

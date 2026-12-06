@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:fluxy/fluxy.dart';
 
 import '../controllers/product_details_controller.dart';
 
-class ProductDetailsView extends FluxyView<ProductDetailsController> {
+class ProductDetailsView extends StatelessWidget {
   const ProductDetailsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = productDetails.of(context);
     return Scaffold(
       body: Center(
         child: Column(

@@ -22,9 +22,8 @@ class FluxyPage<T> extends Page<T> {
   final bool maintainState;
   final bool opaque;
   final double Function(BuildContext context)? gestureWidth;
-  final BindingsInterface? binding;
-  final List<BindingsInterface> bindings;
-  final List<Bind> binds;
+  final Binding? binding;
+  final List<Binding> bindings;
   final CustomTransition? customTransition;
   final Duration? transitionDuration;
   final Duration? reverseTransitionDuration;
@@ -73,7 +72,6 @@ class FluxyPage<T> extends Page<T> {
     this.popGesture,
     this.binding,
     this.bindings = const [],
-    this.binds = const [],
     this.transition,
     this.customTransition,
     this.fullscreenDialog = false,
@@ -111,9 +109,8 @@ class FluxyPage<T> extends Page<T> {
     Alignment? alignment,
     bool? maintainState,
     bool? opaque,
-    List<BindingsInterface>? bindings,
-    BindingsInterface? binding,
-    List<Bind>? binds,
+    List<Binding>? bindings,
+    Binding? binding,
     CustomTransition? customTransition,
     Duration? transitionDuration,
     Duration? reverseTransitionDuration,
@@ -153,7 +150,6 @@ class FluxyPage<T> extends Page<T> {
       maintainState: maintainState ?? this.maintainState,
       opaque: opaque ?? this.opaque,
       bindings: bindings ?? this.bindings,
-      binds: binds ?? this.binds,
       binding: binding ?? this.binding,
       customTransition: customTransition ?? this.customTransition,
       transitionDuration: transitionDuration ?? this.transitionDuration,
@@ -193,7 +189,6 @@ class FluxyPage<T> extends Page<T> {
       customTransition: customTransition,
       bindings: bindings,
       binding: binding,
-      binds: binds,
       transitionDuration: transitionDuration ?? Fluxy.defaultTransitionDuration,
       reverseTransitionDuration:
           reverseTransitionDuration ?? Fluxy.defaultTransitionDuration,

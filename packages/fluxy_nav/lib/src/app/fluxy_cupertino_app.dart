@@ -70,7 +70,6 @@ class FluxyCupertinoApp extends StatelessWidget {
   final bool? enableLog;
   final LogWriterCallback? logWriterCallback;
   final bool? popGesture;
-  final BindingsInterface? initialBinding;
   final Duration? transitionDuration;
   final bool? defaultGlobalState;
   final List<FluxyPage>? getPages;
@@ -88,7 +87,6 @@ class FluxyCupertinoApp extends StatelessWidget {
   final BackButtonDispatcher? backButtonDispatcher;
   final CupertinoThemeData? theme;
   final bool useInheritedMediaQuery;
-  final List<Bind> binds;
   final ScrollBehavior? scrollBehavior;
 
   const FluxyCupertinoApp({
@@ -118,7 +116,6 @@ class FluxyCupertinoApp extends StatelessWidget {
     this.onDispose,
     this.locale,
     this.followDeviceLocale,
-    this.binds = const [],
     this.scrollBehavior,
     this.fallbackLocale,
     this.localizationsDelegates,
@@ -131,7 +128,6 @@ class FluxyCupertinoApp extends StatelessWidget {
     this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
-    this.initialBinding,
     this.useInheritedMediaQuery = false,
     this.unknownRoute,
     this.redirect,
@@ -183,7 +179,6 @@ class FluxyCupertinoApp extends StatelessWidget {
     this.showSemanticsDebugger = false,
     this.debugShowCheckedModeBanner = true,
     this.shortcuts,
-    this.binds = const [],
     this.scrollBehavior,
     this.actions,
     this.customTransition,
@@ -202,7 +197,6 @@ class FluxyCupertinoApp extends StatelessWidget {
     this.enableLog = kDebugMode,
     this.logWriterCallback,
     this.popGesture,
-    this.initialBinding,
     this.transitionDuration,
     this.defaultGlobalState,
     this.getPages,
@@ -221,7 +215,6 @@ class FluxyCupertinoApp extends StatelessWidget {
     return FluxyRoot(
       config: ConfigData(
         backButtonDispatcher: backButtonDispatcher,
-        binds: binds,
         customTransition: customTransition,
         defaultGlobalState: defaultGlobalState,
         defaultTransition: defaultTransition,

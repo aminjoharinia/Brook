@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:fluxy/fluxy.dart';
 
-import '../controllers/settings_controller.dart';
 
-class SettingsView extends FluxyView<SettingsController> {
+class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 
   @override

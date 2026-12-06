@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fluxy/fluxy.dart';
 
 import '../../../routes/app_pages.dart';
-import '../controllers/root_controller.dart';
 import 'drawer.dart';
 
-class RootView extends FluxyView<RootController> {
+class RootView extends StatelessWidget {
   const RootView({super.key});
 
   @override

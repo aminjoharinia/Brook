@@ -1,8 +1,6 @@
 import 'package:fluxy/fluxy.dart';
 
 class AuthService extends FluxyService {
-  static AuthService get to => Fluxy.find();
-
   /// Mocks a login process
   final isLoggedIn = false.obs;
   bool get isLoggedInValue => isLoggedIn.value;
@@ -15,3 +13,6 @@ class AuthService extends FluxyService {
     isLoggedIn.value = false;
   }
 }
+
+/// App-wide: built on first use, kept until `Fluxy.reset()`.
+final authService = Dep(() => AuthService());

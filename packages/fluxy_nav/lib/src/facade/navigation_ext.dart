@@ -32,7 +32,7 @@ extension FluxyNavigationExt on FluxyInterface {
   /// If you want the same behavior of ios that pops a route when the user drag,
   /// you can set [popGesture] to true
   ///
-  /// If you're using the [BindingsInterface] api, you must define it here
+  /// If you're using the [Binding] api, you must define it here
   ///
   /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
@@ -46,7 +46,7 @@ extension FluxyNavigationExt on FluxyInterface {
     String? routeName,
     bool fullscreenDialog = false,
     dynamic arguments,
-    List<BindingsInterface> bindings = const [],
+    List<Binding> bindings = const [],
     bool preventDuplicates = true,
     bool? popGesture,
     bool showCupertinoParallax = true,
@@ -345,7 +345,7 @@ extension FluxyNavigationExt on FluxyInterface {
   /// If you want the same behavior of ios that pops a route when the user drag,
   /// you can set [popGesture] to true
   ///
-  /// If you're using the [BindingsInterface] api, you must define it here
+  /// If you're using the [Binding] api, you must define it here
   ///
   /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
@@ -358,7 +358,7 @@ extension FluxyNavigationExt on FluxyInterface {
     String? id,
     String? routeName,
     dynamic arguments,
-    List<BindingsInterface> bindings = const [],
+    List<Binding> bindings = const [],
     bool fullscreenDialog = false,
     bool preventDuplicates = true,
     Duration? duration,
@@ -416,7 +416,7 @@ extension FluxyNavigationExt on FluxyInterface {
   /// If you want the same behavior of ios that pops a route when the user drag,
   /// you can set [popGesture] to true
   ///
-  /// If you're using the [BindingsInterface] api, you must define it here
+  /// If you're using the [Binding] api, you must define it here
   ///
   /// By default, Fluxy will prevent you from push a route that you already in,
   /// if you want to push anyway, set [preventDuplicates] to false
@@ -428,7 +428,7 @@ extension FluxyNavigationExt on FluxyInterface {
     String? id,
     String? routeName,
     dynamic arguments,
-    List<BindingsInterface> bindings = const [],
+    List<Binding> bindings = const [],
     bool fullscreenDialog = false,
     Transition? transition,
     Curve? curve,

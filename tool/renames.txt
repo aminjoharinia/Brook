@@ -15,17 +15,12 @@
 package:get/get.dart package:fluxy/fluxy.dart
 package:get/ package:fluxy/
 
-# Phase 2: state, UI and utils types.
+# Phase 2: state, UI and utils types. GetView, GetBuilder, GetX and the
+# DI calls (Get.put / find ...) have no Fluxy name since v2.1.0: MIGRATING.md.
 GetxController FluxyController
 GetxService FluxyService
 GetxServiceMixin FluxyServiceMixin
 GetLifeCycleMixin FluxyLifeCycleMixin
-GetView FluxyView
-GetBuilder FluxyBuilder
-GetControllerBuilder FluxyControllerBuilder
-GetX FluxyX
-GetXState FluxyXState
-GetXControllerBuilder FluxyXControllerBuilder
 GetStatus FluxyStatus
 GetListenable FluxyListenable
 GetNotifier FluxyNotifier

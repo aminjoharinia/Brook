@@ -26,7 +26,7 @@ import 'route_match.dart';
 class RouteTable {
   RouteTable(Iterable<FluxyPage> pages) {
     for (final page in pages) {
-      _flatten(page, null, const [], const [], const []);
+      _flatten(page, null, const [], const []);
     }
     routes = List.unmodifiable(_routes);
   }
@@ -132,8 +132,7 @@ class RouteTable {
     FluxyPage page,
     String? parentPath,
     List<FluxyRedirect> redirects,
-    List<BindingsInterface> bindings,
-    List<Bind> binds,
+    List<Binding> bindings,
   ) {
     final name = parentPath == null || !page.inheritParentPath
         ? page.name
@@ -148,15 +147,11 @@ class RouteTable {
             name: name,
             key: ValueKey(name),
             bindings: [...page.bindings, ...bindings],
-            binds: [...binds, ...page.binds],
           );
     final chain = [...redirects, ?page.redirect];
     _add(resolved, chain);
     for (final child in page.children) {
-      _flatten(child, name, chain, [
-        ...ownBindings,
-        ...bindings,
-      ], resolved.binds);
+      _flatten(child, name, chain, [...ownBindings, ...bindings]);
     }
   }
 

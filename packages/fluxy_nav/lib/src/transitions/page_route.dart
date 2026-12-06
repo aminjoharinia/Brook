@@ -23,9 +23,8 @@ class FluxyPageRoute<T> extends PageRoute<T>
     this.customTransition,
     this.barrierDismissible = false,
     this.barrierColor,
-    BindingsInterface? binding,
-    List<BindingsInterface> bindings = const [],
-    this.binds,
+    Binding? binding,
+    List<Binding> bindings = const [],
     this.routeName,
     this.page,
     this.title,
@@ -43,9 +42,8 @@ class FluxyPageRoute<T> extends PageRoute<T>
   final FluxyPageBuilder? page;
   final String? routeName;
   final CustomTransition? customTransition;
-  final List<BindingsInterface> bindings;
+  final List<Binding> bindings;
   final Map<String, String>? parameter;
-  final List<Bind>? binds;
 
   @override
   final bool showCupertinoParallax;
@@ -89,22 +87,17 @@ class FluxyPageRoute<T> extends PageRoute<T>
   Widget _getChild(BuildContext context) {
     if (_child != null) return _child!;
     final pageToBuild = page!;
-    final hasDependencies =
-        bindings.isNotEmpty || (binds != null && binds!.isNotEmpty);
-    if (!hasDependencies) return _child = pageToBuild();
+    if (bindings.isEmpty) return _child = pageToBuild();
 
     final scope = _scope = FluxyScope(
       name: routeName ?? settings.name,
       parent: DependencyScope.maybeOf(context),
     );
     final built = scope.run(() {
-      final all = <Bind>[...?binds];
       for (final binding in bindings) {
-        final dependencies = binding.dependencies();
-        if (dependencies is List<Bind>) all.addAll(dependencies);
+        binding.dependencies();
       }
-      final child = pageToBuild();
-      return all.isEmpty ? child : Binds(binds: all, child: child);
+      return pageToBuild();
     });
     return _child = ScopeProvider(scope: scope, child: built);
   }

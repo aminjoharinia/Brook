@@ -1,22 +1,16 @@
-import 'package:flutter/foundation.dart';
-
 import 'package:fluxy_core/fluxy_core.dart';
 
 import 'lifecycle.dart';
 
-typedef InstanceBuilderCallback<S> = S Function();
-
 /// How an entry makes its instance.
 enum DependencyKind {
-  /// Registered with an instance (`Fluxy.put`).
+  /// Registered with an instance (`Dep.put`).
   instance,
 
-  /// Built on the first `find` and kept (`Fluxy.lazyPut`). After a
-  /// `delete` the builder stays, so the next `find` builds a new one.
+  /// Built on the first read and kept (`Dep.register`, or a handle's first
+  /// read). After a `delete` the builder stays, so the next read builds a
+  /// new one.
   lazy,
-
-  /// A new instance for every `find` (`Fluxy.spawn`).
-  factory,
 }
 
 /// One registration in a [FluxyScope].
@@ -29,30 +23,22 @@ class DependencyEntry<S> {
     S? instance,
     bool created = false,
     this.permanent = false,
-    this.tag,
   }) : _instance = instance, // ignore: prefer_initializing_formals
        _created = created; // ignore: prefer_initializing_formals
 
   /// The scope the entry is registered in.
   final FluxyScope scope;
+
+  /// The `Dep` handle it is registered under.
   final Object key;
   final DependencyKind kind;
-  final InstanceBuilderCallback<S>? builder;
+  final S Function()? builder;
 
   /// Kept by `delete` unless forced.
   final bool permanent;
-  final String? tag;
 
   S? _instance;
   bool _created;
-
-  /// Widgets (`FluxyBuilder(init:)`, `Binder`, `Bind.put`) holding the
-  /// instance; see [addOwner].
-  int owners = 0;
-
-  /// Whether a widget created or claimed the instance; it is deleted when
-  /// the last such widget goes.
-  bool widgetOwned = false;
 
   /// Whether the instance exists (always for [DependencyKind.instance]).
   bool get isCreated => _created;
@@ -60,42 +46,20 @@ class DependencyEntry<S> {
   /// The instance, if created.
   S? get instance => _instance;
 
-  /// The instance, built (and started) if needed. A [DependencyKind.factory]
-  /// entry builds a new one every time.
+  /// The instance, built (and started) if needed.
   S resolve() {
-    switch (kind) {
-      case DependencyKind.instance:
-        return _instance as S;
-      case DependencyKind.lazy:
-        if (!_created) {
-          final built = scope.run(builder!);
-          _instance = built;
-          _created = true;
-          FluxyScope._start(built, tag);
-        }
-        return _instance as S;
-      case DependencyKind.factory:
-        final built = scope.run(builder!);
-        FluxyScope._start(built, tag);
-        if (!identical(scope, FluxyScope.root)) scope._spawned.add(built);
-        return built;
+    if (kind == DependencyKind.lazy && !_created) {
+      final built = scope.run(builder!);
+      _instance = built;
+      _created = true;
+      FluxyScope._start(built);
     }
-  }
-
-  void addOwner() {
-    widgetOwned = true;
-    owners++;
-  }
-
-  /// Returns true when this was the last owner.
-  bool removeOwner() {
-    if (owners > 0) owners--;
-    return owners == 0;
+    return _instance as S;
   }
 
   /// Closes the instance. A lazy entry keeps its builder unless [force];
-  /// other entries are removed. False when the entry is [permanent] or a
-  /// `FluxyService` and [force] is false.
+  /// an instance entry is removed. False when the entry is [permanent] or
+  /// a `FluxyService` and [force] is false.
   bool delete({bool force = false}) {
     if (!force) {
       if (permanent) {
@@ -115,25 +79,7 @@ class DependencyEntry<S> {
     } else {
       scope._entries.remove(key);
     }
-    owners = 0;
-    widgetOwned = false;
     if (created) FluxyScope._close(old, key);
-    return true;
-  }
-
-  /// Closes the instance of a lazy entry so the next `find` builds a new
-  /// one. Other kinds can't be rebuilt; false.
-  bool reload({bool force = false}) {
-    if (kind != DependencyKind.lazy) {
-      Fluxy.log('"$key" was not registered with lazyPut; it can\'t be reloaded.');
-      return false;
-    }
-    if (permanent && !force) return false;
-    if (!_created) return true;
-    final old = _instance;
-    _instance = null;
-    _created = false;
-    FluxyScope._close(old, key);
     return true;
   }
 
@@ -142,13 +88,13 @@ class DependencyEntry<S> {
 }
 
 /// A dependency container. The [root] scope lives as long as the app;
-/// child scopes (a page's bindings, a [FluxyScope] widget's dependencies)
-/// close with what owns them.
+/// child scopes (a page's bindings, a `DependencyScope` widget) close with
+/// what owns them.
 ///
-/// `Fluxy.put` / `lazyPut` / `spawn` register in [current]: the scope whose
-/// [run] is executing (a page's bindings run inside the page's scope), the
-/// root otherwise. `Fluxy.find` looks in the open child scopes, newest
-/// first, then in the root; [find] on a scope looks in it, then its parents.
+/// `Dep.register` / `Dep.put` register in [current]: the scope whose [run]
+/// is executing (a page's bindings run inside the page's scope), the root
+/// otherwise. `Dep.of(context)` looks from the context's scope through its
+/// parents to the root ([entryOf]).
 class FluxyScope {
   FluxyScope._root() : parent = null, name = 'root';
 
@@ -164,7 +110,7 @@ class FluxyScope {
   static final List<FluxyScope> _open = [];
   static final List<FluxyScope> _registering = [];
 
-  /// Where `Fluxy.put` / `lazyPut` / `spawn` register now.
+  /// Where `Dep.register` / `Dep.put` register now.
   static FluxyScope get current =>
       _registering.isEmpty ? root : _registering.last;
 
@@ -173,20 +119,16 @@ class FluxyScope {
 
   final FluxyScope? parent;
 
-  /// For logs and errors (a page's name, say).
+  /// For logs (a page's name, say).
   final String? name;
 
   final _entries = <Object, DependencyEntry<dynamic>>{};
-  final _spawned = <Object?>[];
   bool _closed = false;
 
   bool get isClosed => _closed;
 
   /// The registrations of this scope, oldest first.
   Iterable<DependencyEntry<dynamic>> get entries => _entries.values;
-
-  static Object keyOf(Type type, String? tag) =>
-      tag == null ? type : (type, tag);
 
   /// Runs [body] with this scope as [current].
   T run<T>(T Function() body) {
@@ -201,21 +143,9 @@ class FluxyScope {
   // -------------------------------------------------------------------
   // Registering
 
-  /// Registers [instance] and starts it (`onInit`). An instance already
-  /// registered under the same type and tag in this scope is closed and
-  /// replaced.
-  S put<S>(S instance, {String? tag, bool permanent = false}) {
-    _checkType<S>('put');
-    return putAt<S>(keyOf(S, tag), instance, tag: tag, permanent: permanent);
-  }
-
-  /// [put] under [key] (a [Dep] handle registers under itself).
-  S putAt<S>(
-    Object key,
-    S instance, {
-    String? tag,
-    bool permanent = false,
-  }) {
+  /// Registers [instance] under [key] and starts it (`onInit`). One already
+  /// registered under [key] in this scope is closed and replaced.
+  S putAt<S>(Object key, S instance, {bool permanent = false}) {
     _checkOpen();
     final old = _entries[key];
     if (old != null) {
@@ -231,33 +161,21 @@ class FluxyScope {
       instance: instance,
       created: true,
       permanent: permanent,
-      tag: tag,
     );
-    _start(instance, tag);
+    _start(instance);
     return instance;
   }
 
-  /// Registers [builder], called on the first `find`. Ignored when the type
-  /// and tag are already registered in this scope.
-  void lazyPut<S>(
-    InstanceBuilderCallback<S> builder, {
-    String? tag,
-    bool permanent = false,
-  }) {
-    _checkType<S>('lazyPut');
-    lazyPutAt<S>(keyOf(S, tag), builder, tag: tag, permanent: permanent);
-  }
-
-  /// [lazyPut] under [key] (a [Dep] handle registers under itself).
+  /// Registers [builder] under [key], called on the first read. Ignored
+  /// when [key] is already registered in this scope.
   void lazyPutAt<S>(
     Object key,
-    InstanceBuilderCallback<S> builder, {
-    String? tag,
+    S Function() builder, {
     bool permanent = false,
   }) {
     _checkOpen();
     if (_entries.containsKey(key)) {
-      Fluxy.log('"$key" is already registered; lazyPut ignored.');
+      Fluxy.log('"$key" is already registered; ignored.');
       return;
     }
     _entries[key] = DependencyEntry<S>._(
@@ -266,26 +184,6 @@ class FluxyScope {
       DependencyKind.lazy,
       builder: builder,
       permanent: permanent,
-      tag: tag,
-    );
-  }
-
-  /// Registers [builder], called for every `find`. Instances it made in a
-  /// child scope are closed with the scope.
-  void spawn<S>(
-    InstanceBuilderCallback<S> builder, {
-    String? tag,
-    bool permanent = false,
-  }) {
-    _checkType<S>('spawn');
-    _checkOpen();
-    _entries[keyOf(S, tag)] = DependencyEntry<S>._(
-      this,
-      keyOf(S, tag),
-      DependencyKind.factory,
-      builder: builder,
-      permanent: permanent,
-      tag: tag,
     );
   }
 
@@ -295,7 +193,7 @@ class FluxyScope {
   /// The entry registered in this scope only.
   DependencyEntry<dynamic>? local(Object key) => _entries[key];
 
-  /// The entry for [key] in this scope or its parents.
+  /// The entry for [key] in this scope or its parents (an override first).
   DependencyEntry<dynamic>? entryOf(Object key) {
     if (_overrides._entries.isNotEmpty) {
       final o = _overrides._entries[key];
@@ -308,21 +206,13 @@ class FluxyScope {
     return null;
   }
 
-  /// The instance of [S] from this scope or its parents.
-  S find<S>({String? tag}) {
-    final e = entryOf(keyOf(S, tag));
-    if (e == null) throw DependencyNotFound(S, tag, [this]);
-    return e.resolve() as S;
-  }
-
-  /// The entry `Fluxy.find` uses for [key]: the open child scopes, newest
-  /// first, then the root.
+  /// The entry a context-free read (`handle()`) uses: an override, the
+  /// open child scopes newest first, then the root.
   static DependencyEntry<dynamic>? lookup(Object key) {
     if (_overrides._entries.isNotEmpty) {
       final o = _overrides._entries[key];
       if (o != null) return o;
     }
-    if (_open.isEmpty) return root._entries[key];
     for (var i = _open.length - 1; i >= 0; i--) {
       final e = _open[i]._entries[key];
       if (e != null) return e;
@@ -330,20 +220,12 @@ class FluxyScope {
     return root._entries[key];
   }
 
-  /// Every entry, in the open child scopes (newest first) and the root.
-  static Iterable<DependencyEntry<dynamic>> get allEntries sync* {
-    for (var i = _open.length - 1; i >= 0; i--) {
-      yield* _open[i]._entries.values.toList();
-    }
-    yield* root._entries.values.toList();
-  }
-
   // -------------------------------------------------------------------
   // Closing
 
   /// Closes every instance of this scope (newest first, `permanent` and
-  /// services too) and the ones its factories made, then removes it.
-  /// Closing the root clears it; it stays usable.
+  /// services too), then removes it. Closing the root clears it; it stays
+  /// usable.
   void close() {
     if (_closed) return;
     final entries = _entries.values.toList().reversed;
@@ -351,10 +233,6 @@ class FluxyScope {
       e.delete(force: true);
     }
     _entries.clear();
-    for (final i in _spawned.reversed) {
-      _close(i, 'spawned');
-    }
-    _spawned.clear();
     if (identical(this, root) || identical(this, _overrides)) return;
     _closed = true;
     _open.remove(this);
@@ -379,9 +257,8 @@ class FluxyScope {
 
   FluxyScope._detached(this.name) : parent = null;
 
-  /// Makes every lookup of [key] (`Fluxy.find`, a scope's `find`, a [Dep])
-  /// return [instance], whatever is registered, until [clearOverrides] or
-  /// `Fluxy.reset()`. For tests.
+  /// Makes every read of [key] return [instance], whatever is registered,
+  /// until [clearOverrides] or `Fluxy.reset()`. For tests.
   static S overrideAt<S>(Object key, S instance) =>
       _overrides.putAt<S>(key, instance);
 
@@ -393,14 +270,10 @@ class FluxyScope {
 
   // -------------------------------------------------------------------
 
-  static void _start(Object? instance, String? tag) {
+  static void _start(Object? instance) {
     if (instance is FluxyLifeCycleMixin && !instance.initialized) {
       instance.onStart();
-      Fluxy.log(
-        tag == null
-            ? 'Instance "${instance.runtimeType}" has been initialized'
-            : 'Instance "${instance.runtimeType}" with tag "$tag" has been initialized',
-      );
+      Fluxy.log('Instance "${instance.runtimeType}" has been initialized');
     }
   }
 
@@ -417,41 +290,6 @@ class FluxyScope {
     }
   }
 
-  static Type _typeOf<T>() => T;
-
-  static void _checkType<S>(String method) {
-    if (S == dynamic ||
-        S == _typeOf<void>() ||
-        S == Null ||
-        S == _typeOf<Object?>()) {
-      throw ArgumentError(
-        'Fluxy.$method needs a type, got <$S>. Write the type '
-        '(Fluxy.$method<MyController>(...)); `void f() => Fluxy.$method(...)` '
-        'infers void.',
-      );
-    }
-  }
-
   @override
   String toString() => 'FluxyScope(${name ?? 'unnamed'}, ${_entries.length})';
-}
-
-/// `Fluxy.find` (or a scope's `find`) found nothing registered for the type
-/// and tag.
-class DependencyNotFound extends FlutterError {
-  DependencyNotFound(Type type, String? tag, [List<FluxyScope>? searched])
-    : super.fromParts([
-        ErrorSummary(
-          '"$type"${tag == null ? '' : ' with tag "$tag"'} is not registered.',
-        ),
-        ErrorHint(
-          'Register it with Fluxy.put($type(...)) or '
-          'Fluxy.lazyPut(() => $type(...)), or in the bindings of the page '
-          'that uses it.',
-        ),
-        if (searched != null)
-          ErrorDescription(
-            'Searched: ${[for (final s in searched) for (FluxyScope? p = s; p != null; p = p.parent) p.name ?? 'unnamed'].join(' > ')}.',
-          ),
-      ]);
 }

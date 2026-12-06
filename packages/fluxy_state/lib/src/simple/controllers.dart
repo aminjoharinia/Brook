@@ -24,28 +24,9 @@ import 'list_notifier.dart';
 /// ```
 // ignore: prefer_mixin
 abstract class FluxyController extends ListNotifier with FluxyLifeCycleMixin {
-  /// Notifies listeners to update the UI.
-  ///
-  /// When called without parameters, it will update all widgets that depend on
-  /// this controller. You can also specify specific widget IDs to update only
-  /// those widgets.
-  ///
-  /// Parameters:
-  /// - [ids]: Optional list of widget IDs to update. If null, updates all widgets.
-  /// - [condition]: If false, the update will be skipped.
-  ///
-  void update([List<Object>? ids, bool condition = true]) {
-    if (!condition) {
-      return;
-    }
-    if (ids == null) {
-      refresh();
-    } else {
-      for (final id in ids) {
-        refreshGroup(id);
-      }
-    }
-  }
+  /// Notifies the controller's listeners (a `ListenableBuilder`, say).
+  /// Rx fields read in an `Obx` need no call: they notify themselves.
+  void update() => refresh();
 }
 
 /// A mixin that provides scroll-based data fetching capabilities.

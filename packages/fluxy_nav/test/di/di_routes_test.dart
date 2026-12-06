@@ -1,4 +1,5 @@
-// Dependencies and routes: what apps rely on, and the route-linked bugs B1, B6, B7, skipped until fixed.
+// Dependencies and routes: lifetimes of Dep handles used on pages, in
+// dialogs and in page bindings.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
@@ -41,128 +42,136 @@ class PageCtrl extends FluxyController {
   }
 }
 
-// A common app pattern: `final CTRL = Fluxy.put(Controller());` at the top
-// level, created on first access.
-Counter? _global;
-Counter get ctrl => _global ??= Fluxy.put<Counter>(Counter());
+/// App-wide: built on first use, kept.
+final counter = Dep(() => Counter());
 
-class UsesCtrl extends StatelessWidget {
-  const UsesCtrl({super.key});
+/// Page-owned: registered by the page's binding.
+final pageCtrl = Dep(() => PageCtrl());
+
+class UsesCounter extends StatelessWidget {
+  const UsesCounter({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final c = counter.of(context);
+    return Scaffold(body: Obx(() => Text('count ${c.count.value}')));
+  }
+}
+
+class ShowsPageCtrl extends StatelessWidget {
+  const ShowsPageCtrl({super.key});
   @override
   Widget build(BuildContext context) =>
-      Scaffold(body: Obx(() => Text('count ${ctrl.count.value}')));
+      Scaffold(body: Text('page ${pageCtrl.of(context).closes}'));
 }
 
-class PageBinding extends Binding {
+class RegisterBinding extends Binding {
   @override
-  List<Bind> dependencies() => [Bind.lazyPut(() => PageCtrl())];
+  void dependencies() => pageCtrl.register();
 }
 
-class PutBinding implements BindingsInterface<void> {
+class PutBinding extends Binding {
   @override
-  void dependencies() {
-    Fluxy.put(PageCtrl());
-  }
+  void dependencies() => pageCtrl.put(PageCtrl());
 }
 
 Widget app({String home = '/'}) => FluxyApp(
   initialRoute: home,
   getPages: [
-    FluxyPage(name: '/', page: () => const UsesCtrl()),
-    FluxyPage(name: '/plain', page: () => const Scaffold(body: Text('plain'))),
-    FluxyPage(name: '/uses', page: () => const UsesCtrl()),
+    FluxyPage(name: '/', page: () => const UsesCounter()),
     FluxyPage(
-      name: '/finds',
-      page: () => Scaffold(body: Text('n ${Fluxy.find<Counter>().n}')),
+      name: '/plain',
+      page: () => const Scaffold(body: Text('plain')),
     ),
+    FluxyPage(name: '/uses', page: () => const UsesCounter()),
     FluxyPage(
       name: '/bound',
-      binding: PageBinding(),
-      page: () => Scaffold(body: Text('bound ${Fluxy.find<PageCtrl>().closes}')),
+      binding: RegisterBinding(),
+      page: () => const ShowsPageCtrl(),
     ),
     FluxyPage(
       name: '/put-bound',
       binding: PutBinding(),
-      page: () => Scaffold(body: Text('put ${Fluxy.find<PageCtrl>().closes}')),
+      page: () => const ShowsPageCtrl(),
     ),
   ],
 );
 
 void main() {
-  tearDown(() {
-    _global = null;
-    Fluxy.reset();
-  });
+  tearDown(Fluxy.reset);
 
   group('lifecycle', () {
-    testWidgets('onInit once, onReady after the frame, own() disposed on delete',
-        (t) async {
-      await t.pumpWidget(app(home: '/plain'));
-      await t.pumpAndSettle();
-      final c = Fluxy.put(Counter());
-      expect(c.inits, 1);
-      expect(c.readies, 0);
-      await t.pump();
-      expect(c.readies, 1);
-      expect(Fluxy.find<Counter>(), same(c));
-      expect(c.inits, 1);
-      Fluxy.delete<Counter>();
-      expect(c.closes, 1);
-      expect(c.workerDisposed, isTrue);
-      expect(c.isClosed, isTrue);
-      Fluxy.delete<Counter>();
-      expect(c.closes, 1);
-    });
+    testWidgets(
+      'onInit once, onReady after the frame, own() disposed on delete',
+      (t) async {
+        await t.pumpWidget(app(home: '/plain'));
+        await t.pumpAndSettle();
+        final c = counter();
+        expect(c.inits, 1);
+        expect(c.readies, 0);
+        await t.pump();
+        expect(c.readies, 1);
+        expect(counter(), same(c));
+        expect(c.inits, 1);
+        counter.delete();
+        expect(c.closes, 1);
+        expect(c.workerDisposed, isTrue);
+        expect(c.isClosed, isTrue);
+        counter.delete();
+        expect(c.closes, 1);
+      },
+    );
   });
 
   group('page bindings', () {
-    testWidgets('a Binding page closes its dependencies when it goes', (
+    testWidgets('register: the page closes its instance when it goes', (
       t,
     ) async {
       await t.pumpWidget(app(home: '/plain'));
       await t.pumpAndSettle();
       Fluxy.toNamed('/bound');
       await t.pumpAndSettle();
-      final c = Fluxy.find<PageCtrl>();
-      expect(find.text('bound 0'), findsOneWidget);
+      expect(find.text('page 0'), findsOneWidget);
+      final c = pageCtrl();
       Fluxy.back();
       await t.pumpAndSettle();
       expect(c.closes, 1);
-      expect(Fluxy.isRegistered<PageCtrl>(), isFalse);
+      expect(pageCtrl.isRegistered, isFalse);
     });
 
-    testWidgets('a put inside a binding lives as long as the page', (t) async {
+    testWidgets('put: lives as long as the page', (t) async {
       await t.pumpWidget(app(home: '/plain'));
       await t.pumpAndSettle();
       Fluxy.toNamed('/put-bound');
       await t.pumpAndSettle();
-      final c = Fluxy.find<PageCtrl>();
+      final c = pageCtrl();
       Fluxy.back();
       await t.pumpAndSettle();
       expect(c.closes, 1);
-      expect(Fluxy.isRegistered<PageCtrl>(), isFalse);
+      expect(pageCtrl.isRegistered, isFalse);
     });
   });
 
-  group('B1: a put lives as long as the app', () {
+  group('an app-wide handle lives as long as the app', () {
     testWidgets('first used on a page that is popped', (t) async {
       await t.pumpWidget(app(home: '/plain'));
       await t.pumpAndSettle();
       Fluxy.toNamed('/uses');
       await t.pumpAndSettle();
-      final c = ctrl;
+      final c = counter();
       Fluxy.back();
       await t.pumpAndSettle();
       expect(c.isClosed, isFalse);
-      expect(Fluxy.find<Counter>(), same(c));
+      expect(counter(), same(c));
     });
 
     testWidgets('first used inside a dialog', (t) async {
       await t.pumpWidget(app(home: '/plain'));
       await t.pumpAndSettle();
-      Fluxy.dialog(Builder(builder: (_) => Text('n ${ctrl.n}')));
+      Fluxy.dialog(
+        Builder(builder: (context) => Text('n ${counter.of(context).n}')),
+      );
       await t.pumpAndSettle();
-      final c = ctrl;
+      final c = counter();
       Fluxy.back();
       await t.pumpAndSettle();
       expect(c.isClosed, isFalse);
@@ -172,60 +181,16 @@ void main() {
     testWidgets('first used on the root page, then offAllNamed', (t) async {
       await t.pumpWidget(app());
       await t.pumpAndSettle();
-      final c = ctrl;
+      final c = counter();
       Fluxy.offAllNamed('/plain');
       await t.pumpAndSettle();
       expect(c.isClosed, isFalse);
       Fluxy.offAllNamed('/');
       await t.pumpAndSettle();
-      expect(ctrl, same(c));
-      ctrl.count.value++;
+      expect(counter(), same(c));
+      c.count.value++;
       await t.pump();
       expect(find.text('count 1'), findsOneWidget);
     });
-  });
-
-  testWidgets('B7: a lazyPut found on a page stays registered', (t) async {
-    Fluxy.lazyPut(() => Counter(3));
-    await t.pumpWidget(app(home: '/plain'));
-    await t.pumpAndSettle();
-    Fluxy.toNamed('/finds');
-    await t.pumpAndSettle();
-    expect(find.text('n 3'), findsOneWidget);
-    Fluxy.back();
-    await t.pumpAndSettle();
-    expect(Fluxy.isRegistered<Counter>(), isTrue);
-    expect(Fluxy.find<Counter>().n, 3);
-  });
-
-  testWidgets('B6: a shared FluxyBuilder controller stays while one shows it', (
-    t,
-  ) async {
-    final show = true.obs;
-    await t.pumpWidget(
-      MaterialApp(
-        home: Column(
-          children: [
-            Obx(
-              () => show.value
-                  ? FluxyBuilder<Counter>(
-                      init: Counter(1),
-                      builder: (c) => Text('a ${c.n}'),
-                    )
-                  : const SizedBox(),
-            ),
-            FluxyBuilder<Counter>(
-              init: Counter(2),
-              builder: (c) => Text('b ${c.n}'),
-            ),
-          ],
-        ),
-      ),
-    );
-    final c = Fluxy.find<Counter>();
-    show.value = false;
-    await t.pump();
-    expect(c.isClosed, isFalse);
-    expect(Fluxy.isRegistered<Counter>(), isTrue);
   });
 }

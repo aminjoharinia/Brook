@@ -23,3 +23,6 @@ class DashboardController extends FluxyController {
     super.onClose();
   }
 }
+
+/// Registered by the page's binding, closed with the page.
+final dashboardController = Dep(() => DashboardController());

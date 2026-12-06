@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_state/fluxy_state.dart';
 
-class _IdController extends FluxyController {}
 
 class _ReadyController extends FluxyController {
   int ready = 0;
@@ -58,51 +57,6 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(builds, 3);
-    });
-  });
-
-  group('FluxyBuilder / Bind', () {
-    testWidgets('follows a changed id', (tester) async {
-      final controller = Fluxy.put(_IdController());
-      var builds = 0;
-      Widget app(String id) => FluxyBuilder<_IdController>(
-            id: id,
-            builder: (_) {
-              builds++;
-              return const SizedBox();
-            },
-          );
-      await tester.pumpWidget(app('a'));
-      await tester.pumpWidget(app('b'));
-      final before = builds;
-
-      controller.update(['a']);
-      await tester.pump();
-      expect(builds, before, reason: 'no longer listening to the old id');
-
-      controller.update(['b']);
-      await tester.pump();
-      expect(builds, before + 1);
-    });
-
-    testWidgets('Bind.put without permanent removes on unmount',
-        (tester) async {
-      await tester.pumpWidget(Binds(
-        binds: [Bind.put(_IdController())],
-        child: const SizedBox(),
-      ));
-      expect(Fluxy.isRegistered<_IdController>(), isTrue);
-      await tester.pumpWidget(const SizedBox());
-      expect(Fluxy.isRegistered<_IdController>(), isFalse);
-    });
-
-    testWidgets('Bind.put permanent keeps the instance', (tester) async {
-      await tester.pumpWidget(Binds(
-        binds: [Bind.put(_IdController(), permanent: true)],
-        child: const SizedBox(),
-      ));
-      await tester.pumpWidget(const SizedBox());
-      expect(Fluxy.isRegistered<_IdController>(), isTrue);
     });
   });
 
@@ -279,14 +233,15 @@ void main() {
   group('lifecycle', () {
     testWidgets('onReady is skipped when deleted before the frame',
         (tester) async {
-      final c = Fluxy.put(_ReadyController());
-      Fluxy.delete<_ReadyController>();
+      final ready = Dep(() => _ReadyController());
+      final c = ready();
+      ready.delete();
       await tester.pump();
       expect(c.ready, 0);
     });
 
     testWidgets('onReady runs after the next frame', (tester) async {
-      final c = Fluxy.put(_ReadyController());
+      final c = Dep(() => _ReadyController())();
       await tester.pump();
       expect(c.ready, 1);
     });

@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_state/fluxy_state.dart';
 
 /// Counts how often `==` is called on it.
@@ -190,20 +189,10 @@ void main() {
       expect(calls, 1);
     });
 
-    test('a controller without ids disposes cleanly; ids still work', () {
+    test('a controller disposes cleanly', () {
       final plain = _Controller();
       plain.dispose();
       expect(plain.isDisposed, isTrue);
-
-      final c = _Controller();
-      var calls = 0;
-      c.addListenerId('a', () => calls++);
-      expect(c.containsId('a'), isTrue);
-      c.update(['a']);
-      c.update(['b']); // unknown id: nothing
-      expect(calls, 1);
-      c.dispose();
-      expect(c.containsId('a'), isFalse);
     });
   });
 
@@ -273,31 +262,4 @@ void main() {
     });
   });
 
-  group('Fluxy.find', () {
-    tearDown(Fluxy.resetInstance);
-
-    test('finds, starts lazy instances once, and reports missing ones', () {
-      var built = 0;
-      Fluxy.lazyPut(() {
-        built++;
-        return _Controller();
-      });
-      final a = Fluxy.find<_Controller>();
-      final b = Fluxy.find<_Controller>();
-      expect(identical(a, b), isTrue);
-      expect(built, 1);
-      expect(a.initialized, isTrue);
-      expect(() => Fluxy.find<_Listener>(), throwsA(isA<DependencyNotFound>()));
-      expect(Fluxy.findOrNull<_Listener>(), isNull);
-      expect(Fluxy.findOrNull<_Controller>(), same(a));
-    });
-
-    test('tagged instances and Fluxy.spawn', () {
-      Fluxy.put(_Controller(), tag: 'x');
-      expect(Fluxy.find<_Controller>(tag: 'x'), isA<_Controller>());
-      expect(() => Fluxy.find<_Controller>(), throwsA(anything));
-      Fluxy.spawn(() => _Listener());
-      expect(identical(Fluxy.find<_Listener>(), Fluxy.find<_Listener>()), isFalse);
-    });
-  });
 }

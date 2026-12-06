@@ -29,6 +29,8 @@ FluxyPage _page(String name, {List<FluxyPage> children = const []}) =>
 
 class _Ctrl extends FluxyController {}
 
+final _ctrl = Dep(() => _Ctrl());
+
 final _rows = RxList<Map>(List.generate(5000, (i) => {'p': i}));
 final _groups = RxMap<int, int>({for (var i = 0; i < 2000; i++) i: i});
 final _settings = List.generate(6, (_) => 0.obs);
@@ -63,9 +65,11 @@ bool _recompute(int Function() read) {
 
 class _PageCtrl extends FluxyController {}
 
+final _pageCtrl = Dep(() => _PageCtrl());
+
 class _Bound extends Binding {
   @override
-  List<Bind> dependencies() => [Bind.lazyPut<_PageCtrl>(() => _PageCtrl())];
+  void dependencies() => _pageCtrl.register();
 }
 
 List<FluxyPage> _pages() => [
@@ -74,7 +78,7 @@ List<FluxyPage> _pages() => [
         name: '/bound',
         binding: _Bound(),
         page: () {
-          Fluxy.find<_PageCtrl>();
+          _pageCtrl();
           return const SizedBox(width: 2, height: 2);
         },
         transition: Transition.noTransition,
@@ -184,30 +188,30 @@ Future<void> main() async {
       }
       _check(Fluxy.isDialogOpen == false, 'dialog closed');
     }),
-    _Scenario('di find', 100000, () async {
-      Fluxy.put<_Ctrl>(_Ctrl());
+    _Scenario('di read', 100000, () async {
+      _ctrl.put(_Ctrl());
       var n = 0;
       for (var i = 0; i < 100000; i++) {
-        if (identical(Fluxy.find<_Ctrl>(), Fluxy.find<_Ctrl>())) n++;
+        if (identical(_ctrl(), _ctrl())) n++;
       }
       _check(n == 100000, 'same instance');
-      Fluxy.delete<_Ctrl>(force: true);
+      _ctrl.delete(force: true);
     }),
     _Scenario('di put + delete', 10000, () async {
       for (var i = 0; i < 10000; i++) {
-        Fluxy.put<_Ctrl>(_Ctrl());
-        Fluxy.delete<_Ctrl>(force: true);
+        _ctrl.put(_Ctrl());
+        _ctrl.delete(force: true);
       }
-      _check(!Fluxy.isRegistered<_Ctrl>(), 'deleted');
+      _check(!_ctrl.isRegistered, 'deleted');
       await _frame();
     }),
-    _Scenario('di lazyPut + find + delete', 10000, () async {
+    _Scenario('di register + read + delete', 10000, () async {
       for (var i = 0; i < 10000; i++) {
-        Fluxy.lazyPut<_Ctrl>(() => _Ctrl());
-        Fluxy.find<_Ctrl>();
-        Fluxy.delete<_Ctrl>(force: true);
+        _ctrl.register();
+        _ctrl();
+        _ctrl.delete(force: true);
       }
-      _check(!Fluxy.isRegistered<_Ctrl>(), 'deleted');
+      _check(!_ctrl.isRegistered, 'deleted');
       await _frame();
     }),
     _Scenario('page with bindings push + pop', 100, () async {
@@ -218,7 +222,7 @@ Future<void> main() async {
         await _frame();
         await _frame();
       }
-      _check(!Fluxy.isRegistered<_PageCtrl>(), 'page dependencies closed');
+      _check(!_pageCtrl.isRegistered, 'page dependencies closed');
     }),
     // Reactive reads shaped like an accounting app's report: a Computed
     // over a 5,000-row RxList of maps (plus 6 settings it reads first),

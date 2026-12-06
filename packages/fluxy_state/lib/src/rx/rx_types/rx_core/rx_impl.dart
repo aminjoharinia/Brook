@@ -1,6 +1,6 @@
 part of '../rx_types.dart';
 
-/// global object that registers against `FluxyX` and `Obx`, and allows the
+/// global object that registers against `Obx`, and allows the
 /// reactivity
 /// of those `Widgets` and Rx values.
 
@@ -141,7 +141,7 @@ mixin RxObjectMixin<T> on FluxyListenable<T> {
   ///
   /// The subscription is cancelled when this Rx is closed, when [stream] is
   /// done, or when you cancel the returned subscription. If it is bound while
-  /// an observer widget (`FluxyX` or `Obx`) builds, it is also cancelled when
+  /// an observer widget (`Obx`) builds, it is also cancelled when
   /// that widget is unmounted. (Before, a binding made outside a build, for
   /// example in `onInit`, was never cancelled.)
   StreamSubscription<T> bindStream(Stream<T> stream) {
@@ -243,7 +243,7 @@ abstract class _RxImpl<T> extends FluxyListenable<T> with RxObjectMixin<T> {
   void trigger(T v) {
     if (_writeAfterClose('triggered')) return;
     // Same value: the setter would not notify, so notify here. This reaches
-    // every listener (Obx, FluxyBuilder, workers), not only the stream as it
+    // every listener (Obx, workers), not only the stream as it
     // used to.
     if (peek == v) {
       refresh();

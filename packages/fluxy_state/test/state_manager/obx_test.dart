@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxy_core/fluxy_core.dart';
 import 'package:fluxy_state/fluxy_state.dart';
 
 void main() {
   testWidgets("FluxyController smoke test", (tester) async {
-    final controller = Fluxy.put(Controller());
+    final controller = Controller()..onStart();
     await tester.pumpWidget(
       MaterialApp(
         home: Column(
@@ -40,7 +39,7 @@ void main() {
     expect(find.text("Map: 0"), findsOneWidget);
     expect(find.text("Obx: 0"), findsOneWidget);
 
-    Controller.to.increment();
+    controller.increment();
 
     await tester.pump();
 
@@ -64,8 +63,6 @@ void main() {
 }
 
 class Controller extends FluxyController {
-  static Controller get to => Fluxy.find();
-
   RxInt counter = 0.obs;
   RxDouble doubleNum = 0.0.obs;
   RxString string = "string".obs;

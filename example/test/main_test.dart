@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxy/fluxy.dart';
+import 'package:fluxy_example/pages/home/deps.dart';
 import 'package:fluxy_example/pages/home/domain/adapters/repository_adapter.dart';
 import 'package:fluxy_example/pages/home/domain/entity/country_model.dart';
-import 'package:fluxy_example/pages/home/presentation/controllers/details_controller.dart';
-import 'package:fluxy_example/pages/home/presentation/controllers/home_controller.dart';
 
 // Mock data
 const country1 = CountriesItem(
@@ -47,33 +46,6 @@ class FetchException implements Exception {
   FetchException(this.message);
 }
 
-// Custom bindings
-class TestHomeBinding extends Binding {
-  final IHomeRepository repository;
-  TestHomeBinding({required this.repository});
-
-  @override
-  List<Bind> dependencies() => [
-        Bind.lazyPut<IHomeRepository>(() => repository),
-        Bind.lazyPut<HomeController>(
-          () => HomeController(homeRepository: Fluxy.find()),
-        ),
-      ];
-}
-
-class TestDetailsBinding extends Binding {
-  final IHomeRepository repository;
-  TestDetailsBinding({required this.repository});
-
-  @override
-  List<Bind> dependencies() => [
-        Bind.lazyPut<IHomeRepository>(() => repository),
-        Bind.lazyPut<DetailsController>(
-          () => DetailsController(homeRepository: Fluxy.find()),
-        ),
-      ];
-}
-
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   setUpAll(() {
@@ -84,8 +56,8 @@ void main() {
 
   group('HomeController Tests', () {
     test('Success Scenario', () async {
-      TestHomeBinding(repository: MockRepositorySuccess()).dependencies();
-      final controller = Fluxy.find<HomeController>();
+      homeRepository.overrideWith(MockRepositorySuccess());
+      final controller = homeController();
 
       expect(controller.initialized, isTrue);
 
@@ -97,8 +69,8 @@ void main() {
     });
 
     test('Failure Scenario', () async {
-      TestHomeBinding(repository: MockRepositoryFailure()).dependencies();
-      final controller = Fluxy.find<HomeController>();
+      homeRepository.overrideWith(MockRepositoryFailure());
+      final controller = homeController();
 
       expect(controller.initialized, isTrue);
 
@@ -111,9 +83,9 @@ void main() {
 
   group('DetailsController Tests', () {
     test('Success Scenario', () async {
-      TestDetailsBinding(repository: MockRepositorySuccess()).dependencies();
+      homeRepository.overrideWith(MockRepositorySuccess());
       FluxyTestMode.setTestArguments(country1);
-      final controller = Fluxy.find<DetailsController>();
+      final controller = detailsController();
 
       expect(controller.initialized, isTrue);
 
@@ -127,9 +99,9 @@ void main() {
     });
 
     test('Failure Scenario', () async {
-      TestDetailsBinding(repository: MockRepositoryFailure()).dependencies();
+      homeRepository.overrideWith(MockRepositoryFailure());
       FluxyTestMode.setTestArguments(country1);
-      final controller = Fluxy.find<DetailsController>();
+      final controller = detailsController();
 
       expect(controller.initialized, isTrue);
 

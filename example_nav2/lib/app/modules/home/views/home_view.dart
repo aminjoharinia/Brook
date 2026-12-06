@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fluxy/fluxy.dart';
 
 import '../../../routes/app_pages.dart';
-import '../controllers/home_controller.dart';
 
-class HomeView extends FluxyView<HomeController> {
+class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
   @override

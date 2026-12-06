@@ -178,7 +178,7 @@ class FluxyListenable<T> extends ListNotifierSingle implements RxInterface<T> {
   }
 
   /// The current value, **without** subscribing the observer that is
-  /// building ([Obx], [FluxyX]). Use it inside mutators and when a build needs
+  /// building ([Obx]). Use it inside mutators and when a build needs
   /// a value but should not rebuild when it changes.
   T get peek => _value;
 

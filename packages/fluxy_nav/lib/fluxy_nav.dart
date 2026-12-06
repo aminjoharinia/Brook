@@ -5,7 +5,6 @@ library;
 
 export 'src/app/fluxy_app.dart';
 export 'src/app/fluxy_cupertino_app.dart';
-export 'src/app/modules.dart';
 export 'src/app/reset.dart';
 export 'src/app/test_kit.dart';
 export 'src/facade/app_ext.dart';
@@ -24,7 +23,6 @@ export 'src/router/fluxy_navigator.dart';
 export 'src/router/information_parser.dart';
 export 'src/router/navigation_interface.dart';
 export 'src/router/route_observer.dart';
-export 'src/router/route_report.dart';
 export 'src/router/router_outlet.dart';
 export 'src/router/url_strategy/url_strategy.dart';
 export 'src/routing/fluxy_page.dart';

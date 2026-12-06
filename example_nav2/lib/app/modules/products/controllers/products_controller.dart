@@ -26,3 +26,6 @@ class ProductsController extends FluxyController {
     super.onClose();
   }
 }
+
+/// Registered by the page's binding, closed with the page.
+final productsController = Dep(() => ProductsController());

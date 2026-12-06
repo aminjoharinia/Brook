@@ -11,3 +11,6 @@ class RootController extends FluxyController {
   void onClose() {}
   void increment() => count.value++;
 }
+
+/// Registered by the page's binding, closed with the page.
+final rootController = Dep(() => RootController());

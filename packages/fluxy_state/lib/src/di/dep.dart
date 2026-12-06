@@ -9,8 +9,8 @@ import 'widgets.dart';
 /// ```dart
 /// final places = Dep(() => PlacesController());
 ///
-/// places().select(id);        // built on first use, kept for the app
-/// places.of(context);         // from the context's scope outwards
+/// places.of(context);         // in widgets: from the context's scope outwards
+/// places().select(id);        // elsewhere; built on first use, kept for the app
 /// ```
 ///
 /// The first [call] registers the builder in the root scope (lazily, for
@@ -31,30 +31,36 @@ class Dep<T> {
 
   /// The instance, registering the handle in the root scope first if it
   /// isn't registered anywhere.
+  ///
+  /// Without a context this can't know which page asks: it takes the
+  /// newest open scope that has the handle, then the root. Fine for
+  /// app-wide handles and code outside widgets; in a widget, read a
+  /// page-owned handle with [of].
   T call() {
     final entry =
         FluxyScope.lookup(this) ??
-        (FluxyScope.root
-              ..lazyPutAt<T>(this, builder, permanent: permanent))
+        (FluxyScope.root..lazyPutAt<T>(this, builder, permanent: permanent))
             .local(this)!;
     return entry.resolve() as T;
   }
 
-  /// The instance, looked up from [context]'s scope outwards (see
-  /// [DependencyScope]); registered in the root scope if found nowhere.
+  /// The instance, looked up from [context]'s scope outwards: the page's
+  /// scope (its bindings), the enclosing [DependencyScope]s, the root. If
+  /// none of them has it, the builder is registered in the root. Scopes of
+  /// other pages are never searched, so two pages of the same type on the
+  /// stack each get their own. Use this in widgets.
   T of(BuildContext context) {
-    final entry = DependencyScope.of(context).entryOf(this);
-    if (entry != null) return entry.resolve() as T;
-    return call();
+    final entry =
+        DependencyScope.of(context).entryOf(this) ??
+        (FluxyScope.root..lazyPutAt<T>(this, builder, permanent: permanent))
+            .local(this)!;
+    return entry.resolve() as T;
   }
 
   /// Registers the builder in [FluxyScope.current] (a page's scope while its
   /// bindings run). Ignored if it's already registered there.
-  void register() => FluxyScope.current.lazyPutAt<T>(
-    this,
-    builder,
-    permanent: permanent,
-  );
+  void register() =>
+      FluxyScope.current.lazyPutAt<T>(this, builder, permanent: permanent);
 
   /// Registers [instance] in [FluxyScope.current], replacing (and closing)
   /// one registered there.

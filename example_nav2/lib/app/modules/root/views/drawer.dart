@@ -36,7 +36,7 @@ class DrawerWidget extends StatelessWidget {
               Navigator.of(context).pop();
             },
           ),
-          if (AuthService.to.isLoggedInValue)
+          if (authService.of(context).isLoggedInValue)
             ListTile(
               title: const Text(
                 'Logout',
@@ -45,14 +45,14 @@ class DrawerWidget extends StatelessWidget {
                 ),
               ),
               onTap: () {
-                AuthService.to.logout();
+                authService.of(context).logout();
                 Fluxy.toNamed(Routes.login);
                 //to close the drawer
 
                 Navigator.of(context).pop();
               },
             ),
-          if (!AuthService.to.isLoggedInValue)
+          if (!authService.of(context).isLoggedInValue)
             ListTile(
               title: const Text(
                 'Login',

@@ -124,12 +124,12 @@ mixin FluxyLifeCycleMixin {
   }
 }
 
-/// Allow track difference between GetxServices and GetxControllers
+/// Marks a [FluxyService]: `Dep.delete` keeps it unless forced.
 mixin FluxyServiceMixin {}
 
 /// Unlike FluxyController, which serves to control events on each of its pages,
 /// FluxyService is not automatically disposed (nor can be removed with
-/// Fluxy.delete()).
+/// `Dep.delete()` unless forced).
 /// It is ideal for situations where, once started, that service will
 /// remain in memory, such as Auth control for example. Only way to remove
 /// it is Fluxy.reset().

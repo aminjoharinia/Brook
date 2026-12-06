@@ -3,13 +3,14 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:fluxy/fluxy.dart';
 
-import '../controllers/home_controller.dart';
+import '../../deps.dart';
 
-class HomeView extends FluxyView<HomeController> {
+class HomeView extends StatelessWidget {
   const HomeView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final controller = homeController.of(context);
     return Material(
       child: Container(
         decoration: const BoxDecoration(

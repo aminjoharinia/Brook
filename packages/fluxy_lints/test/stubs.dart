@@ -107,8 +107,5 @@ class Obx extends Widget {
 class ObxValue<T extends RxInterface> extends Widget {
   ObxValue(Widget Function(T) builder, T data);
 }
-class FluxyX<T extends FluxyLifeCycleMixin> extends Widget {
-  FluxyX({required Widget Function(T) builder});
-}
 ''');
 }

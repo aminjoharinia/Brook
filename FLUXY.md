@@ -22,7 +22,7 @@ Everything:
 fluxy:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v2.0.0
+    ref: v2.1.0
 ```
 
 Only one package (for example state management):
@@ -31,7 +31,7 @@ Only one package (for example state management):
 fluxy_state:
   git:
     url: https://github.com/aminjoharinia/Fluxy.git
-    ref: v2.0.0
+    ref: v2.1.0
     path: packages/fluxy_state
 ```
 
@@ -124,7 +124,7 @@ fluxy_state:
   - Tracked reads go straight to the running observer's `TrackedSources` (a static field), with the in-order case inlined into the read; a `Computed` read that is already up to date is three field checks, inlined (the try/catch moved to a slow path). `isDisposed` is a field check (no lazily initialized static).
   - Marking: a `Computed` returns itself from `markStale` when the mark is new and one static function passes the mark down (one direct call per level instead of two methods recursing into each other). `Computed`s with listeners are scheduled depth first, a `Computed` before the ones it reaches (it was the other way round); values are glitch-free either way.
   - Measured against v0.7.2 (release build, runs alternated): subscribe + unsubscribe on a shared value 38× faster (26 µs; BLoC / Signals 80 µs), mount + unmount of 1,000 widgets sharing a value 2.9× (1.01 ms), 100-deep chain 1.4× (2.98 ms, now ahead of GetX 4 and Signals), wide derived 1.3×, write and batch 1.2×, diamond 1.1×. Fan-out pays the listener entry (about +0.3 ns per listener call) and stays the fastest. Each listener takes about 30 bytes more (its entry). Fluxy is fastest in 8 of the 12 scenarios and ties on mount + unmount; GetX 4's hand-wired listeners (with glitches) stay ahead on wide derived, diamond and rebuild one.
-- v1.0.0: Fluxy names (breaking; no deprecated aliases). The README's "Coming from GetX" lists every rename.
+- v1.0.0: Fluxy names (breaking; no deprecated aliases). [MIGRATING.md](MIGRATING.md) lists every rename.
   - The root package is `fluxy` (was `get`): `import 'package:fluxy/fluxy.dart'`; `state_manager.dart`, `route_manager.dart`, `instance_manager.dart` and `utils.dart` keep their paths under `package:fluxy/`.
   - The `Get` object is `Fluxy` (`GetInterface` → `FluxyInterface`); its members keep their names: `Fluxy.to`, `Fluxy.back`, `Fluxy.dialog`, `Fluxy.put`, `Fluxy.find`, `Fluxy.batch`, `Fluxy.locale` … The log name is `FLUXY`.
   - Every `Get…` type is `Fluxy…`: `FluxyController`, `FluxyService`, `FluxyLifeCycleMixin`, `FluxyView`, `FluxyWidget`, `FluxyBuilder`, `FluxyX`, `FluxyStatus` (its cases keep their names), `FluxyListenable`, `FluxyNotifier`, the ticker mixins, `FluxyResponsive…`, `FluxyAnimatedBuilder`, `FluxyPlatform`, `FluxyUtils` and its extensions, `FluxyQueue`, `FluxyMicrotask`; navigation: `FluxyApp` (was `GetMaterialApp`), `FluxyCupertinoApp`, `FluxyPage`, `FluxyMiddleware`, `FluxyDelegate`, `FluxyInformationParser`, `FluxyNavigator`, `FluxyObserver`, `FluxyRouterOutlet`, `FluxySnackBar`, `FluxyHeroScope`, `Fluxy…Route`, `FluxyBackGesture…`.
@@ -221,6 +221,14 @@ fluxy_state:
     - Removed: the CPF / CNPJ / SSN / passport checks, the file-type-by-extension checks (`isImageFileName`, `isPPTFileName` …), `isPalindrome`, `isOneAKind`, `isCurrency`, `isUsername`, `isNull` / `nil` / `isNullOrBlank`, the `isLength*` checks, `isLowerThan` / `isGreaterThan` / `isEqual` on num; `isBlank` / `printInfo` / `printError` (extensions on `dynamic`, so on every object); `firstWhereOrNull` (clashed with package:collection's; use `where(...).firstOrNull`) and `mapMany` (`expand`); `OptimizedListView` (never exported) and `FluxyMicrotask` (unused).
     - `BuildContext`: the screen-size helpers (`isPhone`, `isTablet`, `isDesktop` (which was "1200 or narrower"), `isSmallTablet…`, `isLargeTablet…`, `showNavbar`, `responsiveValue`) are removed in favour of fluxy_ui's `context.screenType` / `context.responsive(...)`. The MediaQuery / Theme shortcuts stay.
     - `FluxyPlatform` reads Flutter's `kIsWeb` / `defaultTargetPlatform` instead of `dart:io` and the browser's user agent, so tests can set it with `debugDefaultTargetPlatformOverride`; no `web` or fluxy_core dependency.
+- v2.1.0: dependency injection is `Dep` handles only; GetX's by-type registry and the widgets built on it are removed (breaking). [MIGRATING.md](MIGRATING.md) (new; the README's "Coming from GetX" moved there) maps every removed name to its replacement:
+  - The rule: every dependency is a top-level `Dep`; widgets are plain `StatelessWidget` / `StatefulWidget` and read it with `handle.of(context)`; a page that owns a controller calls `handle.register()` in its `Binding`, and the instance closes with the page. Tests swap one with `handle.overrideWith(fake)`.
+  - Removed: `Fluxy.put`, `lazyPut`, `spawn`, `find`, `findOrNull`, `putOrFind`, `replace`, `lazyReplace`, `delete<T>`, `deleteAll`, `reload<T>`, `reloadAll`, `isRegistered<T>`, `isPrepared<T>`, `getInstanceInfo` / `InstanceInfo`, `Fluxy.overrideWith<T>`, `Fluxy<T>()`; `FluxyView`; `FluxyBuilder`, `FluxyX` (and `FluxyControllerBuilder`, `FluxyXControllerBuilder`, `FluxyXState`); `Bind`, `Binds`, `Binder`, `BindElement`, `BindError`, `context.get<T>()` / `context.listen<T>()`, `context.find<T>()`; `BindingsInterface`; `FluxyApp(binds:)`, `FluxyCupertinoApp(binds:, initialBinding:)` (stored, never run), `FluxyPage(binds:)`; `Module` / `Dependencies`; `RouteReport`; `DependencyNotFound`; the type and tag keys of `FluxyScope` (`put`, `lazyPut`, `spawn`, `find`, `keyOf`) and its factory entries. Kept: `Dep`, `Binding` (now `void dependencies()`), `DependencyScope`, `ScopeProvider`, `FluxyScope` (keyed by handles), `Fluxy.reset()` / `resetInstance()` / `clearOverrides()`.
+  - Why: `Fluxy.find` had no context, so it returned the newest registration. With two pages of the same type on the stack (`/product/1` under `/product/2`), the lower page's `FluxyView.controller` (read in an `Obx` rebuilding there) returned the upper page's controller. `Dep.of(context)` looks from the widget's place in the tree (its page's scope, the enclosing `DependencyScope`s, the root), so each page reads its own (tests in `fluxy_nav/test/di/stacked_pages_test.dart`).
+  - Fixed: `Dep.of(context)`, when nothing above the context has the handle, registers it in the root. It fell back to `handle()`, which could return another page's registration.
+  - `fix_data.yaml` and `tool/renames.txt` no longer rename `GetView`, `GetBuilder`, `GetControllerBuilder`, `GetX`, `GetXState`, `GetXControllerBuilder`: their uses fail to compile and MIGRATING.md says what replaces them. `fluxy_rx_in_build` no longer lists `FluxyX` / `FluxyBuilder`.
+  - The examples follow the rule: `example/` declares its repository and controllers as `Dep`s and its tests swap the repository with `overrideWith`; every `example_nav2` page registers its own `Dep` in its `Binding`, and `AuthService` is an app-wide `Dep`. The nav benchmark's DI scenarios use handles (`di read`, `di put + delete`, `di register + read + delete`).
+  - `FluxyController.update()` takes no arguments: `update(['id'])` and the id listeners behind it (`addListenerId`, `removeListenerId`, `refreshGroup`, `notifyGroupChildrens`, `containsId`, `disposeId`, `ListNotifierGroupMixin`, `ListNotifierGroup`) are removed; only the removed `FluxyBuilder(id:)` listened by id. The `condition` argument is gone too (`if (c) update();`).
 
 ## Tests
 

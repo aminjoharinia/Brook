@@ -21,7 +21,7 @@ extension FluxyReactiveExt on FluxyInterface {
   /// half-applied state.
   T batch<T>(T Function() fn) => Notifier.instance.batch(fn);
 
-  /// Runs [fn] without subscribing the building `Obx` / `FluxyX` to the Rx
+  /// Runs [fn] without subscribing the building `Obx` to the Rx
   /// values it reads. For a single value, `rx.peek` does the same.
   T untrack<T>(T Function() fn) => Notifier.instance.untrack(fn);
 

@@ -3,11 +3,12 @@ import 'package:fluxy/fluxy.dart';
 
 import '../controllers/dashboard_controller.dart';
 
-class DashboardView extends FluxyView<DashboardController> {
+class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = dashboardController.of(context);
     return Scaffold(
       body: Center(
         child: Obx(

@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fluxy/fluxy.dart';
 
 import '../../../routes/app_pages.dart';
-import '../controllers/profile_controller.dart';
 
-class ProfileView extends FluxyView<ProfileController> {
+class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
   @override

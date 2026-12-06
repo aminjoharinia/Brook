@@ -23,7 +23,7 @@ const creatingFunctions = {
 
 /// Fluxy widgets whose builder closure runs on every build.
 const builderWidgets = {
-  'Obx', 'ObxValue', 'FluxyX', 'FluxyBuilder',
+  'Obx', 'ObxValue',
 };
 
 class RxInBuild extends AnalysisRule {
@@ -40,7 +40,7 @@ class RxInBuild extends AnalysisRule {
           name: 'fluxy_rx_in_build',
           description: 'Reports .obs, Rx / Computed / Effect constructors, '
               'effect() and workers (ever, debounce ...) called directly in '
-              'a build method or a builder closure (Obx, FluxyX, a closure '
+              'a build method or a builder closure (Obx, ObxValue, a closure '
               'taking a BuildContext): they run again on every build. Code '
               'in closures that run later (onPressed ...) is not reported, '
               "nor `x ??= 0.obs`, nor ObxValue's initial data.",

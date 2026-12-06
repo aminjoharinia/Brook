@@ -3,9 +3,8 @@ import 'package:fluxy/fluxy.dart';
 
 import '../../../../services/auth_service.dart';
 import '../../../routes/app_pages.dart';
-import '../controllers/login_controller.dart';
 
-class LoginView extends FluxyView<LoginController> {
+class LoginView extends StatelessWidget {
   const LoginView({super.key});
 
   @override
@@ -17,7 +16,7 @@ class LoginView extends FluxyView<LoginController> {
           children: [
             Obx(
               () {
-                final isLoggedIn = AuthService.to.isLoggedInValue;
+                final isLoggedIn = authService.of(context).isLoggedInValue;
                 return Text(
                   'You are currently:'
                   ' ${isLoggedIn ? "Logged In" : "Not Logged In"}'
@@ -32,7 +31,7 @@ class LoginView extends FluxyView<LoginController> {
                 style: TextStyle(color: Colors.blue, fontSize: 20),
               ),
               onPressed: () {
-                AuthService.to.login();
+                authService.of(context).login();
                 final thenTo = context.params['then'];
                 Fluxy.offNamed(thenTo ?? Routes.home);
               },

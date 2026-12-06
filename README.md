@@ -21,12 +21,12 @@ dependencies:
   fluxy:                   # everything
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v2.0.0
+      ref: v2.1.0
   # or one package:
   fluxy_state:
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v2.0.0
+      ref: v2.1.0
       path: packages/fluxy_state
 ```
 
@@ -43,112 +43,23 @@ class CartController extends FluxyController {
       });
 }
 
-final cart = Fluxy.put(CartController());
+final cart = Dep(() => CartController());
 
-Obx(() => Text('${cart.items.length} items, ${'total'.tr}: ${cart.total}'));
+// in a widget's build:
+final c = cart.of(context);
+Obx(() => Text('${c.items.length} items, ${'total'.tr}: ${c.total}'));
 ```
 
 - **State:** an `Obx` subscribes to exactly the Rx values its last build read. `Computed` derives values without glitches, `effect` reacts to them, and effects, `Computed`s and workers made in a controller's `onInit` are disposed with it. Write new values instead of editing in place (`mapWith`, `listWith`, `setIn`, `patch`); `rx.peek` reads without subscribing.
 - **Navigation:** `FluxyApp.router(getPages: ..., redirect: ...)`. Pages match by segment (static before `:param` before `*`), navigations apply in call order, and `redirect` (on the app and on each page, async allowed) decides where an address goes, the first one included. `FluxyRouterOutlet(parent: ...)` shows nested pages. Web uses hash URLs unless you call `setUrlStrategy()` before `runApp`. More in [packages/fluxy_nav](packages/fluxy_nav/README.md).
-- **Dependencies:** `Fluxy.put` / `lazyPut` live until `delete`; a page's `bindings` (or a `DependencyScope`) give dependencies the page's lifetime. `Dep(() => C())` is a typed handle, `Fluxy.overrideWith` swaps one in tests. More in [packages/fluxy_state](packages/fluxy_state/README.md).
+- **Dependencies:** every dependency is a top-level `Dep` (`final cart = Dep(() => CartController());`), widgets (plain `StatelessWidget` / `StatefulWidget`) read it with `cart.of(context)`, and a page that owns a controller calls `cart.register()` in its `Binding`, so the page's instance closes with it. Lookups follow the widget tree: two pages of the same type on the stack each keep their own controller. Tests swap one with `cart.overrideWith(fake)`. There is no other way: GetX's `put` / `find`, `GetView`, `GetBuilder` and `Bind` are gone (see [MIGRATING.md](MIGRATING.md)). More in [packages/fluxy_state](packages/fluxy_state/README.md).
 - **Translations:** `.tr` inside an `Obx` updates on a language change; `Fluxy.updateLocale(locale)` rebuilds the rest. `trCount` picks plural forms by CLDR rules, `localDigits()` writes the language's digits, and the text direction is the app's choice (`textDirection:` / `directionFor:`), never the language's. More in [packages/fluxy_i18n](packages/fluxy_i18n/README.md).
 - **Lints:** `fluxy_lints` reports what the compiler cannot: workers nobody disposes, `.obs` or workers created in `build`, `rows[i]['qty'] = 3` behind an Rx's back, `own()` of a type it cannot dispose; with quick fixes (`patch`, `setIn`, the missing `dispose()`). Enable it under `plugins:` in `analysis_options.yaml`; see [packages/fluxy_lints](packages/fluxy_lints/README.md).
 
 ## Coming from GetX
 
-Fluxy keeps GetX's API under its own names (no deprecated aliases): every `Get` prefix became `Fluxy`. Member names did not change (`Fluxy.to`, `Fluxy.back`, `Fluxy.put`, `getPages:` …), nor did the short idioms: `.obs`, `Rx…`, `Obx`, `ObxValue`, `StateMixin`, `.tr`, the `FluxyStatus` cases (`LoadingStatus`, `SuccessStatus`, `ErrorStatus`, `EmptyStatus`).
+Fluxy keeps GetX's navigation, state and translation API under its own names (`Get` became `Fluxy`), and replaces its dependency injection with `Dep` handles. [MIGRATING.md](MIGRATING.md) maps every GetX name and call, and covers the codemod (`dart run tool/migrate.dart <app>`), `dart fix`, and moving an app off `flutter/material`.
 
-To move an app: in `pubspec.yaml`, rename the `get:` dependency to `fluxy:`, then run the codemod from a Fluxy checkout (`dart run tool/migrate.dart <app>`, see [tool/README.md](tool/README.md)). Or rewrite the imports (`package:get/` → `package:fluxy/`) and run `dart fix --apply`: the root package ships the type renames in `lib/fix_data.yaml` (`dart fix` cannot rename GetX 4's upper-case enum values such as `SnackPosition.BOTTOM`; the codemod does). The codemod also drops `refresh()` calls that follow a write that already notifies (`refresh()` is `@protected` in Fluxy), fixes deep `package:get/<path>` imports, and lists what to review: the other `refresh()` calls and strings that still name GetX.
-
-Behaviour to know: as in GetX 4, `Fluxy.put` / `lazyPut` and translations registered in `main()` survive the `FluxyApp` being disposed and mounted again (since v1.6.0); only a page's own `bindings` close with it. `Fluxy.reset()` clears everything, for tests.
-
-Since v1.7.0 a language never turns the app right-to-left by itself (GetX flipped it for `fa`, `ar`, `he`, `ps`, `ur`): an app that wants that passes `FluxyApp(directionFor: (l) => rtlLanguages.contains(l.languageCode) ? TextDirection.rtl : TextDirection.ltr)`. Apps that used `Locale('persian', 'US')` to avoid the flip can use `Locale('fa', 'IR')`. Other translation changes: [fluxy_i18n, Coming from GetX](packages/fluxy_i18n/README.md#coming-from-getx).
-
-| GetX | Fluxy |
-|---|---|
-| `package:get/get.dart` (package `get`) | `package:fluxy/fluxy.dart` (package `fluxy`) |
-| `Get` (`Get.to`, `Get.find`, …) | `Fluxy` (`Fluxy.to`, `Fluxy.find`, …) |
-| `GetInterface` | `FluxyInterface` |
-| `GetMaterialApp` | `FluxyApp` |
-| `GetCupertinoApp` | `FluxyCupertinoApp` |
-| `GetPage` | `FluxyPage` |
-| `GetPageBuilder` | `FluxyPageBuilder` |
-| `GetRouteAwarePageBuilder` | `FluxyRouteAwarePageBuilder` |
-| `GetMiddleware` | `FluxyPage(redirect:)` / `FluxyApp(redirect:)` (`FluxyMiddleware` until v1.2.0) |
-| `GetDelegate` | `FluxyDelegate` |
-| `GetInformationParser` | `FluxyInformationParser` |
-| `GetNavigator` | `FluxyNavigator` |
-| `GetObserver` | `FluxyObserver` |
-| `GetRouterOutlet` | `FluxyRouterOutlet` (`parent:` instead of `anchorRoute:` since v1.2.0) |
-| `IGetNavigation` | `FluxyNavigation` (since v1.3.0) |
-| `SmartManagement`, `Get.smartManagement` | removed in v1.4.0: `put` / `lazyPut` live until `delete`; page `bindings` / `DependencyScope` give a page's lifetime |
-| `lazyPut(fenix: true)` | `lazyPut` (the builder always stays after `delete` since v1.4.0) |
-| `RouterReportManager`, `RouteReportMixin` | page scopes (v1.4.0); `RouteReport(dependencies:)` / `DependencyScope` |
-| `GetPageRoute` | `FluxyPageRoute` |
-| `GetModalBottomSheetRoute` | `FluxyModalBottomSheetRoute` |
-| `GetPageRouteTransitionMixin` | `FluxyPageRouteTransitionMixin` |
-| `GetSnackBar` | `FluxySnackBar` |
-| `GetSnackBarState` | `FluxySnackBarState` |
-| `SnackPosition.BOTTOM`, `SnackStyle.FLOATING`, `SnackbarStatus.OPEN` … (GetX 4) | lower case: `SnackPosition.bottom`, `SnackStyle.floating`, `SnackbarStatus.open` … (codemod only: `dart fix` has no fix for enum values) |
-| `GetHeroScope` | `FluxyHeroScope` |
-| `GetBackGestureController` | `FluxyBackGestureController` |
-| `GetBackGestureDetector` | `FluxyBackGestureDetector` |
-| `GetBackGestureDetectorState` | `FluxyBackGestureDetectorState` |
-| `GetNavigationExt` | `FluxyNavigationExt` |
-| `GetResetExt` | `FluxyResetExt` |
-| `GetxController` | `FluxyController` |
-| `GetxService` | `FluxyService` |
-| `GetxServiceMixin` | `FluxyServiceMixin` |
-| `GetLifeCycleMixin` | `FluxyLifeCycleMixin` |
-| `GetView` | `FluxyView` |
-| `Bindings` | `Binding` (`dependencies()` returns a list of `Bind`s), or implement `BindingsInterface<void>` (removed in v2.0.0) |
-| `GetWidget` | removed in v2.0.0: `FluxyView` with a page binding, or `FluxyBuilder(init: …, global: false)` |
-| `GetBuilder` | `FluxyBuilder` |
-| `GetControllerBuilder` | `FluxyControllerBuilder` |
-| `GetX` | `FluxyX` |
-| `GetXState` | `FluxyXState` |
-| `GetXControllerBuilder` | `FluxyXControllerBuilder` |
-| `GetStatus` | `FluxyStatus` |
-| `GetListenable` | `FluxyListenable` |
-| `GetNotifier` | `FluxyNotifier` |
-| `GetTickerProviderStateMixin` | `FluxyTickerProviderStateMixin` |
-| `GetSingleTickerProviderStateMixin` | `FluxySingleTickerProviderStateMixin` |
-| `GetReactiveExt` | `FluxyReactiveExt` |
-| `GetResponsiveView` | removed in v2.0.0: `ScreenTypeBuilder` / `context.screenType` (controller through `Fluxy.find` or `FluxyView`) |
-| `GetResponsiveWidget` | removed in v2.0.0: `ScreenTypeBuilder` |
-| `GetResponsiveMixin` | removed in v2.0.0: `ScreenTypeBuilder` |
-| `GetAnimatedBuilder`, `.fadeIn()` … | removed in v2.0.0: Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package |
-| `GetPlatform` | `FluxyPlatform` |
-| `GetUtils` | removed in v2.0.0: the String extensions (`s.isEmail`, `s.camelCase` …) |
-| `GetStringUtils` | `FluxyStringUtils` |
-| `GetNumUtils` | `FluxyNumUtils` |
-| `GetDurationUtils` | `FluxyDurationUtils` |
-| `GetDynamicUtils` | `FluxyDynamicUtils` |
-| `GetQueue` | `FluxyQueue` |
-| `GetQueueCancelledException` | `FluxyQueueCancelledException` |
-| `Get.until((route) => route.isFirst)` | `Fluxy.backToFirst()` (closes dialogs and sheets too; since v1.6.0) |
-| `Get.key.currentState` (null without an app) | `Fluxy.navigator` (null without an app; `Fluxy.key` throws there; since v1.6.0) |
-| automatic right-to-left for `fa` / `ar` / `he` / `ps` / `ur` | `FluxyApp(textDirection:)` / `directionFor:` (left-to-right otherwise; since v1.7.0) |
-| `trPlural(pluralKey, n)` (`n == 1`) | same call on the CLDR `one` category; `trCount(n)` with `key.one` / `key.few` / … forms (since v1.7.0) |
-
-### Moving an app that uses flutter/material
-
-Fluxy is built on `material_ui` / `cupertino_ui`, so `FluxyApp(theme:, themeMode:)` take their types, and an app importing `package:flutter/material.dart` gets `ThemeData` / `ThemeMode` type errors. Moving an app took these steps:
-
-1. Add `material_ui` and `cupertino_ui` to `pubspec.yaml`, and rewrite the imports: `dart run tool/migrate.dart <app> --material-ui` turns `package:flutter/material.dart` into `package:material_ui/material_ui.dart` and `flutter/cupertino` into `cupertino_ui`.
-2. Packages still on `flutter/material` (date pickers, `printing`, `intl_phone_field`, `flutter_slidable` …) read `flutter/material`'s `Theme`. Wrap the app in `MaterialUiCompatibilityBridge` (deprecated, but the official bridge) in `FluxyApp(builder:)`, so they get the app's colours and fonts, dark mode included:
-
-   ```dart
-   builder: (context, child) =>
-       // ignore: deprecated_member_use
-       MaterialUiCompatibilityBridge(delegates: const [], child: child!),
-   ```
-
-3. Localizations: keep those packages' delegates as `flutter/material` ones (for example `PersianMaterialLocalizations.delegate`, and `DefaultMaterialLocalizations.delegate` imported `as legacy` from `flutter/material`), and add `material_ui`'s `GlobalMaterialLocalizations.delegate` and `cupertino_ui`'s `GlobalCupertinoLocalizations.delegate` for the app's own widgets.
-4. Code that hands `MaterialLocalizations` to such a package imports that type from `flutter/material`.
-
-Remove the bridge once those packages move to `material_ui`.
-
-What changed from GetX, release by release: [FLUXY.md](FLUXY.md). Working apps: [`example/`](example/) (bindings, `StateController` with `obx`, translations, snackbars) and [`example_nav2/`](example_nav2/) (nested routes, redirects). GetX's guides and changelog are gone from this repo (they used GetX's names and `GetConnect`); they stay in the tag `v0.0.0-upstream-a294d2f`.
+What changed from GetX, release by release: [FLUXY.md](FLUXY.md). Working apps: [`example/`](example/) (`Dep`s with page bindings and test overrides, `StateMixin` with `obx`, translations, snackbars) and [`example_nav2/`](example_nav2/) (nested routes, redirects). GetX's guides and changelog are gone from this repo (they used GetX's names and `GetConnect`); they stay in the tag `v0.0.0-upstream-a294d2f`.
 
 How Fluxy compares with GetX 4, upstream GetX 5, Riverpod, BLoC and Signals in release builds: [benchmark/results/RESULTS.md](benchmark/results/RESULTS.md) (method in [benchmark/README.md](benchmark/README.md)).

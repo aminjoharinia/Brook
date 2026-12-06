@@ -1,6 +1,6 @@
 name: fluxy_lints
 description: "Fluxy lints: an analyzer plugin that reports Fluxy mistakes (undisposed workers, own() with types it cannot dispose ...)."
-version: 2.0.0
+version: 2.1.0
 publish_to: none
 repository: https://github.com/aminjoharinia/Fluxy
 

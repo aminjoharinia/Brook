@@ -1,12 +1,8 @@
 import 'package:fluxy/fluxy.dart';
 
-import '../presentation/controllers/details_controller.dart';
+import '../deps.dart';
 
 class DetailsBinding extends Binding {
   @override
-  List<Bind> dependencies() {
-    return [
-      Bind.lazyPut(() => DetailsController(homeRepository: Fluxy.find())),
-    ];
-  }
+  void dependencies() => detailsController.register();
 }

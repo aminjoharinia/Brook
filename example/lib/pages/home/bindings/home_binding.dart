@@ -1,19 +1,8 @@
 import 'package:fluxy/fluxy.dart';
 
-import '../data/home_api_provider.dart';
-import '../data/home_repository.dart';
-import '../domain/adapters/repository_adapter.dart';
-import '../presentation/controllers/home_controller.dart';
+import '../deps.dart';
 
 class HomeBinding extends Binding {
   @override
-  List<Bind> dependencies() {
-    return [
-      Bind.lazyPut<IHomeProvider>(() => HomeProvider()),
-      Bind.lazyPut<IHomeRepository>(
-        () => HomeRepository(provider: Fluxy.find()),
-      ),
-      Bind.lazyPut(() => HomeController(homeRepository: Fluxy.find())),
-    ];
-  }
+  void dependencies() => homeController.register();
 }

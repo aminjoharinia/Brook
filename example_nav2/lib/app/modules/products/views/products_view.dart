@@ -4,10 +4,11 @@ import 'package:fluxy/fluxy.dart';
 import '../../../routes/app_pages.dart';
 import '../controllers/products_controller.dart';
 
-class ProductsView extends FluxyView<ProductsController> {
+class ProductsView extends StatelessWidget {
   const ProductsView({super.key});
   @override
   Widget build(BuildContext context) {
+    final controller = productsController.of(context);
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => controller.loadDemoProductsFromSomeWhere(),

@@ -1,25 +1,38 @@
 # fluxy_state
 
-State management: `.obs` / `Rx*`, `RxList/Map/Set`, `Obx`, `FluxyX<T>`, `FluxyBuilder`, `FluxyController`, `StateMixin`, workers (`ever`, `debounce` ...) and dependency injection (`Fluxy.put / find / lazyPut`, scopes, `Dep<T>` handles, bindings).
+State management: `.obs` / `Rx*`, `RxList/Map/Set`, `Obx`, `FluxyController`, `StateMixin`, workers (`ever`, `debounce` ...) and dependency injection (`Dep<T>` handles, page bindings, `DependencyScope`).
 
 ## Dependencies
 
-```dart
-final places = Fluxy.put(PlacesController()); // lives until Fluxy.delete
-Fluxy.lazyPut(() => Api());                     // built on the first find, kept
-final api = Fluxy.find<Api>();
+Every dependency is a top-level `Dep`. Widgets are plain `StatelessWidget` / `StatefulWidget` and read it with `.of(context)`. A page that owns a controller registers it in its `Binding`.
 
-final cart = Dep(() => CartController());       // a typed handle: its own key
-cart().add(item);                               // built on first use, kept
+```dart
+final api = Dep<Api>(() => HttpApi());           // app-wide: built on first use, kept
+final product = Dep(() => ProductController());  // page-owned: see the binding
+
+class ProductBinding extends Binding {
+  @override
+  void dependencies() => product.register(); // this page's own, closed with it
+}
+
+class ProductView extends StatelessWidget {
+  const ProductView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = product.of(context);
+    return Obx(() => Text(controller.title.value));
+  }
+}
+
+// tests: api.overrideWith(FakeApi());
 ```
 
-- `put` / `lazyPut` / `spawn` register in the app's root scope and stay there until `delete`, whatever page or dialog they were first used in. A second `put` of the same type replaces the first (which is closed); a second `lazyPut` is ignored.
-- `delete` closes the instance (`onClose`, owned workers disposed). A `lazyPut` keeps its builder, so the next `find` builds a new one; `delete(force: true)` removes the registration. `permanent: true` instances and `FluxyService`s need `force`.
-- **Page lifetimes:** dependencies registered in a page's `bindings` (or `binds`) go into the page's scope and are closed when the page goes. `DependencyScope(dependencies: ..., child: ...)` does the same for any subtree; `context.find<T>()` looks from the context's scope outwards. `Fluxy.find` looks in the open scopes, newest first, then the root.
-- `FluxyBuilder<T>(init:)` / `FluxyX<T>(init:)` / `Binder` count the widgets sharing an instance they created; it's closed when the last one goes.
-- `Dep<T>`: `handle()` (root, lazily), `handle.of(context)`, `handle.register()` in bindings for a page-own instance, `handle.put(x)`, `handle.delete()`.
-- Tests: `Fluxy.overrideWith<Api>(FakeApi())` / `handle.overrideWith(fake)` win over registrations until `Fluxy.clearOverrides()` or `Fluxy.resetInstance()`, which closes every instance, newest first.
-- `Fluxy.put<void>` / `<dynamic>` throws: `void f() => Fluxy.put(C())` infers `void`.
+- **Why `Dep`:** the handle is its own key (no type keys or string tags, no two registrations colliding), a reference you can find usages of, and `.overrideWith(fake)` swaps it in a test without touching the code under test.
+- **Why `.of(context)`:** it looks from the widget's place in the tree: the page's scope (its bindings), the enclosing `DependencyScope`s, then the root. Two pages of the same type on the stack (`/product/1` under `/product/2`) each get their own controller, also while the other is on top. A handle found nowhere is registered in the root. `handle()` without a context takes the newest open scope that has it, so keep it for app-wide handles and code outside widgets (services, redirects, tests).
+- `handle.register()` in a `Binding` (or a `DependencyScope(dependencies: ...)`) gives that page or subtree its own instance; `handle.put(x)` registers a ready instance in the current scope, replacing (and closing) one there; `handle.delete()` closes it, and the builder stays, so the next read builds a new one (`delete(force: true)` removes it). `Dep(..., permanent: true)` instances and `FluxyService`s need `force`.
+- Tests: `handle.overrideWith(fake)` wins over every registration until `Fluxy.clearOverrides()` or `Fluxy.resetInstance()`, which closes every instance, newest first.
+- Coming from GetX's `put` / `find`, `GetView`, `GetBuilder` or `Bind`: [MIGRATING.md](../../MIGRATING.md).
 
 ## Changing state
 

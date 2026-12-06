@@ -51,10 +51,14 @@ class _Parent extends FluxyController {
   @override
   void onInit() {
     super.onInit();
-    child = Fluxy.put(_Child());
+    child = childDep();
     e = effect(() => _count.value);
   }
 }
+
+final owning = Dep(() => _OwningController());
+final parentDep = Dep(() => _Parent());
+final childDep = Dep(() => _Child());
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -64,14 +68,14 @@ void main() {
   });
 
   test('what onInit creates is disposed after onClose', () {
-    final c = Fluxy.put(_OwningController());
+    final c = owning();
     c.doubled.addListener(() {});
     expect(c.tripled.value, 0);
     _count.value = 1;
     expect(c.log, ['effect 0', 'ever 1', 'effect 1'],
         reason: 'ever runs inside the notify, effects right after it');
 
-    Fluxy.delete<_OwningController>();
+    owning.delete();
     expect(c.log.sublist(3), ['onClose', 'cleanup 2', 'cleanup 1'],
         reason: 'cleanups after onClose, newest first');
     expect(c.logger.isDisposed, isTrue);
@@ -86,24 +90,24 @@ void main() {
   });
 
   test('disposing an owned object early is fine', () {
-    final c = Fluxy.put(_OwningController());
+    final c = owning();
     c.logger.dispose();
     c.doubled.dispose();
     c.worker.dispose();
-    expect(() => Fluxy.delete<_OwningController>(), returnsNormally);
+    expect(() => owning.delete(), returnsNormally);
   });
 
   test('a controller put inside onInit owns its own effects', () {
-    final p = Fluxy.put(_Parent());
-    Fluxy.delete<_Child>();
+    final p = parentDep();
+    childDep.delete();
     expect(p.child.e.isDisposed, isTrue);
     expect(p.e.isDisposed, isFalse);
-    Fluxy.delete<_Parent>();
+    parentDep.delete();
     expect(p.e.isDisposed, isTrue);
   });
 
   test('own() accepts the common disposables', () {
-    final c = Fluxy.put(_OwningController());
+    final c = owning();
     final rx = 0.obs;
     final sub = Stream<void>.periodic(const Duration(days: 1)).listen((_) {});
     final controller = StreamController<int>();
@@ -114,14 +118,14 @@ void main() {
     c.own(controller);
     c.own(timer);
     c.own(notifier);
-    Fluxy.delete<_OwningController>();
+    owning.delete();
     expect(rx.isDisposed, isTrue);
     expect(controller.isClosed, isTrue);
     expect(timer.isActive, isFalse);
   });
 
   test('own() rejects what it cannot dispose', () {
-    final c = Fluxy.put(_OwningController());
+    final c = owning();
     expect(() => c.own('text'), throwsArgumentError);
   });
 

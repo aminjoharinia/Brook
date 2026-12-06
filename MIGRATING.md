@@ -1,0 +1,157 @@
+# Migrating to Fluxy
+
+From GetX, or from Fluxy before 2.1.0. Fluxy 2.1.0 has one way to do dependency injection, `Dep` handles, and no compatibility layer: what GetX did another way is removed, and this page says what replaces it.
+
+## Dependencies and widgets
+
+Every dependency is a top-level `Dep`. Widgets are plain `StatelessWidget` / `StatefulWidget` and read it with `.of(context)`. A page that owns a controller registers it in its `Binding`; it is closed with the page.
+
+```dart
+// before (GetX, or Fluxy < 2.1.0)
+class ProductBinding extends Bindings {
+  @override
+  void dependencies() => Get.lazyPut(() => ProductController());
+}
+
+class ProductView extends GetView<ProductController> {
+  @override
+  Widget build(BuildContext context) => Obx(() => Text(controller.title.value));
+}
+
+// after
+final product = Dep(() => ProductController());
+
+class ProductBinding extends Binding {
+  @override
+  void dependencies() => product.register();
+}
+
+class ProductView extends StatelessWidget {
+  const ProductView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = product.of(context);
+    return Obx(() => Text(controller.title.value));
+  }
+}
+```
+
+`of(context)` looks from the widget's place in the tree: its page's scope, the enclosing `DependencyScope`s, the root. Two pages of the same type on the stack (`/product/1` under `/product/2`) each read their own controller. `Get.find` had no context and returned the newest registration, which on such a stack is the top page's, whoever asked.
+
+| Before | After |
+|---|---|
+| `Get.put(C())` / `Fluxy.put(C())` in `main()` or anywhere | `final c = Dep(() => C());` at the top level; built on first use, kept. `c.put(instance)` to register a ready one |
+| `Get.lazyPut(() => C())` in a binding | `c.register()` in the `Binding` (that page's own instance) |
+| `Get.find<C>()` in a widget | `c.of(context)` |
+| `Get.find<C>()` elsewhere (a service, a redirect, a test) | `c()` |
+| `Get.put(C(), tag: 'a')`, `find(tag: 'a')` | a second handle: `final a = Dep(() => C());` |
+| `Get.put(C(), permanent: true)` | `Dep(() => C(), permanent: true)` |
+| `Get.spawn(() => C())` (a new one per find) | a plain factory function, `C()` |
+| `Get.delete<C>()`, `Get.reload<C>()` | `c.delete()` (the builder stays; the next read builds a new one); `c.delete(force: true)` removes it |
+| `Get.isRegistered<C>()` | `c.isRegistered` |
+| `Get.replace<C>(x)`, `lazyReplace` | `c.put(x)` (replaces and closes the old one) |
+| `Get.putOrFind`, `Get.findOrNull` | `c()` / `c.isRegistered` |
+| `Get.reset()`, `Get.resetInstance()` | `Fluxy.reset()` / `Fluxy.resetInstance()` (tests) |
+| a fake in a test: `Get.put<Api>(FakeApi())` before the code under test | `api.overrideWith(FakeApi())`, until `Fluxy.reset()` / `Fluxy.clearOverrides()` |
+| `Bindings` / `Binding` returning `[Bind.lazyPut(...)]` | `Binding` with `void dependencies() => c.register();` |
+| `GetMaterialApp(binds: [Bind.put(Service())])`, `initialBinding` | an app-wide `Dep`, built on first use (or read once in `main()`) |
+| `Binds`, `Binder`, `Bind.put` / `lazyPut` / `create` / `find` in the tree | `DependencyScope(dependencies: () => c.register(), child: ...)` |
+| `context.get<C>()`, `context.listen<C>()`, `context.find<C>()` | `c.of(context)` (inside an `Obx` to rebuild on its Rx values) |
+| `Module` with `dependencies(Dependencies i)`, `RouteReport(dependencies:)` | `DependencyScope` |
+| `GetView<C>` / `FluxyView<C>`, `GetWidget` | a `StatelessWidget` that reads `final controller = c.of(context);` in `build` |
+| `GetX<C>(init: C(), builder: (c) => ...)` / `FluxyX` | `Obx(() => ...)` reading a `Dep` |
+| `GetBuilder<C>(builder: (c) => ...)` / `FluxyBuilder` with `update()` | `ListenableBuilder(listenable: c.of(context), builder: ...)`; better, Rx fields and `Obx` |
+| `update(['id'])` with `GetBuilder(id: 'id')` | split the state: Rx fields read in their own `Obx`; `update()` takes no arguments |
+| `update(condition)` | `if (condition) update();` |
+| `GetBuilder(init: C(), global: false)` (a widget's own controller) | a `StatefulWidget` that makes it in `initState` and calls `onDelete()` in `dispose`, or a `DependencyScope` around the subtree |
+
+## Names and behaviour
+
+Fluxy keeps GetX's API under its own names (no deprecated aliases): every `Get` prefix became `Fluxy`. Member names did not change (`Fluxy.to`, `Fluxy.back`, `getPages:` …), nor did the short idioms: `.obs`, `Rx…`, `Obx`, `ObxValue`, `StateMixin`, `.tr`, the `FluxyStatus` cases (`LoadingStatus`, `SuccessStatus`, `ErrorStatus`, `EmptyStatus`).
+
+To move an app: in `pubspec.yaml`, rename the `get:` dependency to `fluxy:`, then run the codemod from a Fluxy checkout (`dart run tool/migrate.dart <app>`, see [tool/README.md](tool/README.md)). Or rewrite the imports (`package:get/` → `package:fluxy/`) and run `dart fix --apply`: the root package ships the type renames in `lib/fix_data.yaml` (`dart fix` cannot rename GetX 4's upper-case enum values such as `SnackPosition.BOTTOM`; the codemod does). The codemod also drops `refresh()` calls that follow a write that already notifies (`refresh()` is `@protected` in Fluxy), fixes deep `package:get/<path>` imports, and lists what to review: the other `refresh()` calls and strings that still name GetX. Neither tool rewrites dependency injection (`Get.put` / `find`, `GetView`, `GetBuilder`, `GetX`, `Bind`): the compiler then points at each use, and [Dependencies and widgets](#dependencies-and-widgets) says what replaces it.
+
+Behaviour to know: as in GetX 4, app-wide dependencies and translations set up in `main()` survive the `FluxyApp` being disposed and mounted again (since v1.6.0); only a page's own `bindings` close with it. `Fluxy.reset()` clears everything, for tests.
+
+Since v1.7.0 a language never turns the app right-to-left by itself (GetX flipped it for `fa`, `ar`, `he`, `ps`, `ur`): an app that wants that passes `FluxyApp(directionFor: (l) => rtlLanguages.contains(l.languageCode) ? TextDirection.rtl : TextDirection.ltr)`. Apps that used `Locale('persian', 'US')` to avoid the flip can use `Locale('fa', 'IR')`. Other translation changes: [fluxy_i18n, Coming from GetX](packages/fluxy_i18n/README.md#coming-from-getx).
+
+| GetX | Fluxy |
+|---|---|
+| `package:get/get.dart` (package `get`) | `package:fluxy/fluxy.dart` (package `fluxy`) |
+| `Get` (`Get.to`, `Get.back`, …) | `Fluxy` (`Fluxy.to`, `Fluxy.back`, …); not the DI calls, see below |
+| `GetInterface` | `FluxyInterface` |
+| `GetMaterialApp` | `FluxyApp` |
+| `GetCupertinoApp` | `FluxyCupertinoApp` |
+| `GetPage` | `FluxyPage` |
+| `GetPageBuilder` | `FluxyPageBuilder` |
+| `GetRouteAwarePageBuilder` | `FluxyRouteAwarePageBuilder` |
+| `GetMiddleware` | `FluxyPage(redirect:)` / `FluxyApp(redirect:)` (`FluxyMiddleware` until v1.2.0) |
+| `GetDelegate` | `FluxyDelegate` |
+| `GetInformationParser` | `FluxyInformationParser` |
+| `GetNavigator` | `FluxyNavigator` |
+| `GetObserver` | `FluxyObserver` |
+| `GetRouterOutlet` | `FluxyRouterOutlet` (`parent:` instead of `anchorRoute:` since v1.2.0) |
+| `IGetNavigation` | `FluxyNavigation` (since v1.3.0) |
+| `SmartManagement`, `Get.smartManagement` | removed in v1.4.0: app-wide `Dep`s live until `delete`; page `bindings` / `DependencyScope` give a page's lifetime |
+| `lazyPut(fenix: true)` | a `Dep` (its builder stays after `delete`) |
+| `RouterReportManager`, `RouteReportMixin` | page scopes; `DependencyScope` |
+| `GetPageRoute` | `FluxyPageRoute` |
+| `GetModalBottomSheetRoute` | `FluxyModalBottomSheetRoute` |
+| `GetPageRouteTransitionMixin` | `FluxyPageRouteTransitionMixin` |
+| `GetSnackBar` | `FluxySnackBar` |
+| `GetSnackBarState` | `FluxySnackBarState` |
+| `SnackPosition.BOTTOM`, `SnackStyle.FLOATING`, `SnackbarStatus.OPEN` … (GetX 4) | lower case: `SnackPosition.bottom`, `SnackStyle.floating`, `SnackbarStatus.open` … (codemod only: `dart fix` has no fix for enum values) |
+| `GetHeroScope` | `FluxyHeroScope` |
+| `GetBackGestureController` | `FluxyBackGestureController` |
+| `GetBackGestureDetector` | `FluxyBackGestureDetector` |
+| `GetBackGestureDetectorState` | `FluxyBackGestureDetectorState` |
+| `GetNavigationExt` | `FluxyNavigationExt` |
+| `GetResetExt` | `FluxyResetExt` |
+| `GetxController` | `FluxyController` |
+| `GetxService` | `FluxyService` |
+| `GetxServiceMixin` | `FluxyServiceMixin` |
+| `GetLifeCycleMixin` | `FluxyLifeCycleMixin` |
+| `GetView`, `GetWidget` | removed: a `StatelessWidget`, see below |
+| `Bindings` | `Binding` with `void dependencies()` that calls `handle.register()` |
+| `GetBuilder`, `GetX` | removed: `Obx`, or Flutter's `ListenableBuilder`, see below |
+| `GetStatus` | `FluxyStatus` |
+| `GetListenable` | `FluxyListenable` |
+| `GetNotifier` | `FluxyNotifier` |
+| `GetTickerProviderStateMixin` | `FluxyTickerProviderStateMixin` |
+| `GetSingleTickerProviderStateMixin` | `FluxySingleTickerProviderStateMixin` |
+| `GetReactiveExt` | `FluxyReactiveExt` |
+| `GetResponsiveView` | removed in v2.0.0: `ScreenTypeBuilder` / `context.screenType` (controller through a `Dep`'s `.of(context)`) |
+| `GetResponsiveWidget` | removed in v2.0.0: `ScreenTypeBuilder` |
+| `GetResponsiveMixin` | removed in v2.0.0: `ScreenTypeBuilder` |
+| `GetAnimatedBuilder`, `.fadeIn()` … | removed in v2.0.0: Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package |
+| `GetPlatform` | `FluxyPlatform` |
+| `GetUtils` | removed in v2.0.0: the String extensions (`s.isEmail`, `s.camelCase` …) |
+| `GetStringUtils` | `FluxyStringUtils` |
+| `GetNumUtils` | `FluxyNumUtils` |
+| `GetDurationUtils` | `FluxyDurationUtils` |
+| `GetDynamicUtils` | `FluxyDynamicUtils` |
+| `GetQueue` | `FluxyQueue` |
+| `GetQueueCancelledException` | `FluxyQueueCancelledException` |
+| `Get.until((route) => route.isFirst)` | `Fluxy.backToFirst()` (closes dialogs and sheets too; since v1.6.0) |
+| `Get.key.currentState` (null without an app) | `Fluxy.navigator` (null without an app; `Fluxy.key` throws there; since v1.6.0) |
+| automatic right-to-left for `fa` / `ar` / `he` / `ps` / `ur` | `FluxyApp(textDirection:)` / `directionFor:` (left-to-right otherwise; since v1.7.0) |
+| `trPlural(pluralKey, n)` (`n == 1`) | same call on the CLDR `one` category; `trCount(n)` with `key.one` / `key.few` / … forms (since v1.7.0) |
+
+## Moving an app that uses flutter/material
+
+Fluxy is built on `material_ui` / `cupertino_ui`, so `FluxyApp(theme:, themeMode:)` take their types, and an app importing `package:flutter/material.dart` gets `ThemeData` / `ThemeMode` type errors. Moving an app took these steps:
+
+1. Add `material_ui` and `cupertino_ui` to `pubspec.yaml`, and rewrite the imports: `dart run tool/migrate.dart <app> --material-ui` turns `package:flutter/material.dart` into `package:material_ui/material_ui.dart` and `flutter/cupertino` into `cupertino_ui`.
+2. Packages still on `flutter/material` (date pickers, `printing`, `intl_phone_field`, `flutter_slidable` …) read `flutter/material`'s `Theme`. Wrap the app in `MaterialUiCompatibilityBridge` (deprecated, but the official bridge) in `FluxyApp(builder:)`, so they get the app's colours and fonts, dark mode included:
+
+   ```dart
+   builder: (context, child) =>
+       // ignore: deprecated_member_use
+       MaterialUiCompatibilityBridge(delegates: const [], child: child!),
+   ```
+
+3. Localizations: keep those packages' delegates as `flutter/material` ones (for example `PersianMaterialLocalizations.delegate`, and `DefaultMaterialLocalizations.delegate` imported `as legacy` from `flutter/material`), and add `material_ui`'s `GlobalMaterialLocalizations.delegate` and `cupertino_ui`'s `GlobalCupertinoLocalizations.delegate` for the app's own widgets.
+4. Code that hands `MaterialLocalizations` to such a package imports that type from `flutter/material`.
+
+Remove the bridge once those packages move to `material_ui`.

@@ -10,7 +10,7 @@ plugins:
   fluxy_lints:
     git:
       url: https://github.com/aminjoharinia/Fluxy.git
-      ref: v2.0.0
+      ref: v2.1.0
       path: packages/fluxy_lints
     diagnostics:
       fluxy_discarded_worker: true   # the one opt-in rule
@@ -68,7 +68,7 @@ class _PageState extends State<Page> {
 
 ### fluxy_rx_in_build
 
-`.obs`, an Rx / `Computed` / `Effect` constructor, `effect()` or a worker called directly in a `build` method or a builder closure (`Obx`, `FluxyX`, `FluxyBuilder`, or any closure taking a `BuildContext`, like a bottom sheet's `builder`) makes a new one on every build: its value starts over, and workers pile up. Closures that run later (`onPressed`), `x ??= 0.obs` and `ObxValue`'s initial data (the widget keeps the first one) are not reported.
+`.obs`, an Rx / `Computed` / `Effect` constructor, `effect()` or a worker called directly in a `build` method or a builder closure (`Obx`, `ObxValue`, or any closure taking a `BuildContext`, like a bottom sheet's `builder`) makes a new one on every build: its value starts over, and workers pile up. Closures that run later (`onPressed`), `x ??= 0.obs` and `ObxValue`'s initial data (the widget keeps the first one) are not reported.
 
 ```dart
 Widget build(BuildContext context) {

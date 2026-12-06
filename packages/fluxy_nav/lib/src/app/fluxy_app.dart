@@ -81,7 +81,6 @@ class FluxyApp extends StatelessWidget {
   final bool? enableLog;
   final LogWriterCallback? logWriterCallback;
   final bool? popGesture;
-  final List<Bind> binds;
   final Duration? transitionDuration;
   final bool? defaultGlobalState;
   final List<FluxyPage>? getPages;
@@ -153,7 +152,6 @@ class FluxyApp extends StatelessWidget {
     this.popGesture,
     this.transitionDuration,
     this.defaultGlobalState,
-    this.binds = const [],
     this.unknownRoute,
     this.redirect,
     this.highContrastTheme,
@@ -216,7 +214,6 @@ class FluxyApp extends StatelessWidget {
     this.enableLog = kDebugMode,
     this.logWriterCallback,
     this.popGesture,
-    this.binds = const [],
     this.transitionDuration,
     this.defaultGlobalState,
     this.getPages,
@@ -235,7 +232,6 @@ class FluxyApp extends StatelessWidget {
     return FluxyRoot(
       config: ConfigData(
         backButtonDispatcher: backButtonDispatcher,
-        binds: binds,
         customTransition: customTransition,
         defaultGlobalState: defaultGlobalState,
         defaultTransition: defaultTransition,

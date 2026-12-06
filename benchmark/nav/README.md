@@ -9,9 +9,9 @@ Release (AOT) macOS app timing fluxy_nav, fluxy_state's dependency injection and
 | push 100 deep | `Fluxy.toNamed` + one frame on a growing stack (1 to 100 pages), then `offAllNamed` (counted in) |
 | deep link | `Fluxy.offAllNamed` to a nested or parameter page + one frame |
 | dialog open + close | `Fluxy.dialog` + frame, `Fluxy.back` + frame |
-| di find | `Fluxy.find` of a `put` controller (two per loop step, counted as one op) |
-| di put + delete | `Fluxy.put` of a controller (started) + `Fluxy.delete(force: true)` (closed) |
-| di lazyPut + find + delete | `Fluxy.lazyPut`, `find` (built, started), `delete(force: true)` |
+| di read | `handle()` of a `put` controller (two per loop step, counted as one op); `di find` (`Fluxy.find`) before v2.1.0 |
+| di put + delete | `handle.put` of a controller (started) + `handle.delete(force: true)` (closed) |
+| di register + read + delete | `handle.register()`, `handle()` (built, started), `delete(force: true)`; `di lazyPut + find + delete` before v2.1.0 |
 | page with bindings push + pop | `toNamed` to a page whose `Binding` lazily registers a controller it finds, + frame, `back` + two frames (dependencies closed) |
 | rx list loop [i] 5k | recompute a `Computed` that reads 6 `RxInt`s then loops `rows[i]` over a 5,000-row `RxList<Map>`, after an in-place edit + `refresh()` |
 | rx list fold 5k | the same with `rows.fold` |

@@ -16,7 +16,6 @@ class ConfigData {
   final VoidCallback? onDispose;
   final bool? enableLog;
   final LogWriterCallback? logWriterCallback;
-  final List<Bind> binds;
   final Duration? transitionDuration;
   final bool? defaultGlobalState;
   final List<FluxyPage>? getPages;
@@ -74,7 +73,6 @@ class ConfigData {
     required this.onDispose,
     required this.enableLog,
     required this.logWriterCallback,
-    required this.binds,
     required this.transitionDuration,
     required this.defaultGlobalState,
     required this.getPages,
@@ -120,7 +118,6 @@ class ConfigData {
     VoidCallback? onDispose,
     bool? enableLog,
     LogWriterCallback? logWriterCallback,
-    List<Bind>? binds,
     Duration? transitionDuration,
     bool? defaultGlobalState,
     List<FluxyPage>? getPages,
@@ -165,7 +162,6 @@ class ConfigData {
       onDispose: onDispose ?? this.onDispose,
       enableLog: enableLog ?? this.enableLog,
       logWriterCallback: logWriterCallback ?? this.logWriterCallback,
-      binds: binds ?? this.binds,
       transitionDuration: transitionDuration ?? this.transitionDuration,
       defaultGlobalState: defaultGlobalState ?? this.defaultGlobalState,
       getPages: getPages ?? this.getPages,
@@ -222,7 +218,6 @@ class ConfigData {
         other.onDispose == onDispose &&
         other.enableLog == enableLog &&
         other.logWriterCallback == logWriterCallback &&
-        listEquals(other.binds, binds) &&
         other.transitionDuration == transitionDuration &&
         other.defaultGlobalState == defaultGlobalState &&
         listEquals(other.getPages, getPages) &&
@@ -270,7 +265,6 @@ class ConfigData {
         onDispose.hashCode ^
         enableLog.hashCode ^
         logWriterCallback.hashCode ^
-        binds.hashCode ^
         transitionDuration.hashCode ^
         defaultGlobalState.hashCode ^
         getPages.hashCode ^
@@ -468,8 +462,8 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
   /// Tears down what the app itself set up: its navigator (pages close their
   /// scopes with their routes), overlays, snackbars and listeners.
   ///
-  /// Dependencies in the root scope (`Fluxy.put` / `lazyPut`) and
-  /// translations stay: apps register them in `main()` before `runApp`, and a
+  /// Dependencies in the root scope (app-wide `Dep` handles) and
+  /// translations stay: apps set them up in `main()` before `runApp`, and a
   /// `FluxyApp` unmounted and mounted again (a boot gate, a key change) must
   /// find them, as in GetX 4. Tests clear everything with `Fluxy.reset()`.
   void onClose() {

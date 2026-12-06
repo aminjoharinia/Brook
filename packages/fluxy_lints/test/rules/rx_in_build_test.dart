@@ -77,7 +77,7 @@ $body
       final a = 1.obs;
       return Obx(() {
         final b = 2.obs;
-        return FluxyX<FluxyController>(builder: (c) {
+        return Obx(() {
           final d = debounce(shared, (_) {});
           return Text('');
         });

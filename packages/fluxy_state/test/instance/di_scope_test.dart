@@ -1,4 +1,4 @@
-// FluxyScope, Dep handles and overrides.
+// Dep handles, scopes and overrides.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxy_core/fluxy_core.dart';
@@ -15,184 +15,118 @@ class C extends FluxyController {
   }
 }
 
-class Api {
+class S extends FluxyService {
+  int closes = 0;
+  @override
+  void onClose() => closes++;
+}
+
+abstract class Api {
+  String get();
+}
+
+class RealApi implements Api {
+  @override
   String get() => 'real';
 }
 
-class FakeApi extends Api {
+class FakeApi implements Api {
   @override
   String get() => 'fake';
 }
 
 final counter = Dep(() => C(1), name: 'counter');
 final other = Dep(() => C(2), name: 'other');
+final pinned = Dep(() => C(3), permanent: true);
+final service = Dep(() => S());
+final api = Dep<Api>(() => RealApi());
+
+/// Shows `counter.of(context)`.
+class ShowsCounter extends StatelessWidget {
+  const ShowsCounter({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      Text('n ${counter.of(context).n}', textDirection: TextDirection.ltr);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(Fluxy.resetInstance);
 
-  group('container rules', () {
-    test('put of void or dynamic is rejected', () {
-      // ignore: void_checks
-      expect(() => Fluxy.put<void>(C()), throwsArgumentError);
-      expect(() => Fluxy.put<dynamic>(C()), throwsArgumentError);
-      expect(() => Fluxy.lazyPut<Object?>(C.new), throwsArgumentError);
-    });
-
-    test('the same instance put twice is kept, not closed', () {
-      final c = Fluxy.put(C());
-      Fluxy.put(c);
-      expect(c.closes, 0);
-      expect(Fluxy.find<C>(), same(c));
-    });
-
-    test('a second lazyPut is ignored', () {
-      Fluxy.lazyPut(() => C(1));
-      Fluxy.lazyPut(() => C(2));
-      expect(Fluxy.find<C>().n, 1);
-    });
-
-    test('spawn builds one per find', () {
-      Fluxy.spawn(() => C());
-      expect(identical(Fluxy.find<C>(), Fluxy.find<C>()), isFalse);
-    });
-
-    test('permanent needs force', () {
-      final c = Fluxy.put(C(), permanent: true);
-      expect(Fluxy.delete<C>(), isFalse);
-      expect(c.closes, 0);
-      expect(Fluxy.delete<C>(force: true), isTrue);
-      expect(c.closes, 1);
-    });
-
-    test('reset closes newest first', () {
-      final order = <int>[];
-      final a = Fluxy.put(C(1), tag: 'a');
-      final b = Fluxy.put(C(2), tag: 'b');
-      a.onDispose(() => order.add(1));
-      b.onDispose(() => order.add(2));
-      Fluxy.resetInstance();
-      expect(order, [2, 1]);
-    });
-
-    test('missing type: DependencyNotFound names it', () {
-      expect(
-        () => Fluxy.find<C>(tag: 'x'),
-        throwsA(
-          isA<DependencyNotFound>().having(
-            (e) => e.toString(),
-            'message',
-            contains('"C" with tag "x" is not registered'),
-          ),
-        ),
-      );
-    });
-  });
-
-  group('scopes', () {
-    test('registrations made in run() go to the scope and close with it', () {
-      final scope = FluxyScope(name: 'page');
-      final c = scope.run(() => Fluxy.put(C(5)));
-      expect(Fluxy.find<C>(), same(c));
-      expect(FluxyScope.root.local(C), isNull);
-      scope.close();
-      expect(c.closes, 1);
-      expect(Fluxy.isRegistered<C>(), isFalse);
-    });
-
-    test('a child scope shadows the root while open', () {
-      final rootC = Fluxy.put(C(1));
-      final scope = FluxyScope(name: 'page');
-      final pageC = scope.run(() => Fluxy.put(C(2)));
-      expect(Fluxy.find<C>(), same(pageC));
-      expect(scope.find<C>(), same(pageC));
-      scope.close();
-      expect(Fluxy.find<C>(), same(rootC));
-      expect(rootC.closes, 0);
-    });
-
-    test('a scope find looks in its parents, not in sibling scopes', () {
-      final a = FluxyScope(name: 'a');
-      final b = FluxyScope(name: 'b');
-      a.run(() => Fluxy.put(C(1)));
-      expect(() => b.find<C>(), throwsA(isA<DependencyNotFound>()));
-      final child = FluxyScope(name: 'child', parent: a);
-      expect(child.find<C>().n, 1);
-      a.close();
-      b.close();
-      child.close();
-    });
-
-    test('a lazy builder that puts registers in its own scope', () {
-      final scope = FluxyScope(name: 'page');
-      scope.run(
-        () => Fluxy.lazyPut<C>(() {
-          Fluxy.put(Api());
-          return C();
-        }),
-      );
-      Fluxy.find<C>();
-      expect(scope.local(Api), isNotNull);
-      scope.close();
-      expect(Fluxy.isRegistered<Api>(), isFalse);
-    });
-
-    test('spawned instances of a scope close with it', () {
-      final scope = FluxyScope(name: 'page');
-      scope.run(() => Fluxy.spawn(() => C()));
-      final a = Fluxy.find<C>();
-      final b = Fluxy.find<C>();
-      scope.close();
-      expect(a.closes, 1);
-      expect(b.closes, 1);
-    });
-
-    testWidgets('DependencyScope registers for its subtree', (t) async {
-      final show = ValueNotifier(true);
-      C? seen;
-      await t.pumpWidget(
-        ValueListenableBuilder<bool>(
-          valueListenable: show,
-          builder: (_, on, _) => on
-              ? DependencyScope(
-                  dependencies: () => Fluxy.lazyPut(() => C(9)),
-                  child: Builder(
-                    builder: (context) {
-                      seen = context.find<C>();
-                      return const SizedBox();
-                    },
-                  ),
-                )
-              : const SizedBox(),
-        ),
-      );
-      expect(seen!.n, 9);
-      show.value = false;
-      await t.pump();
-      expect(seen!.closes, 1);
-      expect(Fluxy.isRegistered<C>(), isFalse);
-    });
-  });
-
-  group('Dep handles', () {
-    test('built on first call, kept, own key', () {
+  group('a handle', () {
+    test('built on first call, started, kept; each handle is its own key', () {
       final a = counter();
       expect(a.n, 1);
+      expect(a.initialized, isTrue);
       expect(counter(), same(a));
       expect(other().n, 2);
-      expect(Fluxy.isRegistered<C>(), isFalse);
     });
 
-    test('delete keeps the builder; force removes it', () {
+    test('the handle type can be an interface', () {
+      expect(api().get(), 'real');
+    });
+
+    test('delete closes and keeps the builder; force removes it', () {
       final a = counter();
-      counter.delete();
+      expect(counter.delete(), isTrue);
       expect(a.closes, 1);
       expect(counter.isRegistered, isTrue);
-      expect(identical(counter(), a), isFalse);
+      final b = counter();
+      expect(identical(b, a), isFalse);
+      expect(b.initialized, isTrue);
       counter.delete(force: true);
       expect(counter.isRegistered, isFalse);
     });
 
+    test('put replaces and closes the old instance', () {
+      final a = counter();
+      final b = counter.put(C(3));
+      expect(a.closes, 1);
+      expect(counter(), same(b));
+      expect(b.initialized, isTrue);
+    });
+
+    test('the same instance put twice is kept, not closed', () {
+      final c = counter.put(C(4));
+      counter.put(c);
+      expect(c.closes, 0);
+    });
+
+    test('register is ignored when registered in the scope already', () {
+      counter.put(C(5));
+      counter.register();
+      expect(counter().n, 5);
+    });
+
+    test('permanent needs force', () {
+      final c = pinned();
+      expect(pinned.delete(), isFalse);
+      expect(c.closes, 0);
+      expect(pinned.delete(force: true), isTrue);
+      expect(c.closes, 1);
+    });
+
+    test('a FluxyService needs force', () {
+      final s = service();
+      expect(service.delete(), isFalse);
+      expect(s.closes, 0);
+      expect(service.delete(force: true), isTrue);
+      expect(s.closes, 1);
+    });
+
+    test('reset closes every instance, newest first', () {
+      final order = <int>[];
+      counter().onDispose(() => order.add(1));
+      other().onDispose(() => order.add(2));
+      final s = service();
+      Fluxy.resetInstance();
+      expect(order, [2, 1]);
+      expect(s.closes, 1);
+      expect(counter.isRegistered, isFalse);
+    });
+  });
+
+  group('scopes', () {
     test('register in a scope gives that scope its own instance', () {
       final appWide = counter();
       final scope = FluxyScope(name: 'page');
@@ -204,29 +138,117 @@ void main() {
       expect(counter(), same(appWide));
     });
 
-    test('put replaces', () {
-      final a = counter();
-      final b = counter.put(C(3));
-      expect(a.closes, 1);
-      expect(counter(), same(b));
+    test('a builder that registers does so in its own scope', () {
+      final scope = FluxyScope(name: 'page');
+      final outer = Dep(() {
+        other.put(C(7));
+        return C();
+      });
+      scope.run(outer.register);
+      outer();
+      expect(scope.local(other), isNotNull);
+      scope.close();
+      expect(other.isRegistered, isFalse);
+    });
+
+    test('entryOf looks in the parents, not in sibling scopes', () {
+      final a = FluxyScope(name: 'a');
+      final b = FluxyScope(name: 'b');
+      a.run(() => counter.put(C(1)));
+      expect(b.entryOf(counter), isNull);
+      final child = FluxyScope(name: 'child', parent: a);
+      expect(child.entryOf(counter), isNotNull);
+      a.close();
+      b.close();
+      child.close();
+    });
+
+    test('a closed scope refuses registrations', () {
+      final scope = FluxyScope(name: 'gone')..close();
+      expect(() => scope.run(counter.register), throwsStateError);
+    });
+
+    testWidgets('DependencyScope registers for its subtree and closes it', (
+      t,
+    ) async {
+      final show = ValueNotifier(true);
+      C? seen;
+      await t.pumpWidget(
+        ValueListenableBuilder<bool>(
+          valueListenable: show,
+          builder: (_, on, _) => on
+              ? DependencyScope(
+                  dependencies: () => counter.put(C(9)),
+                  child: Builder(
+                    builder: (context) {
+                      seen = counter.of(context);
+                      return const SizedBox();
+                    },
+                  ),
+                )
+              : const SizedBox(),
+        ),
+      );
+      expect(seen!.n, 9);
+      show.value = false;
+      await t.pump();
+      expect(seen!.closes, 1);
+      expect(counter.isRegistered, isFalse);
+    });
+
+    testWidgets('of(context) reads its own scope, never a sibling\'s', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        Column(
+          textDirection: TextDirection.ltr,
+          children: [
+            DependencyScope(
+              dependencies: () => counter.put(C(10)),
+              child: const ShowsCounter(),
+            ),
+            DependencyScope(
+              dependencies: () => counter.put(C(20)),
+              child: const ShowsCounter(),
+            ),
+            // Nothing above it has the handle: the root's, built on demand.
+            const ShowsCounter(),
+          ],
+        ),
+      );
+      expect(find.text('n 10'), findsOneWidget);
+      expect(find.text('n 20'), findsOneWidget);
+      expect(find.text('n 1'), findsOneWidget);
+      expect(FluxyScope.root.local(counter), isNotNull);
     });
   });
 
   group('overrides', () {
-    test('Fluxy.overrideWith wins over the registration until reset', () {
-      Fluxy.put(Api());
-      Fluxy.overrideWith<Api>(FakeApi());
-      expect(Fluxy.find<Api>().get(), 'fake');
+    test('an override wins over every registration until cleared', () {
+      api();
+      api.overrideWith(FakeApi());
+      expect(api().get(), 'fake');
       Fluxy.clearOverrides();
-      expect(Fluxy.find<Api>().get(), 'real');
+      expect(api().get(), 'real');
     });
 
-    test('a handle override', () {
+    test('reset closes the override and drops it', () {
       final fake = counter.overrideWith(C(42));
       expect(counter().n, 42);
       Fluxy.resetInstance();
       expect(fake.closes, 1);
       expect(counter().n, 1);
+    });
+
+    testWidgets('of(context) sees the override too', (t) async {
+      counter.overrideWith(C(42));
+      await t.pumpWidget(
+        DependencyScope(
+          dependencies: () => counter.put(C(10)),
+          child: const ShowsCounter(),
+        ),
+      );
+      expect(find.text('n 42'), findsOneWidget);
     });
   });
 }

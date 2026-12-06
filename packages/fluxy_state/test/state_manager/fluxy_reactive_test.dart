@@ -67,20 +67,6 @@ void main() {
       expect(a.listenersLength, 0);
     });
 
-    testWidgets('FluxyX<T> widget prunes the same way', (tester) async {
-      final showA = true.obs;
-      final a = 0.obs;
-      final b = 0.obs;
-      await tester.pumpWidget(_host(FluxyX<_Ctrl>(
-        init: _Ctrl(),
-        builder: (_) => Text(showA.value ? '${a.value}' : '${b.value}'),
-      )));
-      showA.value = false;
-      await tester.rebuild();
-      expect(a.listenersLength, 0);
-      expect(b.listenersLength, 1);
-      Fluxy.resetInstance();
-    });
   });
 
   group('peek / untrack / writes do not subscribe', () {
@@ -257,4 +243,3 @@ void main() {
   });
 }
 
-class _Ctrl extends FluxyController {}

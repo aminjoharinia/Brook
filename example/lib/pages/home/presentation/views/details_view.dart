@@ -4,13 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fluxy/fluxy.dart';
 import 'package:fluxy_example/pages/home/domain/entity/country_model.dart';
 
-import '../controllers/details_controller.dart';
+import '../../deps.dart';
 
-class DetailsView extends FluxyView<DetailsController> {
+class DetailsView extends StatelessWidget {
   const DetailsView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final controller = detailsController.of(context);
     final args = context.arguments as CountriesItem;
     return controller.obx((country) {
       return Container(

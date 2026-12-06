@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import '../../rx_flutter/rx_notifier.dart';
 import '../rx_typedefs/rx_typedefs.dart';
 
-// The error Obx / FluxyX throw when a build reads no Rx; public so apps can
+// The error Obx throw when a build reads no Rx; public so apps can
 // catch it by type.
 export '../../simple/list_notifier.dart' show ObxError;
 

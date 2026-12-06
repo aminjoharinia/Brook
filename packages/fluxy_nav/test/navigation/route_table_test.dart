@@ -11,7 +11,7 @@ class _B extends Binding {
   _B(this.tag);
   final String tag;
   @override
-  List<Bind> dependencies() => [];
+  void dependencies() {}
   @override
   String toString() => tag;
 }

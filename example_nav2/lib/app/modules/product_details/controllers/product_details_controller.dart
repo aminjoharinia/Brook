@@ -17,3 +17,10 @@ class ProductDetailsController extends FluxyController {
     super.onClose();
   }
 }
+
+/// One controller per product page: the binding registers it in the page's
+/// scope, so /products/1 and /products/2 on the stack each have their own.
+final productDetails = Dep(
+  () => ProductDetailsController(Fluxy.parameters['productId'] ?? ''),
+  name: 'productDetails',
+);

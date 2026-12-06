@@ -9,23 +9,10 @@ typedef Disposer = void Function();
 // if it brings overhead the extra call,
 typedef FluxyStateUpdate = void Function();
 
-class ListNotifier extends Listenable
-    with ListNotifierSingleMixin, ListNotifierGroupMixin {
-  /// Runs both mixins' disposal. The group mixin's [dispose] (applied last)
-  /// cannot call the single one, so a disposed controller used to keep its
-  /// listeners (and `isDisposed` stayed false).
-  @override
-  void dispose() {
-    super.dispose();
-    _disposeListeners();
-  }
-}
+class ListNotifier extends Listenable with ListNotifierSingleMixin {}
 
 /// A Notifier with single listeners
 class ListNotifierSingle = ListNotifier with ListNotifierSingleMixin;
-
-/// A notifier with group of listeners identified by id
-class ListNotifierGroup = ListNotifier with ListNotifierGroupMixin;
 
 /// This mixin add to Listenable the addListener, removerListener and
 /// containsListener implementation
@@ -373,73 +360,6 @@ abstract interface class ReactiveDependent {
   ListNotifierSingleMixin? markStale(bool direct);
 }
 
-mixin ListNotifierGroupMixin on Listenable {
-  /// Created on the first id (most controllers never use `FluxyBuilder` ids).
-  HashMap<Object?, ListNotifierSingleMixin>? _updatersGroupIds;
-  bool _groupsDisposed = false;
-
-  HashMap<Object?, ListNotifierSingleMixin> get _groups =>
-      _updatersGroupIds ??= HashMap<Object?, ListNotifierSingleMixin>();
-
-  void _notifyGroupUpdate(Object id) {
-    _updatersGroupIds?[id]?._notifyUpdate();
-  }
-
-  @protected
-  void notifyGroupChildrens(Object id) {
-    assert(_debugAssertNotDisposed());
-    // Created on demand: reading an id nothing has registered yet used to
-    // crash on a null check.
-    Notifier.instance.read(_groups[id] ??= ListNotifierSingle());
-  }
-
-  bool containsId(Object id) {
-    return _updatersGroupIds?.containsKey(id) ?? false;
-  }
-
-  @protected
-  void refreshGroup(Object id) {
-    assert(_debugAssertNotDisposed());
-    _notifyGroupUpdate(id);
-  }
-
-  bool _debugAssertNotDisposed() {
-    assert(() {
-      if (_groupsDisposed) {
-        throw FlutterError('''A $runtimeType was used after being disposed.\n
-'Once you have called dispose() on a $runtimeType, it can no longer be used.''');
-      }
-      return true;
-    }());
-    return true;
-  }
-
-  void removeListenerId(Object id, VoidCallback listener) {
-    assert(_debugAssertNotDisposed());
-    _updatersGroupIds?[id]?.removeListener(listener);
-  }
-
-  @mustCallSuper
-  void dispose() {
-    assert(_debugAssertNotDisposed());
-    _updatersGroupIds?.forEach((key, value) => value.dispose());
-    _updatersGroupIds = null;
-    _groupsDisposed = true;
-  }
-
-  Disposer addListenerId(Object? key, FluxyStateUpdate listener) {
-    assert(_debugAssertNotDisposed());
-    return (_groups[key] ??= ListNotifierSingle()).addListener(listener);
-  }
-
-  /// To dispose an [id] from future updates(), this ids are registered
-  /// by `FluxyBuilder()` or similar, so is a way to unlink the state change with
-  /// the Widget from the Controller.
-  void disposeId(Object id) {
-    _updatersGroupIds?.remove(id)?.dispose();
-  }
-}
-
 class Notifier {
   Notifier._();
 
@@ -489,7 +409,7 @@ class Notifier {
   /// it is treated as a loop.
   static const maxReactionRounds = 100;
 
-  /// True while code runs inside an observer build ([Obx], [FluxyX]), so reads
+  /// True while code runs inside an observer build ([Obx]), so reads
   /// of an Rx subscribe that observer.
   bool get isTracking => _notifyData != null;
 
@@ -750,18 +670,18 @@ class ObserverSubscriptions extends ReadTracker {
   }
 }
 
-/// Thrown by `Obx` / `FluxyX` when a build reads no Rx value.
+/// Thrown by `Obx` when a build reads no Rx value.
 class ObxError {
   const ObxError();
   @override
   String toString() {
     return """
       [Fluxy] the improper use of an Obx has been detected.
-      You should only use Obx or FluxyX for the specific widget that will be updated.
-      If you are seeing this error, you probably did not read any observable variables inside Obx / FluxyX
+      You should only use Obx for the specific widget that will be updated.
+      If you are seeing this error, you probably did not read any observable variables inside Obx
       or read them outside the scope that Fluxy considers suitable for an update
       (example: Obx => HeavyWidget => variableObservable).
-      If you need to update a parent widget and a child widget, wrap each one in an Obx / FluxyX.
+      If you need to update a parent widget and a child widget, wrap each one in an Obx.
       """;
   }
 }
@@ -814,7 +734,7 @@ class _Source {
 }
 
 /// The sources a derived value (`Computed`), an `Effect` or an observer
-/// widget (`Obx`, `FluxyX`) read on its last run, in read order, with the
+/// widget (`Obx`) read on its last run, in read order, with the
 /// version each had when it was read.
 ///
 /// - [changed] tells, without running anything, whether any source moved on
@@ -845,7 +765,7 @@ class TrackedSources extends ReadTracker {
   /// Whether a fast read records the version: versions are recorded at all
   /// ([_recordVersions]) or a source is derived (its version is always
   /// needed, see [derivedChanged]). False for a subscribed `Computed` over
-  /// plain Rx values only, an `Obx`, a `FluxyX`.
+  /// plain Rx values only, an `Obx`.
   bool _versionsOnRead = true;
 
   void _syncNotifiers() {
@@ -898,7 +818,7 @@ class TrackedSources extends ReadTracker {
   int _mirrorLimit = 0;
 
   /// Whether reads record a plain source's version (for [changed]). Off for
-  /// observers that never ask (`Obx`, `FluxyX`) and for a subscribed
+  /// observers that never ask (`Obx`) and for a subscribed
   /// `Computed` (a plain source that changes marks it stale; it asks only
   /// [derivedChanged]). Skipping it means a read of a plain Rx does not
   /// touch the Rx object at all: wide derived values read 1,000 of them.
