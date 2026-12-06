@@ -2,7 +2,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fluxy_core/fluxy_core.dart';
-import 'package:fluxy_i18n/fluxy_i18n.dart';
+import 'package:fluxy_state/locales.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
 
 import '../app/fluxy_root.dart';

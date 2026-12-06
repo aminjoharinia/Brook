@@ -7,7 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fluxy_core/fluxy_core.dart';
-import 'package:fluxy_utils/fluxy_utils.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
 import '../app/fluxy_root.dart';
 
@@ -141,8 +140,8 @@ class FluxyBackGestureDetectorState<T> extends State<FluxyBackGestureDetector<T>
     // For devices with notches, the drag area needs to be larger on the side
     // that has the notch.
     final dragAreaWidth = Directionality.of(context) == TextDirection.ltr
-        ? context.mediaQuery.padding.left
-        : context.mediaQuery.padding.right;
+        ? MediaQuery.paddingOf(context).left
+        : MediaQuery.paddingOf(context).right;
     return max(dragAreaWidth, widget.gestureWidth);
   }
 }
@@ -341,7 +340,9 @@ Cannot read the previousTitle for a route that has not yet been installed''',
   }
 
   static bool canSwipe(FluxyPageRoute route) =>
-      route.popGesture ?? Fluxy.defaultPopGesture ?? FluxyPlatform.isIOS;
+      route.popGesture ??
+      Fluxy.defaultPopGesture ??
+      defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Returns a [CupertinoFullscreenDialogTransition] if [route] is a full
   /// screen dialog, otherwise a [CupertinoPageTransition] is returned.

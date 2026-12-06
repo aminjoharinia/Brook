@@ -1,4 +1,6 @@
 import 'args.dart';
+import 'package:fluxy_state/locales.dart';
+
 import 'locales.dart';
 import 'plural.dart';
 

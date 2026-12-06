@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:fluxy_i18n/fluxy_i18n.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
 
 class Wrapper extends StatelessWidget {

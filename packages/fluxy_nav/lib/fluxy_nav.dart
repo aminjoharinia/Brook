@@ -3,6 +3,8 @@
 /// bottom sheets and snackbars.
 library;
 
+export 'package:fluxy_state/locales.dart' show Translations;
+
 export 'src/app/fluxy_app.dart';
 export 'src/app/fluxy_cupertino_app.dart';
 export 'src/app/reset.dart';
@@ -26,6 +28,7 @@ export 'src/router/route_observer.dart';
 export 'src/router/router_outlet.dart';
 export 'src/router/url_strategy/url_strategy.dart';
 export 'src/routing/fluxy_page.dart';
+export 'src/routing/fluxy_route.dart';
 export 'src/routing/nav_request.dart';
 export 'src/routing/nav_stack.dart';
 export 'src/routing/page_settings.dart';

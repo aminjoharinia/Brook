@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxy_utils/fluxy_utils.dart';
+import 'package:fluxy_core/fluxy_core.dart';
 
 void main() {
   test('jobs run in order', () async {

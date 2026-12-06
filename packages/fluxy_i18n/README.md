@@ -1,6 +1,6 @@
 # fluxy_i18n
 
-Translations for Fluxy apps: dictionaries, the app's locale, `'key'.tr` (reactive inside `Obx`), placeholders, plurals, native digits and the text-direction rule. `Fluxy.updateLocale` and the `FluxyApp` wiring live in fluxy_nav, since they rebuild the app.
+Translations for Fluxy apps: `'key'.tr` (reactive inside `Obx`), placeholders, plurals and native digits. The language state they read (`Fluxy.locale`, `fallbackLocale`, `textDirection`, the dictionaries, `Translations`) lives in `package:fluxy_state/locales.dart` and is re-exported here. `Fluxy.updateLocale` and the `FluxyApp` wiring live in fluxy_nav, since they rebuild the app.
 
 Depends on: fluxy_core, fluxy_state (for reactive `.tr`). Rebuilt in v1.7.0.
 

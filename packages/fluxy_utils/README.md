@@ -7,7 +7,6 @@ Small helpers:
 - **Widgets:** `paddingAll(8)`, `paddingSymmetric(...)`, `marginAll(8)` ….
 - **BuildContext:** `context.width` / `height`, `theme`, `textTheme`, `isDarkMode`, `orientation`, `mediaQueryPadding` …. For layout by screen size, use fluxy_ui (`context.screenType`, `context.responsive(...)`).
 - **`FluxyPlatform`:** `isWeb`, `isAndroid`, `isIOS`, `isMobile`, `isDesktop` …, from Flutter's `kIsWeb` / `defaultTargetPlatform`.
-- **`FluxyQueue`:** runs async jobs one at a time (snackbars use it).
 
 Depends on Flutter and material_ui (for `context.theme`).
 

@@ -5,7 +5,6 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fluxy_core/fluxy_core.dart';
-import 'package:fluxy_utils/fluxy_utils.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
 import '../app/fluxy_root.dart';
 

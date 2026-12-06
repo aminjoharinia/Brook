@@ -18,14 +18,13 @@ dependencies:
   cupertino_ui: ^1.1.4
   fluxy_core:
     path: ../fluxy_core
-  fluxy_utils:
-    path: ../fluxy_utils
-  fluxy_i18n:
-    path: ../fluxy_i18n
   fluxy_state:
     path: ../fluxy_state
 
 dev_dependencies:
+  # Tests check FluxyApp's language wiring through `.tr`.
+  fluxy_i18n:
+    path: ../fluxy_i18n
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter

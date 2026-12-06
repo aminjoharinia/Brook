@@ -4,15 +4,17 @@ Fluxy is a private fork of [GetX](https://github.com/jonataslaw/getx) (MIT), spl
 
 | Package | What it holds |
 |---|---|
-| `fluxy_core` | `Fluxy` object, logging, `Fluxy.asap`, `Equality` |
+| `fluxy_core` | `Fluxy` object, logging, `Fluxy.asap`, `Equality`, `FluxyQueue` |
 | `fluxy_state` | `.obs` / `Rx*`, `Obx`, glitch-free `Computed`, `effect`, `RxFuture`, `RxCommand`, controllers, workers, DI, `Fluxy.batch`, `peek`, copy-on-write edits |
-| `fluxy_i18n` | `Translations`, reactive `.tr`, `.trParams`, CLDR plurals (`trCount`), native digits, locale and direction state |
-| `fluxy_utils` | `FluxyPlatform`, validators, extensions, `FluxyQueue` |
-| `fluxy_nav` | `FluxyApp` / `FluxyCupertinoApp`, router, `Fluxy.to` / `back`, dialogs, sheets, snackbars |
+| `fluxy_i18n` | `Translations`, reactive `.tr`, `.trParams`, CLDR plurals (`trCount`), native digits |
+| `fluxy_utils` | `FluxyPlatform`, validators, extensions |
+| `fluxy_nav` | `FluxyApp` / `FluxyCupertinoApp`, router, typed routes (`FluxyRoute<A>`), `Fluxy.to` / `back`, dialogs, sheets, snackbars; needs only `fluxy_core` and `fluxy_state` |
 | `fluxy_ui` | responsive layout: `context.screenType`, `context.responsive(...)`, `ScreenTypeBuilder`, `context.hp` / `wp` |
 | `fluxy_lints` | analyzer plugin: undisposed workers, state made on every build, in-place edits an Rx never hears about |
 
 The root package `fluxy` re-exports everything (`import 'package:fluxy/fluxy.dart'`) except `fluxy_lints`, which apps enable in `analysis_options.yaml`. Up to v0.7.3 it was named `get` and used GetX's names; see [Coming from GetX](#coming-from-getx).
+
+New to Fluxy? [GETTING-STARTED.md](GETTING-STARTED.md) builds a small app step by step: routes with typed arguments, controllers, dependencies, translations and tests.
 
 ## Install
 
@@ -51,7 +53,7 @@ Obx(() => Text('${c.items.length} items, ${'total'.tr}: ${c.total}'));
 ```
 
 - **State:** an `Obx` subscribes to exactly the Rx values its last build read. `Computed` derives values without glitches, `effect` reacts to them, and effects, `Computed`s and workers made in a controller's `onInit` are disposed with it. Write new values instead of editing in place (`mapWith`, `listWith`, `setIn`, `patch`); `rx.peek` reads without subscribing.
-- **Navigation:** `FluxyApp.router(getPages: ..., redirect: ...)`. Pages match by segment (static before `:param` before `*`), navigations apply in call order, and `redirect` (on the app and on each page, async allowed) decides where an address goes, the first one included. `FluxyRouterOutlet(parent: ...)` shows nested pages. Web uses hash URLs unless you call `setUrlStrategy()` before `runApp`. More in [packages/fluxy_nav](packages/fluxy_nav/README.md).
+- **Navigation:** `FluxyApp.router(getPages: ..., redirect: ...)`. `FluxyRoute<Product>('/product/:id')` types a route's arguments (`productRoute.to(p, path: {'id': p.id})`, `productRoute.of(context)`). Pages match by segment (static before `:param` before `*`), navigations apply in call order, and `redirect` (on the app and on each page, async allowed) decides where an address goes, the first one included. `FluxyRouterOutlet(parent: ...)` shows nested pages. Web uses hash URLs unless you call `setUrlStrategy()` before `runApp`. More in [packages/fluxy_nav](packages/fluxy_nav/README.md).
 - **Dependencies:** every dependency is a top-level `Dep` (`final cart = Dep(() => CartController());`), widgets (plain `StatelessWidget` / `StatefulWidget`) read it with `cart.of(context)`, and a page that owns a controller calls `cart.register()` in its `Binding`, so the page's instance closes with it. Lookups follow the widget tree: two pages of the same type on the stack each keep their own controller. Tests swap one with `cart.overrideWith(fake)`. There is no other way: GetX's `put` / `find`, `GetView`, `GetBuilder` and `Bind` are gone (see [MIGRATING.md](MIGRATING.md)). More in [packages/fluxy_state](packages/fluxy_state/README.md).
 - **Translations:** `.tr` inside an `Obx` updates on a language change; `Fluxy.updateLocale(locale)` rebuilds the rest. `trCount` picks plural forms by CLDR rules, `localDigits()` writes the language's digits, and the text direction is the app's choice (`textDirection:` / `directionFor:`), never the language's. More in [packages/fluxy_i18n](packages/fluxy_i18n/README.md).
 - **Lints:** `fluxy_lints` reports what the compiler cannot: workers nobody disposes, `.obs` or workers created in `build`, `rows[i]['qty'] = 3` behind an Rx's back, `own()` of a type it cannot dispose; with quick fixes (`patch`, `setIn`, the missing `dispose()`). Enable it under `plugins:` in `analysis_options.yaml`; see [packages/fluxy_lints](packages/fluxy_lints/README.md).

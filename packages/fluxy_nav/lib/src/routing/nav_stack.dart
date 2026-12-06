@@ -138,9 +138,17 @@ class NavStack {
     NavEntry entry, {
     PreventDuplicateHandlingMode mode =
         PreventDuplicateHandlingMode.reorderRoutes,
-  }) =>
-      NavStack(entries.take(isEmpty ? 0 : entries.length - 1))
-          .add(entry, mode: mode);
+  }) {
+    final rest = NavStack(entries.take(isEmpty ? 0 : entries.length - 1));
+    // The same address under the same key would keep the old page on
+    // screen, built with the old arguments.
+    final top = isEmpty ? null : entries.last;
+    final stale = top != null &&
+        top.location == entry.location &&
+        top.key == entry.key &&
+        top.arguments != entry.arguments;
+    return rest.add(stale ? entry.withKey(UniqueKey()) : entry, mode: mode);
+  }
 
   /// Replaces the top entry (pushes when empty). It doesn't check for
   /// duplicates; see [replaceTopWith].
@@ -190,8 +198,8 @@ class NavStack {
   /// * `reorderRoutes` - the old entry leaves, the new one goes on top
   ///   under the same key, so the navigator keeps the page. When the new
   ///   entry builds something else (`Fluxy.to(() => Detail(2))` over a
-  ///   `Detail(1)` opened the same way), it gets a new key, so the screen
-  ///   shows what was asked for
+  ///   `Detail(1)` opened the same way) or has other arguments, it gets a
+  ///   new key, so the screen shows what was asked for
   /// * `recreate` - the same, under a new key (the page is built again)
   /// * `popUntilOriginalRoute` - the entries above the old one leave;
   ///   the new one isn't added
@@ -209,9 +217,10 @@ class NavStack {
       case PreventDuplicateHandlingMode.doNothing:
         return this;
       case PreventDuplicateHandlingMode.reorderRoutes:
-        final sameBuilder = identical(existing.page.page, entry.page.page);
+        final samePage = identical(existing.page.page, entry.page.page) &&
+            existing.arguments == entry.arguments;
         return remove(existing).push(
-          entry.withKey(sameBuilder ? existing.key : UniqueKey()),
+          entry.withKey(samePage ? existing.key : UniqueKey()),
         );
       case PreventDuplicateHandlingMode.recreate:
         return remove(existing).push(entry.withKey(UniqueKey()));

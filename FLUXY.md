@@ -4,11 +4,11 @@ Fluxy is a fork of [GetX](https://github.com/jonataslaw/getx) (from commit `a294
 
 | Package | What it holds | Depends on |
 |---|---|---|
-| [`fluxy_core`](packages/fluxy_core) | `Fluxy` object, logging, engine, `Equality` | — |
-| [`fluxy_state`](packages/fluxy_state) | Rx, `Obx`, `Computed`, `RxFuture`, controllers, workers, DI, copy-on-write edits | core |
-| [`fluxy_i18n`](packages/fluxy_i18n) | `Translations`, `.tr`, locale state | core, state |
-| [`fluxy_utils`](packages/fluxy_utils) | string checks, duration / widget / context extensions, `FluxyPlatform`, queue | flutter, material_ui |
-| [`fluxy_nav`](packages/fluxy_nav) | router, `Fluxy.to/back`, dialogs, sheets, snackbars | core, state, i18n, utils |
+| [`fluxy_core`](packages/fluxy_core) | `Fluxy` object, logging, engine, `Equality`, `FluxyQueue` | — |
+| [`fluxy_state`](packages/fluxy_state) | Rx, `Obx`, `Computed`, `RxFuture`, controllers, workers, DI, copy-on-write edits, language state (`locales.dart`) | core |
+| [`fluxy_i18n`](packages/fluxy_i18n) | `.tr`, placeholders, plurals, digits | core, state |
+| [`fluxy_utils`](packages/fluxy_utils) | string checks, duration / widget / context extensions, `FluxyPlatform` | flutter, material_ui |
+| [`fluxy_nav`](packages/fluxy_nav) | router, typed routes, `Fluxy.to/back`, dialogs, sheets, snackbars | core, state |
 | [`fluxy_ui`](packages/fluxy_ui) | responsive layout by window size class, `context.hp`/`wp` | flutter only |
 | [`fluxy_lints`](packages/fluxy_lints) | analyzer plugin reporting Fluxy mistakes (enabled in `analysis_options.yaml`) | — (analyzer) |
 
@@ -229,6 +229,13 @@ fluxy_state:
   - `fix_data.yaml` and `tool/renames.txt` no longer rename `GetView`, `GetBuilder`, `GetControllerBuilder`, `GetX`, `GetXState`, `GetXControllerBuilder`: their uses fail to compile and MIGRATING.md says what replaces them. `fluxy_rx_in_build` no longer lists `FluxyX` / `FluxyBuilder`.
   - The examples follow the rule: `example/` declares its repository and controllers as `Dep`s and its tests swap the repository with `overrideWith`; every `example_nav2` page registers its own `Dep` in its `Binding`, and `AuthService` is an app-wide `Dep`. The nav benchmark's DI scenarios use handles (`di read`, `di put + delete`, `di register + read + delete`).
   - `FluxyController.update()` takes no arguments: `update(['id'])` and the id listeners behind it (`addListenerId`, `removeListenerId`, `refreshGroup`, `notifyGroupChildrens`, `containsId`, `disposeId`, `ListNotifierGroupMixin`, `ListNotifierGroup`) are removed; only the removed `FluxyBuilder(id:)` listened by id. The `condition` argument is gone too (`if (c) update();`).
+- Unreleased:
+  - Typed route arguments: `FluxyRoute<A>('/product/:id')` with `to` / `off` / `offAll` (only an `A` compiles), `of(context)`, `maybeOf(context)`, `current`, `location(path)` (fills `:param` segments, URL-encoded). Arguments of another type throw `RouteArgumentError` (route and both types) instead of a cast error.
+  - Fixed: `offNamed` to the address on top, or a duplicate reordered to the top, with other arguments kept the old page (same key) on screen with the old arguments; it now gets a new key.
+  - fluxy_nav depends on fluxy_core and fluxy_state only. The language state (`Fluxy.locale`, `fallbackLocale`, `textDirection`, the dictionaries, `Translations`, `rtlLanguages`) moved to `package:fluxy_state/locales.dart` (not in the `fluxy_state.dart` barrel); fluxy_i18n keeps `.tr`, plurals, args and digits and re-exports it, fluxy_nav re-exports `Translations`. `FluxyApp`'s parameters are unchanged. fluxy_nav uses `kIsWeb` / `defaultTargetPlatform` instead of `FluxyPlatform`, `Theme.of` / `MediaQuery.paddingOf` instead of utils' context extensions.
+  - `FluxyQueue` moved from fluxy_utils to fluxy_core (the root package exports it as before; a project depending on fluxy_utils alone now imports fluxy_core for it).
+  - GETTING-STARTED.md: a small app step by step (typed routes, controllers, `Dep`, translations, tests), run as `test/getting_started_test.dart`.
+  - Tests: fluxy_core (queue moved in, `Equality`, `Fluxy.asap`, logging), fluxy_ui (more breakpoint and builder cases).
 
 ## Tests
 

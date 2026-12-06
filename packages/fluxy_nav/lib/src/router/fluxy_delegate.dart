@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:fluxy_utils/fluxy_utils.dart';
 
 import 'package:fluxy_state/fluxy_state.dart';
 import 'package:fluxy_core/fluxy_core.dart';
@@ -69,7 +68,7 @@ class FluxyDelegate extends RouterDelegate<Uri>
     // Hash URLs (`/#/Home`) are Flutter's default, so nothing is changed
     // unless path URLs are asked for. That only works before runApp; see
     // setUrlStrategy().
-    if (!showHashOnUrl && FluxyPlatform.isWeb) setUrlStrategy();
+    if (!showHashOnUrl && kIsWeb) setUrlStrategy();
     addPages([...pages, notFoundRoute]);
     Fluxy.log('FluxyDelegate is created !');
   }

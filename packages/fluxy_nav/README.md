@@ -2,7 +2,7 @@
 
 Navigation for Fluxy: `FluxyApp` / `FluxyCupertinoApp` (`.router`), `FluxyPage`, `Fluxy.to / toNamed / off / back`, redirects, nested `FluxyRouterOutlet`, transitions, dialogs, bottom sheets and snackbars.
 
-Depends on: fluxy_core, fluxy_state, fluxy_i18n, fluxy_utils.
+Depends on: fluxy_core, fluxy_state. The language settings of `FluxyApp` (`locale`, `translations`, `textDirection`…) fill the language state in `package:fluxy_state/locales.dart`; add fluxy_i18n for `.tr`, plurals and digits.
 
 ## Pages and addresses
 
@@ -27,6 +27,26 @@ final ok = await Fluxy.toNamed<bool>('/settings'); // Fluxy.back(result: true)
 - An unknown address opens `unknownRoute` but keeps its address (URL, `Fluxy.currentRoute`, query in `Fluxy.parameters`).
 - Browser back / forward and deep links: an address already on the stack is gone back to (the entries above it leave); a new one is pushed.
 - Same address twice: by default the old entry moves to the top (`preventDuplicateHandlingMode` on the page: `reorderRoutes`, `recreate`, `popUntilOriginalRoute`, `doNothing`; `preventDuplicates: false` pushes a second one).
+
+## Typed arguments
+
+A `FluxyRoute<A>` ties a route name to the type of its arguments:
+
+```dart
+const productRoute = FluxyRoute<Product>('/product/:id');
+
+FluxyPage(name: productRoute.name, page: () => const ProductView());
+
+productRoute.to(product, path: {'id': product.id}); // only a Product compiles
+productRoute.off(product, path: {'id': product.id});
+productRoute.offAll(product, path: {'id': product.id});
+
+final product = productRoute.of(context);  // in a widget
+final product = productRoute.current;      // in a controller (top page)
+final maybe = productRoute.maybeOf(context); // null when not a Product
+```
+
+`location(path)` fills the `:param` segments (URL-encoded; a missing one throws). Arguments of another type throw a `RouteArgumentError` naming the route and both types. Use `FluxyRoute<Product?>` for optional arguments. Going to an address already on the stack with other arguments builds the page again, so the screen shows the new ones.
 
 ## Redirects
 

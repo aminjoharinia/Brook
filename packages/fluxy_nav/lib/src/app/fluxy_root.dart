@@ -3,8 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fluxy_core/fluxy_core.dart';
-import 'package:fluxy_utils/fluxy_utils.dart';
-import 'package:fluxy_i18n/fluxy_i18n.dart';
+import 'package:fluxy_state/locales.dart';
 import 'package:fluxy_state/fluxy_state.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
 
@@ -576,7 +575,7 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
     }
 
     // defaultOpaqueRoute = config.opaqueRoute ?? true;
-    // defaultPopGesture = config.popGesture ?? FluxyPlatform.isIOS;
+    // defaultPopGesture = config.popGesture ?? (iOS);
     // defaultTransitionDuration =
     //     config.transitionDuration ?? Duration(milliseconds: 300);
 
@@ -601,7 +600,7 @@ class FluxyRootState extends State<FluxyRoot> with WidgetsBindingObserver {
   }
 
   Transition? getThemeTransition() {
-    final platform = context.theme.platform;
+    final platform = Theme.of(context).platform;
     final matchingTransition =
         Fluxy.theme.pageTransitionsTheme.builders[platform];
     switch (matchingTransition) {

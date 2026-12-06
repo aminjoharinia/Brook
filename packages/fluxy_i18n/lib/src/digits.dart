@@ -1,6 +1,7 @@
 import 'dart:ui';
 
-import 'locales.dart';
+import 'package:fluxy_state/locales.dart';
+
 import 'lookup.dart';
 
 /// The zero digit of each native digit set (the other nine follow it).

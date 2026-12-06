@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxy_core/fluxy_core.dart';
-import 'package:fluxy_utils/fluxy_utils.dart';
 import 'package:fluxy_nav/fluxy_nav.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +21,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(_ThemeProbe));
-    final ThemeData resolvedTheme = context.theme;
+    final ThemeData resolvedTheme = Theme.of(context);
 
     expect(resolvedTheme.brightness, Brightness.dark);
     expect(find.text(Brightness.dark.name), findsOneWidget);
@@ -45,7 +44,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final context = tester.element(find.byType(_ThemeProbe));
-      final ThemeData resolvedTheme = context.theme;
+      final ThemeData resolvedTheme = Theme.of(context);
 
       expect(resolvedTheme.brightness, Brightness.dark);
     },
@@ -57,6 +56,6 @@ class _ThemeProbe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(context.theme.brightness.name);
+    return Text(Theme.of(context).brightness.name);
   }
 }
