@@ -44,16 +44,14 @@ jobs:
           flutter analyze lib test
           if [ -d test ]; then flutter test; fi
 
-      # The example apps build against the local packages; they rot unseen
-      # when nothing analyzes them.
-      - name: Examples (analyze + test)
+      # The example app builds against the local packages; it rots unseen
+      # when nothing analyzes it.
+      - name: Example (analyze + test)
+        working-directory: example
         run: |
-          set -e
-          for e in example example_nav2; do
-            echo "::group::$e"
-            (cd "$e" && flutter pub get && flutter analyze && flutter test)
-            echo "::endgroup::"
-          done
+          flutter pub get
+          flutter analyze
+          flutter test
 
       # example/ enables fluxy_lints by path. A plugin that fails to load
       # reports nothing (flutter analyze still passes), so plant a mistake

@@ -17,7 +17,7 @@ esac
 OUT="$ROOT/results"
 if [ "$SIZE" != normal ]; then OUT="$ROOT/results/$SIZE"; fi
 LIBS=("$@")
-if [ ${#LIBS[@]} -eq 0 ]; then LIBS=(fluxy getx5 getx4 riverpod bloc signals); fi
+if [ ${#LIBS[@]} -eq 0 ]; then LIBS=(fluxy getx5 riverpod bloc signals); fi
 mkdir -p "$OUT"
 
 for lib in "${LIBS[@]}"; do
@@ -39,3 +39,4 @@ for lib in "${LIBS[@]}"; do
 done
 
 python3 "$ROOT/summarize.py" "$ROOT" "$SIZE"
+if [ "$SIZE" = normal ]; then python3 "$ROOT/report.py" && python3 "$ROOT/chart.py" "$ROOT"; fi

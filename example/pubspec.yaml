@@ -1,11 +1,10 @@
 name: fluxy_example
-description: "Fluxy example : routes with bindings , StateController with obx , translations , snackbars ."
-publish_to: none
-version: 1.0.0+1
+description: "Fluxy examples: state, dependencies, typed routes, async loading, a sign-in guard, translations and themes, with tests."
+publish_to: 'none'
+version: 1.0.0
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.0"
+  sdk: ^3.14.0
 
 dependencies:
   flutter:

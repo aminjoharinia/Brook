@@ -34,22 +34,70 @@ dependencies:
 
 ## Quick tour
 
-```dart
-class CartController extends FluxyController {
-  final items = <Map<String, dynamic>>[].obs;
-  final total = 0.0.obs;
+A whole app: a page-owned controller, a typed route and a translated, reactive label.
 
-  void add(Map<String, dynamic> item) => Fluxy.batch(() {
-        items.add(item);                       // one notification each,
-        total.value += item['price'] as double; // listeners see both at once
-      });
+```dart
+import 'package:fluxy/fluxy.dart';
+import 'package:material_ui/material_ui.dart';
+
+class CounterController extends FluxyController {
+  final count = 0.obs;
+  late final doubled = Computed(() => count.value * 2);
+  void increment() => count.value++;
 }
 
-final cart = Dep(() => CartController());
+// Registered by the page's binding, closed when the page leaves.
+final counter = Dep(() => CounterController());
+class CounterBinding extends Binding {
+  @override
+  void dependencies() => counter.register();
+}
 
-// in a widget's build:
-final c = cart.of(context);
-Obx(() => Text('${c.items.length} items, ${'total'.tr}: ${c.total}'));
+// A route whose arguments are typed: only a String compiles.
+const greetRoute = FluxyRoute<String>('/greet');
+
+class CounterPage extends StatelessWidget {
+  const CounterPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = counter.of(context);
+    return Scaffold(
+      appBar: AppBar(actions: [
+        TextButton(
+          onPressed: () => greetRoute.to('Hello from the counter'),
+          child: const Text('Greet'),
+        ),
+      ]),
+      body: Center(
+        child: Obx(() => Text('clicks'.trCount(c.count.value))),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: c.increment,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class GreetPage extends StatelessWidget {
+  const GreetPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Scaffold(body: Center(child: Text(greetRoute.of(context))));
+}
+
+void main() => runApp(FluxyApp.router(
+      getPages: [
+        FluxyPage(name: '/', page: () => const CounterPage(), binding: CounterBinding()),
+        FluxyPage(name: greetRoute.name, page: () => const GreetPage()),
+      ],
+      translationsKeys: {
+        'en_US': {'clicks.zero': 'No clicks yet', 'clicks.one': '1 click', 'clicks.other': '@count clicks'},
+      },
+      locale: const Locale('en', 'US'),
+    ));
 ```
 
 - **State:** an `Obx` subscribes to exactly the Rx values its last build read. `Computed` derives values without glitches, `effect` reacts to them, and effects, `Computed`s and workers made in a controller's `onInit` are disposed with it. Write new values instead of editing in place (`mapWith`, `listWith`, `setIn`, `patch`); `rx.peek` reads without subscribing.
@@ -62,6 +110,32 @@ Obx(() => Text('${c.items.length} items, ${'total'.tr}: ${c.total}'));
 
 Fluxy keeps GetX's navigation, state and translation API under its own names (`Get` became `Fluxy`), and replaces its dependency injection with `Dep` handles. [MIGRATING.md](MIGRATING.md) maps every GetX name and call, and covers the codemod (`dart run tool/migrate.dart <app>`), `dart fix`, and moving an app off `flutter/material`.
 
-What changed from GetX, release by release: [FLUXY.md](FLUXY.md). Working apps: [`example/`](example/) (`Dep`s with page bindings and test overrides, `StateMixin` with `obx`, translations, snackbars) and [`example_nav2/`](example_nav2/) (nested routes, redirects). GetX's guides and changelog are gone from this repo (they used GetX's names and `GetConnect`); they stay in the tag `v0.0.0-upstream-a294d2f`.
+What changed from GetX, release by release: [FLUXY.md](FLUXY.md). GetX's guides and changelog are gone from this repo (they used GetX's names and `GetConnect`); they stay in the tag `v0.0.0-upstream-a294d2f`.
 
-How Fluxy compares with GetX 4, upstream GetX 5, Riverpod, BLoC and Signals in release builds: [benchmark/results/RESULTS.md](benchmark/results/RESULTS.md) (method in [benchmark/README.md](benchmark/README.md)).
+## Examples
+
+[`example/`](example/) is one app with six demos, each a few files with widget tests:
+
+| Demo | Shows |
+|---|---|
+| Counter | `.obs`, `Computed`, `Obx`, a page-owned controller |
+| Todos | immutable rows in an `RxList`, `Computed` filters, a `debounce` search |
+| Shop | typed routes (`FluxyRoute<Product>`), an app-wide cart, checkout as an `RxCommand` |
+| Weather | `RxFuture` loading / success / error, newest answer wins |
+| Account | a page `redirect` to sign in first, and back |
+| Language and theme | `updateLocale`, plurals, native digits, right-to-left, dark mode |
+
+```bash
+cd example && flutter run -d macos
+```
+
+## Benchmark
+
+Release (AOT) builds of the same scenarios in Fluxy, upstream GetX 5, Riverpod, BLoC and Signals. Each panel is scaled to its fastest library; shorter is faster.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="benchmark/results/chart-dark.svg">
+  <img alt="Benchmark: Fluxy is the fastest in 10 of 12 scenarios against GetX 5, Riverpod, BLoC and Signals" src="benchmark/results/chart-light.svg">
+</picture>
+
+Every number, the correctness checks (glitches, notifications per batch) and memory per value: [benchmark/results/RESULTS.md](benchmark/results/RESULTS.md). Method and how to run it: [benchmark/README.md](benchmark/README.md).

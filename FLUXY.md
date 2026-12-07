@@ -236,6 +236,10 @@ fluxy_state:
   - `FluxyQueue` moved from fluxy_utils to fluxy_core (the root package exports it as before; a project depending on fluxy_utils alone now imports fluxy_core for it).
   - GETTING-STARTED.md: a small app step by step (typed routes, controllers, `Dep`, translations, tests), run as `test/getting_started_test.dart`.
   - Tests: fluxy_core (queue moved in, `Equality`, `Fluxy.asap`, logging), fluxy_ui (more breakpoint and builder cases).
+- Unreleased:
+  - Examples: `example/` and `example_nav2/` replaced by one app in `example/` with six demos (counter, todos, a shop with typed routes and an `RxCommand` checkout, weather with `RxFuture`, an account page behind a sign-in redirect, language and theme in English, German and Persian), 14 widget tests, platforms android / ios / macos / web. CI analyzes and tests it; fluxy_lints still runs there.
+  - README: the quick tour is a whole app (run as `test/readme_quick_tour_test.dart`), an Examples section, and the benchmark as a bar chart.
+  - Benchmark: GetX 4 dropped (too old to compare against); `benchmark/chart.py` draws `results/chart-light.svg` / `chart-dark.svg` from the summary, and `run.sh` runs it with `report.py`.
 
 ## Tests
 
