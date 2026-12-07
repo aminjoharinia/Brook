@@ -20,16 +20,20 @@ New to Brook? [GETTING-STARTED.md](https://github.com/aminjoharinia/Brook/blob/m
 
 ```yaml
 dependencies:
-  brook:                   # everything
+  brook: ^3.0.1            # everything
+  # or only the packages you use:
+  brook_state: ^3.0.1
+  brook_nav: ^3.0.1
+```
+
+Every package is on [pub.dev](https://pub.dev/packages/brook). To follow the repository instead, use a git dependency with `path:` (the packages live under `packages/`):
+
+```yaml
+  brook:
     git:
       url: https://github.com/aminjoharinia/Brook.git
-      ref: v3.0.0
-  # or one package:
-  brook_state:
-    git:
-      url: https://github.com/aminjoharinia/Brook.git
-      ref: v3.0.0
-      path: packages/brook_state
+      ref: v3.0.1
+      path: packages/brook
 ```
 
 ## Quick tour

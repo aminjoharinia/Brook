@@ -1,6 +1,6 @@
 name: brook_core
 description: "Core of the Brook packages: the Brook object, logging, engine access, equality helpers and a task queue."
-version: 3.0.0
+version: 3.0.1
 repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_core
 issue_tracker: https://github.com/aminjoharinia/Brook/issues
 topics:

@@ -7,14 +7,11 @@ A small shop app, from an empty Flutter project to a tested app with two screens
 ```yaml
 # pubspec.yaml
 dependencies:
-  brook:
-    git:
-      url: https://github.com/aminjoharinia/Brook.git
-      ref: v3.0.0
+  brook: ^3.0.1
   material_ui: ^1.8.0
 ```
 
-Every file imports `package:brook/brook.dart`. If you only need some pieces, depend on single packages instead (`packages/brook_state`, `packages/brook_nav`…; see the [README](README.md#install)).
+Every file imports `package:brook/brook.dart`. If you only need some pieces, depend on single packages instead (`brook_state`, `brook_nav`…; see the [README](README.md#install)).
 
 ## 1. The app
 

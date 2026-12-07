@@ -1,6 +1,6 @@
 name: brook
 description: "Flutter state management, dependency injection, typed navigation and translations in one set of small packages. A faster, glitch-free fork of GetX."
-version: 3.0.0
+version: 3.0.1
 repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook
 issue_tracker: https://github.com/aminjoharinia/Brook/issues
 topics:

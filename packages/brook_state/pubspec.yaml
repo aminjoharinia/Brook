@@ -1,6 +1,6 @@
 name: brook_state
 description: "Brook state management: Rx observables, Obx, glitch-free Computed, effects, async state, controllers, workers and Dep injection."
-version: 3.0.0
+version: 3.0.1
 repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_state
 issue_tracker: https://github.com/aminjoharinia/Brook/issues
 topics:

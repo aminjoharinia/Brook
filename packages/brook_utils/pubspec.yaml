@@ -1,6 +1,6 @@
 name: brook_utils
 description: "Brook utilities: string checks and case helpers, duration, widget and context extensions, and platform detection."
-version: 3.0.0
+version: 3.0.1
 repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_utils
 issue_tracker: https://github.com/aminjoharinia/Brook/issues
 topics:
