@@ -19,13 +19,13 @@ The root package `brook` re-exports all of them except `brook_lints`, which apps
 Everything:
 
 ```yaml
-brook: ^3.0.1
+brook: ^3.1.0
 ```
 
 Only one package (for example state management):
 
 ```yaml
-brook_state: ^3.0.1
+brook_state: ^3.1.0
 ```
 
 From git, every package needs its `path:` (`packages/brook`, `packages/brook_state` …).
@@ -233,11 +233,11 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - `FluxyQueue` moved from fluxy_utils to fluxy_core (the root package exports it as before; a project depending on fluxy_utils alone now imports fluxy_core for it).
   - GETTING-STARTED.md: a small app step by step (typed routes, controllers, `Dep`, translations, tests), run as `test/getting_started_test.dart`.
   - Tests: fluxy_core (queue moved in, `Equality`, `Fluxy.asap`, logging), fluxy_ui (more breakpoint and builder cases).
-- Unreleased (brook_state, async data):
+- v3.1.0 (brook_state, async data; the packages depend on each other at `^3.1.0`):
   - `AsyncComputed((ref) => ...)`: async data derived from Rx values. Lazy (loads when first read or shown); tracks what the loader reads before its first `await` and loads again when it changes (`debounce:`); the newest load wins and a replaced one is cancelled (`ref.onCancel`, `ref.isCancelled`); `reload()` and `invalidate()` keep the data while loading and on failure; `keepPreviousData`, `staleTime`, `retries` / `retryDelay`, `setData` (optimistic updates, seeding), `future` (tracked, so one `AsyncComputed` can depend on another). Without listeners it holds no subscriptions and keeps its data.
   - `AsyncFamily<K, T>((key, ref) => ...)`: `AsyncComputed`s by key (records work), evicted `cacheTime` (5 min) after their last listener leaves and no load is in flight, `maxSize` (LRU); `invalidate` / `invalidateWhere` / `invalidateAll`, `reload`, `setData`, `evict`, `clear`. Disposed with the controller that made it.
   - `BrookStatus`: `when` (with `empty`, `skipLoadingOnRefresh`, `skipError`), `maybeWhen`, `whenData`, `requireData`, `BrookStatus.guard`. `RxFuture.when` takes the same optional arguments; its default still shows loading during a reload.
-- v3.0.1: on pub.dev. No code change. The umbrella package `brook` moved to `packages/brook` (with its tests and the example), so a git dependency on it needs `path: packages/brook`; the repository root is an unpublished pub workspace, and the packages depend on each other by version (`^3.0.0`) instead of by path. Every package has a LICENSE, a CHANGELOG, topics and a longer description; install with `brook: ^3.0.1`.
+- v3.0.1: on pub.dev. No code change. The umbrella package `brook` moved to `packages/brook` (with its tests and the example), so a git dependency on it needs `path: packages/brook`; the repository root is an unpublished pub workspace, and the packages depend on each other by version (`^3.0.0`) instead of by path. Every package has a LICENSE, a CHANGELOG, topics and a longer description; install with `brook: ^3.1.0`.
 - v3.0.0: renamed to Brook, one example app, a benchmark chart:
   - Renamed to Brook (breaking, nothing else changed): packages `fluxy` / `fluxy_*` → `brook` / `brook_*`, the `Fluxy` object → `Brook`, every `Fluxy…` type → `Brook…`, lint rules `fluxy_*` → `brook_*`, repository github.com/aminjoharinia/Brook (the old address redirects). `tool/renames.txt` and `lib/fix_data.yaml` move an app from Fluxy as well as from GetX; MIGRATING.md "From Fluxy".
   - Examples: `example/` and `example_nav2/` replaced by one app in `example/` with six demos (counter, todos, a shop with typed routes and an `RxCommand` checkout, weather with `RxFuture`, an account page behind a sign-in redirect, language and theme in English, German and Persian), 14 widget tests, platforms android / ios / macos / web. CI analyzes and tests it; brook_lints still runs there.

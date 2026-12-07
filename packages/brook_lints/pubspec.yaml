@@ -1,6 +1,6 @@
 name: brook_lints
 description: "Analyzer plugin for Brook: reports undisposed workers, state made in build and in-place edits an Rx never hears about, with quick fixes."
-version: 3.0.1
+version: 3.1.0
 repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_lints
 issue_tracker: https://github.com/aminjoharinia/Brook/issues
 topics:

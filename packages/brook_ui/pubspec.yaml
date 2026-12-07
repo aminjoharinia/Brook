@@ -1,6 +1,6 @@
 name: brook_ui
 description: "Brook responsive layout: screen types by window size class, responsive values and builders, and height / width percentages."
-version: 3.0.1
+version: 3.1.0
 repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_ui
 issue_tracker: https://github.com/aminjoharinia/Brook/issues
 topics:

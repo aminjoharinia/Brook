@@ -17,9 +17,9 @@ Up to v2.2.0 this project was named Fluxy. v3.0.0 renamed it to Brook and change
 
 To move an app:
 
-1. In `pubspec.yaml`, rename the `fluxy:` (or `fluxy_…:`) dependency to `brook:` (`brook_…:`), now from pub.dev (`brook: ^3.0.1`); from git, `ref: v3.0.1` and `path: packages/brook` (or `packages/brook_…`).
+1. In `pubspec.yaml`, rename the `fluxy:` (or `fluxy_…:`) dependency to `brook:` (`brook_…:`), now from pub.dev (`brook: ^3.1.0`); from git, `ref: v3.1.0` and `path: packages/brook` (or `packages/brook_…`).
 2. Run the codemod from a Brook checkout: `dart run tool/migrate.dart <app>`. It rewrites the imports, `Fluxy` and every `Fluxy…` type. Or rewrite the imports (`package:fluxy` → `package:brook`) and run `dart fix --apply` (`packages/brook/lib/fix_data.yaml` has the type renames).
-3. In `analysis_options.yaml`, rename the plugin (`fluxy_lints:` → `brook_lints:` with `version: ^3.0.1`) and any rule names you set under `diagnostics:`.
+3. In `analysis_options.yaml`, rename the plugin (`fluxy_lints:` → `brook_lints:` with `version: ^3.1.0`) and any rule names you set under `diagnostics:`.
 
 Names you chose yourself that contain `Fluxy` (a `FluxyHelpers` class of the app's own) are left alone; the analyzer is the check.
 
