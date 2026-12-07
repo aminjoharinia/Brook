@@ -13,7 +13,7 @@ final _themeMode = ValueNotifier<ThemeMode>(ThemeMode.system);
 /// One color per library, used for its bars, dots and legend everywhere.
 Color libraryColor(String name) {
   final n = name.toLowerCase();
-  if (n.contains('fluxy')) return const Color(0xFF8B5CF6); // violet
+  if (n.contains('brook')) return const Color(0xFF8B5CF6); // violet
   if (n.contains('getx 5') || n.contains('getx5')) {
     return const Color(0xFFF59E0B); // amber
   }

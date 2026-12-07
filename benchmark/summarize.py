@@ -18,9 +18,9 @@ import sys
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(__file__)
 size = sys.argv[2] if len(sys.argv) > 2 else "normal"
 results_dir = os.path.join(root, "results") if size == "normal" else os.path.join(root, "results", size)
-order = ["fluxy", "getx5", "riverpod", "bloc", "signals"]
+order = ["brook", "getx5", "riverpod", "bloc", "signals"]
 packages = {
-    "fluxy": [],
+    "brook": [],
     "getx5": ["get"],
     "riverpod": ["riverpod", "flutter_riverpod"],
     "bloc": ["bloc", "flutter_bloc"],

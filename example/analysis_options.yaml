@@ -8,8 +8,8 @@ analyzer:
     - web/**
     - macos/**
 
-# Fluxy's lints, from this checkout (apps use git: + ref:, see
-# packages/fluxy_lints). CI also plants a mistake to check the plugin runs.
+# Brook's lints, from this checkout (apps use git: + ref:, see
+# packages/brook_lints). CI also plants a mistake to check the plugin runs.
 plugins:
-  fluxy_lints:
-    path: ../packages/fluxy_lints
+  brook_lints:
+    path: ../packages/brook_lints

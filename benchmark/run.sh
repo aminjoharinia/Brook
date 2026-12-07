@@ -2,7 +2,7 @@
 # Builds every benchmark app in release (AOT) for macOS and runs it RUNS
 # times; results/<lib>-<n>.json, then results/summary.json.
 #   benchmark/run.sh            # all libraries, 3 runs each
-#   RUNS=1 benchmark/run.sh fluxy riverpod
+#   RUNS=1 benchmark/run.sh brook riverpod
 #   SIZE=heavy benchmark/run.sh  # tiny | normal | heavy | super
 # Sizes other than normal write to results/<size>/.
 set -euo pipefail
@@ -17,7 +17,7 @@ esac
 OUT="$ROOT/results"
 if [ "$SIZE" != normal ]; then OUT="$ROOT/results/$SIZE"; fi
 LIBS=("$@")
-if [ ${#LIBS[@]} -eq 0 ]; then LIBS=(fluxy getx5 riverpod bloc signals); fi
+if [ ${#LIBS[@]} -eq 0 ]; then LIBS=(brook getx5 riverpod bloc signals); fi
 mkdir -p "$OUT"
 
 for lib in "${LIBS[@]}"; do

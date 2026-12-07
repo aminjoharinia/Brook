@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 
 import 'shop_models.dart';
 

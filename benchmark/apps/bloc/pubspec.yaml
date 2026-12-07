@@ -1,5 +1,5 @@
 name: bench_bloc
-description: Fluxy state-management benchmark (bloc).
+description: Brook state-management benchmark (bloc).
 publish_to: none
 version: 1.0.0
 

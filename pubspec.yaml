@@ -1,7 +1,7 @@
-name: fluxy
-description: "Fluxy umbrella package : re-exports fluxy_core , fluxy_state , fluxy_nav , fluxy_i18n , fluxy_utils and fluxy_ui ."
+name: brook
+description: "Brook umbrella package : re-exports brook_core , brook_state , brook_nav , brook_i18n , brook_utils and brook_ui ."
 version: 2.2.0
-repository: https://github.com/aminjoharinia/Fluxy
+repository: https://github.com/aminjoharinia/Brook
 publish_to: none
 
 environment:
@@ -12,18 +12,18 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.8.0
-  fluxy_core:
-    path: packages/fluxy_core
-  fluxy_i18n:
-    path: packages/fluxy_i18n
-  fluxy_nav:
-    path: packages/fluxy_nav
-  fluxy_state:
-    path: packages/fluxy_state
-  fluxy_ui:
-    path: packages/fluxy_ui
-  fluxy_utils:
-    path: packages/fluxy_utils
+  brook_core:
+    path: packages/brook_core
+  brook_i18n:
+    path: packages/brook_i18n
+  brook_nav:
+    path: packages/brook_nav
+  brook_state:
+    path: packages/brook_state
+  brook_ui:
+    path: packages/brook_ui
+  brook_utils:
+    path: packages/brook_utils
 
 dev_dependencies:
   cupertino_ui: ^1.1.4

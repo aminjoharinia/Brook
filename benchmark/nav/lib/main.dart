@@ -10,15 +10,15 @@ import 'dart:io';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'adapter.dart';
 
 const _out = String.fromEnvironment('BENCH_OUT');
 
-FluxyPage _page(String name, {List<FluxyPage> children = const []}) =>
-    FluxyPage(
+BrookPage _page(String name, {List<BrookPage> children = const []}) =>
+    BrookPage(
       name: name,
       page: () => const SizedBox(width: 2, height: 2),
       transition: Transition.noTransition,
@@ -27,7 +27,7 @@ FluxyPage _page(String name, {List<FluxyPage> children = const []}) =>
       children: children,
     );
 
-class _Ctrl extends FluxyController {}
+class _Ctrl extends BrookController {}
 
 final _ctrl = Dep(() => _Ctrl());
 
@@ -63,7 +63,7 @@ bool _recompute(int Function() read) {
   return ok;
 }
 
-class _PageCtrl extends FluxyController {}
+class _PageCtrl extends BrookController {}
 
 final _pageCtrl = Dep(() => _PageCtrl());
 
@@ -72,9 +72,9 @@ class _Bound extends Binding {
   void dependencies() => _pageCtrl.register();
 }
 
-List<FluxyPage> _pages() => [
+List<BrookPage> _pages() => [
       _page('/'),
-      FluxyPage(
+      BrookPage(
         name: '/bound',
         binding: _Bound(),
         page: () {
@@ -136,7 +136,7 @@ Future<Map<String, Object?>> _measure(_Scenario s, {int samples = 15}) async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(FluxyApp.router(getPages: _pages(), initialRoute: '/'));
+  runApp(BrookApp.router(getPages: _pages(), initialRoute: '/'));
   for (var i = 0; i < 5; i++) {
     await _frame();
   }
@@ -152,41 +152,41 @@ Future<void> main() async {
     }),
     _Scenario('push + pop', 100, () async {
       for (var i = 0; i < 100; i++) {
-        Fluxy.toNamed('/s${i % 100}');
+        Brook.toNamed('/s${i % 100}');
         await _frame();
-        Fluxy.back();
+        Brook.back();
         await _frame();
       }
       _check(stackLength() == 1, 'stack back to one');
     }),
     _Scenario('push 100 deep', 100, () async {
       for (var i = 0; i < 100; i++) {
-        Fluxy.toNamed('/s$i');
+        Brook.toNamed('/s$i');
         await _frame();
       }
       _check(stackLength() == 101, 'stack of 101');
-      Fluxy.offAllNamed('/');
+      Brook.offAllNamed('/');
       await _frame();
     }),
     _Scenario('deep link', 100, () async {
       for (var i = 0; i < 100; i++) {
-        Fluxy.offAllNamed(i.isEven ? '/n/a/b/c/d/$i' : '/p${i % 50}/$i');
+        Brook.offAllNamed(i.isEven ? '/n/a/b/c/d/$i' : '/p${i % 50}/$i');
         await _frame();
       }
       _check(stackLength() == 1, 'one page');
-      Fluxy.offAllNamed('/');
+      Brook.offAllNamed('/');
       await _frame();
     }),
     _Scenario('dialog open + close', 100, () async {
       for (var i = 0; i < 100; i++) {
-        Fluxy.dialog(const SizedBox(width: 2, height: 2),
+        Brook.dialog(const SizedBox(width: 2, height: 2),
             transitionDuration: Duration.zero);
         await _frame();
-        _check(Fluxy.isDialogOpen == true, 'dialog open');
-        Fluxy.back();
+        _check(Brook.isDialogOpen == true, 'dialog open');
+        Brook.back();
         await _frame();
       }
-      _check(Fluxy.isDialogOpen == false, 'dialog closed');
+      _check(Brook.isDialogOpen == false, 'dialog closed');
     }),
     _Scenario('di read', 100000, () async {
       _ctrl.put(_Ctrl());
@@ -216,9 +216,9 @@ Future<void> main() async {
     }),
     _Scenario('page with bindings push + pop', 100, () async {
       for (var i = 0; i < 100; i++) {
-        Fluxy.toNamed('/bound');
+        Brook.toNamed('/bound');
         await _frame();
-        Fluxy.back();
+        Brook.back();
         await _frame();
         await _frame();
       }

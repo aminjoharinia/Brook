@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 
 import '../../app/routes.dart';
 
 /// App-wide sign-in state.
-class AuthController extends FluxyController {
+class AuthController extends BrookController {
   final user = RxnString();
 
   bool get signedIn => user.value != null;

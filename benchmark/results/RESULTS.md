@@ -2,7 +2,7 @@
 
 Apple M4 Pro, macOS 27.2.1 (Build 26B131), Flutter 3.50.0 • channel stable. Release (AOT) macOS builds; median time per run, best of 3 runs per library. Lower is better; **bold** is the fastest.
 
-| Scenario | Fluxy | GetX 5 (upstream) | Riverpod 3.5 | BLoC 9.2 | Signals 7.1 |
+| Scenario | Brook | GetX 5 (upstream) | Riverpod 3.5 | BLoC 9.2 | Signals 7.1 |
 |---|---|---|---|---|---|
 | Create + dispose | **35 µs** | 66 µs | 1.12 ms | 141 µs | 93 µs |
 | Write, 1 listener | **85 µs** | 162 µs | 1.36 ms | 301 µs | 333 µs |
@@ -21,7 +21,7 @@ Apple M4 Pro, macOS 27.2.1 (Build 26B131), Flutter 3.50.0 • channel stable. Re
 
 | Library | Diamond: listener calls / write | glitches / write | d recomputes / write | Batch: listener calls / round |
 |---|---|---|---|---|
-| Fluxy | 1.0 | 0.0 | 1.0 | 1.0 |
+| Brook | 1.0 | 0.0 | 1.0 | 1.0 |
 | GetX 5 (upstream) | 2.0 | 1.0 | 2.0 | 100.0 |
 | Riverpod 3.5 | 1.0 | 0.0 | 1.0 | 1.0 |
 | BLoC 9.2 | 1.0 | 0.0 | 2.0 | 1.0 |
@@ -33,10 +33,10 @@ Growth of the process's resident memory while 200,000 values are created, then w
 
 | Library | Bytes / value | Bytes / listener |
 |---|---|---|
-| Fluxy | 185.0 | 232.0 |
+| Brook | 185.0 | 232.0 |
 | GetX 5 (upstream) | 168.0 | 168.0 |
 | Riverpod 3.5 | 1707.0 | 345.0 |
 | BLoC 9.2 | 133.0 | 224.0 |
 | Signals 7.1 | 364.0 | 409.0 |
 
-Library versions: Fluxy (this repo); GetX 5 (upstream) (get 5.0.0-release-candidate-9.3.3); Riverpod 3.5 (riverpod 3.5.0, flutter_riverpod 3.5.0); BLoC 9.2 (bloc 9.2.1, flutter_bloc 9.1.1); Signals 7.1 (signals 7.1.0, signals_core 7.0.0, signals_flutter 7.1.0)
+Library versions: Brook (this repo); GetX 5 (upstream) (get 5.0.0-release-candidate-9.3.3); Riverpod 3.5 (riverpod 3.5.0, flutter_riverpod 3.5.0); BLoC 9.2 (bloc 9.2.1, flutter_bloc 9.1.1); Signals 7.1 (signals 7.1.0, signals_core 7.0.0, signals_flutter 7.1.0)

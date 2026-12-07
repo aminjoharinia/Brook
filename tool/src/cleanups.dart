@@ -3,7 +3,7 @@
 /// * a `x.refresh();` statement right after a write to `x` that always
 ///   notifies (`x[i] = v`, `x.add(...)`, `x.removeWhere(...)` ...) is
 ///   dropped; every other `refresh()` statement is reported for review;
-/// * a deep `package:get/<path>` import (no such library in Fluxy) becomes
+/// * a deep `package:get/<path>` import (no such library in Brook) becomes
 ///   `package:get/get.dart`, and is dropped when the file already has it;
 /// * string literals that name an old GetX name are reported (not changed);
 /// * with `--material-ui`, other `package:flutter/<library>.dart` imports
@@ -48,8 +48,8 @@ const notifyingMethods = {
   'sort', 'shuffle', 'update', 'updateAll',
 };
 
-/// Top-level GetX libraries that Fluxy also has (`package:fluxy/<name>`).
-const fluxyLibraries = {
+/// Top-level GetX libraries that Brook also has (`package:brook/<name>`).
+const brookLibraries = {
   'get.dart',
   'state_manager.dart',
   'route_manager.dart',
@@ -264,7 +264,7 @@ final _directive = RegExp(
   r'''(import|export)\s+(['"])package:get/([^'"\s]+)\2([^;]*);''',
 );
 final _plainGetImport = RegExp(
-  r'''import\s+(['"])package:(get/get|fluxy/fluxy)\.dart\1\s*;''',
+  r'''import\s+(['"])package:(get/get|brook/brook)\.dart\1\s*;''',
 );
 
 CleanupResult _deepImports(String s, List<Note> notes) {
@@ -277,7 +277,7 @@ CleanupResult _deepImports(String s, List<Note> notes) {
   for (final m in _directive.allMatches(s)) {
     if (masked.codeUnitAt(m.start) == 0x20) continue; // in a comment / string
     final path = m.group(3)!;
-    if (fluxyLibraries.contains(path)) continue;
+    if (brookLibraries.contains(path)) continue;
     final keyword = m.group(1)!;
     final quote = m.group(2)!;
     final clauses = m.group(4)!;
@@ -292,11 +292,26 @@ CleanupResult _deepImports(String s, List<Note> notes) {
     edits.add(_Edit(m.start, m.end,
         '$keyword ${quote}package:get/get.dart$quote$clauses;'));
     notes.add(Note(line, 'package:get/$path → the whole library '
-        '(Fluxy has no such file)'));
+        '(Brook has no such file)'));
     if (keyword == 'import' && clauses.trim().isEmpty) hasPlain = true;
+  }
+  // Fluxy (before v3.0.0) had the same files under fluxy names, so a deep
+  // package:fluxy… URI becomes the brook one with every fluxy in it renamed.
+  for (final m in _fluxyDeepDirective.allMatches(s)) {
+    if (masked.codeUnitAt(m.start) == 0x20) continue; // in a comment / string
+    final uri = m.group(2)!;
+    final renamed = uri.replaceAll('fluxy', 'brook');
+    final from = m.start + m.group(0)!.indexOf(uri);
+    edits.add(_Edit(from, from + uri.length, renamed));
+    notes.add(Note(_lineOf(s, m.start), '$uri → $renamed'));
   }
   return CleanupResult(_apply(s, edits), edits.length, const []);
 }
+
+/// A Fluxy URI below a package's top library (`package:fluxy_nav/src/…`).
+final _fluxyDeepDirective = RegExp(
+  r'''(import|export)\s+['"](package:fluxy(?:_[a-z]+)?/[^'"\s]*/[^'"\s]+)['"]''',
+);
 
 // ------------------------------------------------- flutter/ imports
 
@@ -360,7 +375,7 @@ CleanupResult _refreshCalls(String s, List<Note> notes, {required bool drop}) {
     if (method == null) {
       notes.add(Note(line, '$receiver.refresh() kept: review it (it does not '
           'directly follow a write to $receiver that always notifies; '
-          'refresh() is @protected in Fluxy)'));
+          'refresh() is @protected in Brook)'));
       continue;
     }
     if (!drop) {

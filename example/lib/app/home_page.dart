@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'routes.dart';
@@ -21,7 +21,7 @@ const _demos = [
 ];
 
 /// The list of demos: one column on a phone, two on a tablet, three on a
-/// desktop window (fluxy_ui's `context.responsive`).
+/// desktop window (brook_ui's `context.responsive`).
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -43,7 +43,7 @@ class HomePage extends StatelessWidget {
             Card(
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => Fluxy.toNamed(demo.route),
+                onTap: () => Brook.toNamed(demo.route),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(

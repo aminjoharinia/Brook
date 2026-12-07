@@ -1,9 +1,9 @@
-/// Navigation, dialogs, bottom sheets and snackbars. Same as package:fluxy_nav.
+/// Navigation, dialogs, bottom sheets and snackbars. Same as package:brook_nav.
 ///
 /// Kept for apps moving from GetX: these are the entry points GetX had, and
 /// `lib/fix_data.yaml` lists them so `dart fix` renames GetX names imported
-/// through them. New code imports `package:fluxy/fluxy.dart` or one package.
+/// through them. New code imports `package:brook/brook.dart` or one package.
 library;
 
-export 'package:fluxy_core/fluxy_core.dart';
-export 'package:fluxy_nav/fluxy_nav.dart';
+export 'package:brook_core/brook_core.dart';
+export 'package:brook_nav/brook_nav.dart';

@@ -1,10 +1,10 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 
 import 'shop_api.dart';
 import 'shop_models.dart';
 
 /// App-wide: the cart outlives every shop page.
-class CartController extends FluxyController {
+class CartController extends BrookController {
   final lines = <CartLine>[].obs;
 
   late final Computed<int> count;

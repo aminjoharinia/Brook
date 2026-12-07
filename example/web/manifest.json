@@ -1,6 +1,6 @@
 {
-    "name": "fluxy_example",
-    "short_name": "fluxy_example",
+    "name": "brook_example",
+    "short_name": "brook_example",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxy/fluxy.dart';
-import 'package:fluxy_example/demos/shop/cart.dart';
-import 'package:fluxy_example/demos/shop/shop_api.dart';
-import 'package:fluxy_example/demos/shop/shop_models.dart';
+import 'package:brook/brook.dart';
+import 'package:brook_example/demos/shop/cart.dart';
+import 'package:brook_example/demos/shop/shop_api.dart';
+import 'package:brook_example/demos/shop/shop_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -21,7 +21,7 @@ void main() {
     expect(find.text('Desk lamp'), findsOneWidget);
 
     await open(t, 'Desk lamp');
-    expect(Fluxy.currentRoute, '/shop/product/lamp');
+    expect(Brook.currentRoute, '/shop/product/lamp');
     await t.tap(find.byIcon(Icons.add));
     await t.pump();
     await t.tap(find.text('Add to cart'));

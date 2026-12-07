@@ -17,7 +17,7 @@ git -C "$ROOT" worktree add --detach "$TMP/old" "$REF" >/dev/null
 mkdir -p "$TMP/old/benchmark/nav"
 rsync -a --exclude build --exclude .dart_tool "$HERE/" "$TMP/old/benchmark/nav/"
 # Before v1.2.0 the matcher and the stack had other names.
-if ! grep -rq "RouteTable get routeTable" "$TMP/old/packages/fluxy_nav/lib"; then
+if ! grep -rq "RouteTable get routeTable" "$TMP/old/packages/brook_nav/lib"; then
   cp "$HERE/lib/adapter_v1_0.dart.txt" "$TMP/old/benchmark/nav/lib/adapter.dart"
 fi
 

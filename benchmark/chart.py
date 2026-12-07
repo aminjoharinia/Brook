@@ -2,7 +2,7 @@
 """Draws results/chart.svg from results/summary.json: one small panel per
 scenario, one bar per library, each panel scaled to its own fastest result
 (bars past CAP times the fastest are cut, with their value written out).
-Fluxy is drawn in the accent color, the other libraries in gray; every bar is
+Brook is drawn in the accent color, the other libraries in gray; every bar is
 named and labeled, so color is never the only key. Writes chart-light.svg and
 chart-dark.svg (the README picks one with <picture>).
 
@@ -19,7 +19,7 @@ results = os.path.join(root, "results")
 summary = json.load(open(os.path.join(results, "summary.json")))
 titles = {r["scenario"]: r["title"] for r in csv.DictReader(open(os.path.join(results, "report", "scenarios.csv")))}
 
-SHORT = {"fluxy": "Fluxy", "getx5": "GetX 5", "riverpod": "Riverpod", "bloc": "BLoC", "signals": "Signals"}
+SHORT = {"brook": "Brook", "getx5": "GetX 5", "riverpod": "Riverpod", "bloc": "BLoC", "signals": "Signals"}
 CAP = 6.0  # bars longer than CAP x the fastest are cut
 
 libs = summary["libraries"]
@@ -46,13 +46,13 @@ rows = (len(scenarios) + COLS - 1) // COLS
 W = PAD_X * 2 + COLS * PANEL_W
 H = HEAD_H + rows * PANEL_H + FOOT_H
 
-fastest_count = sum(1 for s in scenarios if min(times, key=lambda k: times[k].get(s, 1e18)) == "fluxy")
+fastest_count = sum(1 for s in scenarios if min(times, key=lambda k: times[k].get(s, 1e18)) == "brook")
 
 THEMES = {
     "light": dict(bg="#ffffff", t1="#191919", t2="#666666", grid="#e6e6e6", base="#c4c4c4",
-                  fluxy="#257de0", other="#c2c2c2"),
+                  brook="#257de0", other="#c2c2c2"),
     "dark": dict(bg="#191919", t1="#efefef", t2="#9c9c9c", grid="#2e2e2e", base="#4a4a4a",
-                 fluxy="#338ced", other="#5c5c5c"),
+                 brook="#338ced", other="#5c5c5c"),
 }
 
 
@@ -60,7 +60,7 @@ def draw(theme):
   c = THEMES[theme]
   STYLE = (f"<style>.bg{{fill:{c['bg']}}} .t1{{fill:{c['t1']}}} .t2{{fill:{c['t2']}}} "
            f".grid{{stroke:{c['grid']};stroke-width:1}} .base{{stroke:{c['base']};stroke-width:1}} "
-           f".fluxy{{fill:{c['fluxy']}}} .other{{fill:{c['other']}}} .cut{{fill:{c['bg']}}}</style>")
+           f".brook{{fill:{c['brook']}}} .other{{fill:{c['other']}}} .cut{{fill:{c['bg']}}}</style>")
   out = []
   add = out.append
   add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
@@ -68,7 +68,7 @@ def draw(theme):
   add(STYLE)
   add(f'<rect class="bg" width="{W}" height="{H}" rx="12"/>')
   add(f'<text class="t1" x="{PAD_X}" y="46" font-size="24" font-weight="650">'
-      f'Fluxy is the fastest in {fastest_count} of {len(scenarios)} scenarios</text>')
+      f'Brook is the fastest in {fastest_count} of {len(scenarios)} scenarios</text>')
   add(f'<text class="t2" x="{PAD_X}" y="74" font-size="14">Median time per run, release (AOT) macOS builds, best of '
       f'{libs[0]["runs"]} runs. Shorter is faster; each panel is scaled to its fastest library.</text>')
   add(f'<text class="t2" x="{PAD_X}" y="94" font-size="14">{escape(summary["machine"]["cpu"])}. '
@@ -90,9 +90,9 @@ def draw(theme):
       for j, lib in enumerate(libs):
           key = lib["key"]
           y = py + TITLE_H + j * (BAR_H + BAR_GAP)
-          cls = "fluxy" if key == "fluxy" else "other"
-          weight = ' font-weight="650"' if key == "fluxy" else ""
-          add(f'<text class="{"t1" if key == "fluxy" else "t2"}" x="{x0 - 8}" y="{y + BAR_H - 3}" '
+          cls = "brook" if key == "brook" else "other"
+          weight = ' font-weight="650"' if key == "brook" else ""
+          add(f'<text class="{"t1" if key == "brook" else "t2"}" x="{x0 - 8}" y="{y + BAR_H - 3}" '
               f'font-size="12" text-anchor="end"{weight}>{SHORT[key]}</text>')
           us = times[key].get(s)
           if us is None:
@@ -113,7 +113,7 @@ def draw(theme):
               add(f'<text class="t1" x="{x0 + w - 24:.1f}" y="{y + BAR_H - 3}" font-size="11.5" '
                   f'text-anchor="end">{label}</text>')
           else:
-              add(f'<text class="{"t1" if key == "fluxy" else "t2"}" x="{x0 + w + 6:.1f}" y="{y + BAR_H - 3}" '
+              add(f'<text class="{"t1" if key == "brook" else "t2"}" x="{x0 + w + 6:.1f}" y="{y + BAR_H - 3}" '
                   f'font-size="11.5"{weight}>{label}</text>')
 
   versions = " · ".join(

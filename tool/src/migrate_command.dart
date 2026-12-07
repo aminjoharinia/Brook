@@ -52,7 +52,7 @@ enum FormatMode { auto, always, never }
 /// kept in the app folder holds another checkout of the app).
 const _skippedDirs = {'build', 'node_modules', 'Pods', 'actions-runner'};
 
-/// Files that declare the old names on purpose (Fluxy's deprecated aliases).
+/// Files that declare the old names on purpose (Brook's deprecated aliases).
 const _skippedFiles = {'deprecated_names.dart'};
 
 /// Runs the command; returns the exit code (64 for a usage error, 65 for a

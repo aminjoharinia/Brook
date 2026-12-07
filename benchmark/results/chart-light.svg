@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 760" width="1216" height="760" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<style>.bg{fill:#ffffff} .t1{fill:#191919} .t2{fill:#666666} .grid{stroke:#e6e6e6;stroke-width:1} .base{stroke:#c4c4c4;stroke-width:1} .fluxy{fill:#257de0} .other{fill:#c2c2c2} .cut{fill:#ffffff}</style>
+<style>.bg{fill:#ffffff} .t1{fill:#191919} .t2{fill:#666666} .grid{stroke:#e6e6e6;stroke-width:1} .base{stroke:#c4c4c4;stroke-width:1} .brook{fill:#257de0} .other{fill:#c2c2c2} .cut{fill:#ffffff}</style>
 <rect class="bg" width="1216" height="760" rx="12"/>
-<text class="t1" x="32" y="46" font-size="24" font-weight="650">Fluxy is the fastest in 10 of 12 scenarios</text>
+<text class="t1" x="32" y="46" font-size="24" font-weight="650">Brook is the fastest in 10 of 12 scenarios</text>
 <text class="t2" x="32" y="74" font-size="14">Median time per run, release (AOT) macOS builds, best of 3 runs. Shorter is faster; each panel is scaled to its fastest library.</text>
 <text class="t2" x="32" y="94" font-size="14">Apple M4 Pro. Bars past 6× the fastest are cut, with the value inside.</text>
 <text class="t1" x="32" y="130" font-size="14" font-weight="600">Create + dispose</text>
 <line class="grid" x1="326.0" y1="138" x2="326.0" y2="240"/>
 <line class="base" x1="100" y1="138" x2="100" y2="240"/>
-<text class="t1" x="92" y="153" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M100,142 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="92" y="153" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M100,142 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="143.7" y="153" font-size="11.5" font-weight="650">35 µs</text>
 <text class="t2" x="92" y="173" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M100,162 h67.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-67.0 z"/>
@@ -26,8 +26,8 @@
 <text class="t1" x="416" y="130" font-size="14" font-weight="600">Write, 1 listener</text>
 <line class="grid" x1="710.0" y1="138" x2="710.0" y2="240"/>
 <line class="base" x1="484" y1="138" x2="484" y2="240"/>
-<text class="t1" x="476" y="153" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M484,142 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="476" y="153" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M484,142 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="527.7" y="153" font-size="11.5" font-weight="650">85 µs</text>
 <text class="t2" x="476" y="173" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M484,162 h67.8 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-67.8 z"/>
@@ -45,8 +45,8 @@
 <text class="t1" x="800" y="130" font-size="14" font-weight="600">Fan-out</text>
 <line class="grid" x1="1094.0" y1="138" x2="1094.0" y2="240"/>
 <line class="base" x1="868" y1="138" x2="868" y2="240"/>
-<text class="t1" x="860" y="153" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M868,142 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="860" y="153" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M868,142 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="911.7" y="153" font-size="11.5" font-weight="650">222 µs</text>
 <text class="t2" x="860" y="173" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M868,162 h41.6 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-41.6 z"/>
@@ -66,8 +66,8 @@
 <text class="t1" x="32" y="278" font-size="14" font-weight="600">Subscribe + unsubscribe, shared</text>
 <line class="grid" x1="326.0" y1="286" x2="326.0" y2="388"/>
 <line class="base" x1="100" y1="286" x2="100" y2="388"/>
-<text class="t1" x="92" y="301" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M100,290 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="92" y="301" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M100,290 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="143.7" y="301" font-size="11.5" font-weight="650">27 µs</text>
 <text class="t2" x="92" y="321" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M100,310 h222.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-222.0 z"/>
@@ -86,8 +86,8 @@
 <text class="t1" x="416" y="278" font-size="14" font-weight="600">Wide derived</text>
 <line class="grid" x1="710.0" y1="286" x2="710.0" y2="388"/>
 <line class="base" x1="484" y1="286" x2="484" y2="388"/>
-<text class="t1" x="476" y="301" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M484,290 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="476" y="301" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M484,290 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="527.7" y="301" font-size="11.5" font-weight="650">1.65 ms</text>
 <text class="t2" x="476" y="321" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M484,310 h112.8 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-112.8 z"/>
@@ -106,8 +106,8 @@
 <text class="t1" x="800" y="278" font-size="14" font-weight="600">Deep chain</text>
 <line class="grid" x1="1094.0" y1="286" x2="1094.0" y2="388"/>
 <line class="base" x1="868" y1="286" x2="868" y2="388"/>
-<text class="t1" x="860" y="301" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M868,290 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="860" y="301" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M868,290 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="911.7" y="301" font-size="11.5" font-weight="650">2.65 ms</text>
 <text class="t2" x="860" y="321" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M868,310 h49.5 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-49.5 z"/>
@@ -125,8 +125,8 @@
 <text class="t1" x="32" y="426" font-size="14" font-weight="600">Diamond</text>
 <line class="grid" x1="326.0" y1="434" x2="326.0" y2="536"/>
 <line class="base" x1="100" y1="434" x2="100" y2="536"/>
-<text class="t1" x="92" y="449" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M100,438 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="92" y="449" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M100,438 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="143.7" y="449" font-size="11.5" font-weight="650">90 µs</text>
 <text class="t2" x="92" y="469" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M100,458 h46.6 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-46.6 z"/>
@@ -145,8 +145,8 @@
 <text class="t1" x="416" y="426" font-size="14" font-weight="600">Batch update</text>
 <line class="grid" x1="710.0" y1="434" x2="710.0" y2="536"/>
 <line class="base" x1="484" y1="434" x2="484" y2="536"/>
-<text class="t1" x="476" y="449" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M484,438 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="476" y="449" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M484,438 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="527.7" y="449" font-size="11.5" font-weight="650">102 µs</text>
 <text class="t2" x="476" y="469" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M484,458 h222.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-222.0 z"/>
@@ -166,8 +166,8 @@
 <text class="t1" x="800" y="426" font-size="14" font-weight="600">Mount + unmount</text>
 <line class="grid" x1="1094.0" y1="434" x2="1094.0" y2="536"/>
 <line class="base" x1="868" y1="434" x2="868" y2="536"/>
-<text class="t1" x="860" y="449" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M868,438 h35.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-35.0 z"/>
+<text class="t1" x="860" y="449" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M868,438 h35.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-35.0 z"/>
 <text class="t1" x="913.0" y="449" font-size="11.5" font-weight="650">1.07 ms · 1.0×</text>
 <text class="t2" x="860" y="469" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M868,458 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
@@ -184,8 +184,8 @@
 <text class="t1" x="32" y="574" font-size="14" font-weight="600">Mount + unmount, shared value</text>
 <line class="grid" x1="326.0" y1="582" x2="326.0" y2="684"/>
 <line class="base" x1="100" y1="582" x2="100" y2="684"/>
-<text class="t1" x="92" y="597" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M100,586 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="92" y="597" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M100,586 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="143.7" y="597" font-size="11.5" font-weight="650">1.04 ms</text>
 <text class="t2" x="92" y="617" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M100,606 h222.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-222.0 z"/>
@@ -203,8 +203,8 @@
 <text class="t1" x="416" y="574" font-size="14" font-weight="600">Rebuild all</text>
 <line class="grid" x1="710.0" y1="582" x2="710.0" y2="684"/>
 <line class="base" x1="484" y1="582" x2="484" y2="684"/>
-<text class="t1" x="476" y="597" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M484,586 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
+<text class="t1" x="476" y="597" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M484,586 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t1" x="527.7" y="597" font-size="11.5" font-weight="650">344 µs</text>
 <text class="t2" x="476" y="617" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M484,606 h41.0 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-41.0 z"/>
@@ -221,8 +221,8 @@
 <text class="t1" x="800" y="574" font-size="14" font-weight="600">Rebuild one</text>
 <line class="grid" x1="1094.0" y1="582" x2="1094.0" y2="684"/>
 <line class="base" x1="868" y1="582" x2="868" y2="684"/>
-<text class="t1" x="860" y="597" font-size="12" text-anchor="end" font-weight="650">Fluxy</text>
-<path class="fluxy" d="M868,586 h35.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-35.7 z"/>
+<text class="t1" x="860" y="597" font-size="12" text-anchor="end" font-weight="650">Brook</text>
+<path class="brook" d="M868,586 h35.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-35.7 z"/>
 <text class="t1" x="913.7" y="597" font-size="11.5" font-weight="650">237 µs · 1.1×</text>
 <text class="t2" x="860" y="617" font-size="12" text-anchor="end">GetX 5</text>
 <path class="other" d="M868,606 h35.5 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-35.5 z"/>
@@ -236,5 +236,5 @@
 <text class="t2" x="860" y="677" font-size="12" text-anchor="end">Signals</text>
 <path class="other" d="M868,666 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t2" x="911.7" y="677" font-size="11.5">225 µs</text>
-<text class="t2" x="32" y="736" font-size="12">Fluxy 2.2.0 · GetX 5 5.0.0-rc9.3.3 · Riverpod 3.5.0 · BLoC 9.2.1 · Signals 7.1.0. Scenarios and method: benchmark/README.md.</text>
+<text class="t2" x="32" y="736" font-size="12">Brook 2.2.0 · GetX 5 5.0.0-rc9.3.3 · Riverpod 3.5.0 · BLoC 9.2.1 · Signals 7.1.0. Scenarios and method: benchmark/README.md.</text>
 </svg>

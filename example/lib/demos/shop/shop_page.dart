@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
@@ -63,7 +63,7 @@ class CartButton extends StatelessWidget {
     final c = cart.of(context);
     return IconButton(
       tooltip: 'cart'.tr,
-      onPressed: () => Fluxy.toNamed(Routes.cart),
+      onPressed: () => Brook.toNamed(Routes.cart),
       icon: Obx(
         () => Badge(
           isLabelVisible: c.count.value > 0,

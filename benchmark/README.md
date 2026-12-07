@@ -1,6 +1,6 @@
-# Fluxy benchmark
+# Brook benchmark
 
-Fluxy against upstream GetX 5 at `a294d2f` (the commit Fluxy was forked from), Riverpod, BLoC and Signals: core reactivity (writes, listeners, derived values, batching) and widget rebuilds. The latest numbers are in [results/RESULTS.md](results/RESULTS.md). Navigation (matching, push / pop, deep links, dialogs, against an older Fluxy) has its own app in [nav/](nav/README.md).
+Brook against upstream GetX 5 at `a294d2f` (the commit Brook was forked from), Riverpod, BLoC and Signals: core reactivity (writes, listeners, derived values, batching) and widget rebuilds. The latest numbers are in [results/RESULTS.md](results/RESULTS.md). Navigation (matching, push / pop, deep links, dialogs, against an older Brook) has its own app in [nav/](nav/README.md).
 
 ## How it works
 
@@ -41,14 +41,14 @@ benchmark/run.sh
 ```
 
 ```bash
-RUNS=1 benchmark/run.sh fluxy riverpod
+RUNS=1 benchmark/run.sh brook riverpod
 ```
 
 ```bash
 python3 benchmark/report.py
 ```
 
-To compare a change to Fluxy against an older version, `ab.sh` builds the Fluxy app from the working tree and from a git ref (a temporary worktree) and runs them alternately; `ONLY` picks scenarios (`BENCH_ONLY` in the app), `ROUNDS` the number of pairs:
+To compare a change to Brook against an older version, `ab.sh` builds the Brook app from the working tree and from a git ref (a temporary worktree) and runs them alternately; `ONLY` picks scenarios (`BENCH_ONLY` in the app), `ROUNDS` the number of pairs:
 
 ```bash
 ONLY=wide,chain,diamond ROUNDS=5 benchmark/ab.sh HEAD
@@ -82,7 +82,7 @@ Heavy and super need fewer samples (8 and 5, after 3 and 2 warm-up runs). A libr
 Opened by hand (not from `run.sh`), each benchmark app shows a page instead of running headless. It has a Run button and progress, an app-size picker (tiny, normal, heavy, super), a light / dark switch, and for every scenario a bar chart comparing this run with the saved results of all six libraries at the picked size (`results/summary.json` or `results/<size>/summary.json`, found by walking up from the app). Each library has its own color, and the fastest bar gets a trophy. Below the charts is the correctness table. Bars are on a linear scale, capped at 8× the fastest. A bar past the cap is drawn broken, and its label says how many times slower it is. Results that are fast but wrong (diamond glitches, a batch notifying once per write) are marked ⚠.
 
 ```bash
-cd benchmark/apps/fluxy && flutter run -d macos --release
+cd benchmark/apps/brook && flutter run -d macos --release
 ```
 
 The window repaints between scenarios, so its numbers are noisier than `run.sh`'s. `run.sh` builds with `BENCH_OUT` and never shows the page.

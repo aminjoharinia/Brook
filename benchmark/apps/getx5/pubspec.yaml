@@ -1,5 +1,5 @@
 name: bench_getx5
-description: Fluxy state-management benchmark (getx5).
+description: Brook state-management benchmark (getx5).
 publish_to: none
 version: 1.0.0
 

@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The app's dictionaries. Plural keys (`.zero`, `.one`, `.other`) are
@@ -10,7 +10,7 @@ class AppTranslations extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
     'en_US': {
-      'app_title': 'Fluxy examples',
+      'app_title': 'Brook examples',
       'demo_counter': 'Counter',
       'demo_counter_sub': '.obs values, Computed and Obx',
       'demo_todos': 'Todos',
@@ -65,7 +65,7 @@ class AppTranslations extends Translations {
       'files.other': '@count files',
     },
     'de_DE': {
-      'app_title': 'Fluxy-Beispiele',
+      'app_title': 'Brook-Beispiele',
       'demo_counter': 'Zähler',
       'demo_counter_sub': '.obs-Werte, Computed und Obx',
       'demo_todos': 'Aufgaben',

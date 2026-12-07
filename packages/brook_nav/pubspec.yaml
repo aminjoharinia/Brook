@@ -1,0 +1,30 @@
+name: brook_nav
+description: "Brook navigation: router, Brook.to/back, transitions, dialogs, bottom sheets and snackbars."
+version: 2.2.0
+publish_to: none
+repository: https://github.com/aminjoharinia/Brook
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  web: ">=1.1.0 <2.0.0"
+  material_ui: ^1.8.0
+  cupertino_ui: ^1.1.4
+  brook_core:
+    path: ../brook_core
+  brook_state:
+    path: ../brook_state
+
+dev_dependencies:
+  # Tests check BrookApp's language wiring through `.tr`.
+  brook_i18n:
+    path: ../brook_i18n
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

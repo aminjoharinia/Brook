@@ -1,4 +1,4 @@
-// GetX 5 (upstream jonataslaw/getx a294d2f, the commit Fluxy forked from): Rx.addListener, Obx.
+// GetX 5 (upstream jonataslaw/getx a294d2f, the commit Brook forked from): Rx.addListener, Obx.
 // No Computed and no batch in this version: derived values are wired by hand
 // with listeners (each recomputes from its sources), as apps on it do.
 import 'package:bench_kit/bench_kit.dart';

@@ -1,7 +1,7 @@
 // The code of GETTING-STARTED.md, run as a test so the guide stays true.
 // Keep the two in step: a change here belongs in the guide too.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 // --- 2. Routes -------------------------------------------------------------
@@ -14,11 +14,11 @@ class Product {
 }
 
 const homeRoute = '/';
-const productRoute = FluxyRoute<Product>('/product/:id');
+const productRoute = BrookRoute<Product>('/product/:id');
 
 // --- 3. State and dependencies --------------------------------------------
 
-class CartController extends FluxyController {
+class CartController extends BrookController {
   final items = <Product>[].obs;
   late final total = Computed(
     () => items.fold<double>(0, (sum, p) => sum + p.price),
@@ -27,7 +27,7 @@ class CartController extends FluxyController {
   void add(Product p) => items.add(p);
 }
 
-class ProductController extends FluxyController {
+class ProductController extends BrookController {
   ProductController(this.product);
   final Product product;
   final quantity = 1.obs;
@@ -96,7 +96,7 @@ class ProductView extends StatelessWidget {
               for (var i = 0; i < page.quantity.value; i++) {
                 c.add(page.product);
               }
-              Fluxy.back();
+              Brook.back();
             },
             child: Text('add_to_cart'.tr),
           ),
@@ -133,10 +133,10 @@ class ShopApp extends StatelessWidget {
   const ShopApp({super.key});
 
   @override
-  Widget build(BuildContext context) => FluxyApp.router(
+  Widget build(BuildContext context) => BrookApp.router(
     getPages: [
-      FluxyPage(name: homeRoute, page: () => const HomeView()),
-      FluxyPage(
+      BrookPage(name: homeRoute, page: () => const HomeView()),
+      BrookPage(
         name: productRoute.name,
         page: () => const ProductView(),
         binding: ProductBinding(),
@@ -151,7 +151,7 @@ class ShopApp extends StatelessWidget {
 // --- 6. Tests --------------------------------------------------------------
 
 void main() {
-  tearDown(Fluxy.reset);
+  tearDown(Brook.reset);
 
   testWidgets('add a product to the cart', (tester) async {
     await tester.pumpWidget(const ShopApp());
@@ -184,7 +184,7 @@ void main() {
     await tester.pumpWidget(const ShopApp());
     await tester.pumpAndSettle();
     // Completes after the next frame; in a test, pump instead of awaiting.
-    Fluxy.updateLocale(const Locale('fa', 'IR'));
+    Brook.updateLocale(const Locale('fa', 'IR'));
     await tester.pumpAndSettle();
     expect(find.text('سبد خالی است'), findsOneWidget);
   });

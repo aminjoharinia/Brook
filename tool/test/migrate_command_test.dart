@@ -149,10 +149,10 @@ void f() {
       await run([project.path, '--map', shipped.path, '--format', 'never']),
       0,
     );
-    expect(read('lib/c.dart'), "import 'package:fluxy/state_manager.dart';\n");
+    expect(read('lib/c.dart'), "import 'package:brook/state_manager.dart';\n");
     expect(
       read('lib/a.dart'),
-      startsWith("import 'package:fluxy/fluxy.dart';"),
+      startsWith("import 'package:brook/brook.dart';"),
     );
   });
 
@@ -172,7 +172,7 @@ void f() {
       0,
     );
     final out = read('lib/s.dart');
-    expect(out, contains('Fluxy.snackbar('));
+    expect(out, contains('Brook.snackbar('));
     expect(out, contains('snackPosition: SnackPosition.bottom'));
     expect(out, contains('snackStyle: SnackStyle.floating'));
     expect(out, contains('SnackbarStatus.closed || p == SnackPosition.top'));
@@ -207,10 +207,10 @@ const src = 'Get.put(P())';
         0,
       );
       final out = read('lib/p.dart');
-      expect(out, startsWith("import 'package:fluxy/fluxy.dart';\n"
+      expect(out, startsWith("import 'package:brook/brook.dart';\n"
           "import 'package:flutter/material.dart';\n"));
       expect('refresh()'.allMatches(out).length, 1);
-      expect(out, contains('class P extends FluxyController'));
+      expect(out, contains('class P extends BrookController'));
       expect(out, contains("const src = 'Get.put(P())';"));
       final text = log.toString();
       expect(text, contains('Review ('));

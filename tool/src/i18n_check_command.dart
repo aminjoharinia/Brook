@@ -192,7 +192,7 @@ void _collectDictionaries(
         t[i + 1].isPunct('(')) {
       addLocales(t, i + 2);
     }
-    // FluxyApp(translationsKeys: {...})
+    // BrookApp(translationsKeys: {...})
     if (t[i].isIdent('translationsKeys') && t[i + 1].isPunct(':')) {
       addLocales(t, i + 2);
     }

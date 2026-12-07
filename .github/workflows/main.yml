@@ -25,7 +25,7 @@ jobs:
           for p in packages/*/; do
             echo "::group::$p"
             (cd "$p" && flutter pub get && flutter analyze)
-            # A plain Dart package (the fluxy_lints analyzer plugin) runs
+            # A plain Dart package (the brook_lints analyzer plugin) runs
             # package:test tests with dart test.
             if [ -d "$p/test" ]; then
               if grep -q "sdk: flutter" "$p/pubspec.yaml"; then
@@ -53,15 +53,15 @@ jobs:
           flutter analyze
           flutter test
 
-      # example/ enables fluxy_lints by path. A plugin that fails to load
+      # example/ enables brook_lints by path. A plugin that fails to load
       # reports nothing (flutter analyze still passes), so plant a mistake
       # and require its warning.
-      - name: fluxy_lints runs in example/
+      - name: brook_lints runs in example/
         working-directory: example
         run: |
           cat > lib/zz_lint_probe.dart <<'EOF'
           import 'package:flutter/widgets.dart';
-          import 'package:fluxy/fluxy.dart';
+          import 'package:brook/brook.dart';
 
           class ZzLintProbe extends StatelessWidget {
             const ZzLintProbe({super.key});
@@ -75,4 +75,4 @@ jobs:
           out=$(flutter analyze --no-fatal-warnings lib/zz_lint_probe.dart 2>&1 || true)
           rm lib/zz_lint_probe.dart
           echo "$out"
-          echo "$out" | grep -q fluxy_rx_in_build
+          echo "$out" | grep -q brook_rx_in_build

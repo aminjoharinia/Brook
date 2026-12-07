@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 
 import '../demos/shop/shop_models.dart';
 
@@ -17,4 +17,4 @@ abstract final class Routes {
   static const settings = '/settings';
 }
 
-const productRoute = FluxyRoute<Product>('/shop/product/:id');
+const productRoute = BrookRoute<Product>('/shop/product/:id');

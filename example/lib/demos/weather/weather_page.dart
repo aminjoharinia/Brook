@@ -1,11 +1,11 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'weather_api.dart';
 
 /// Async state: `RxFuture` is loading, then success or error, and only the
 /// newest load counts, so switching cities fast never shows a stale city.
-class WeatherController extends FluxyController {
+class WeatherController extends BrookController {
   static const cities = ['Tehran', 'Berlin', 'London', 'Atlantis'];
 
   final city = cities.first.obs;

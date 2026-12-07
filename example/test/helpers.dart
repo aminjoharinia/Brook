@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxy/fluxy.dart';
-import 'package:fluxy_example/app/app.dart';
-import 'package:fluxy_example/demos/shop/shop_api.dart';
-import 'package:fluxy_example/demos/weather/weather_api.dart';
+import 'package:brook/brook.dart';
+import 'package:brook_example/app/app.dart';
+import 'package:brook_example/demos/shop/shop_api.dart';
+import 'package:brook_example/demos/weather/weather_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 const fast = Duration(milliseconds: 10);
@@ -13,7 +13,7 @@ Future<void> pumpApp(WidgetTester t, {Size size = const Size(400, 800)}) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  addTearDown(Fluxy.reset);
+  addTearDown(Brook.reset);
   shopApi.overrideWith(FakeShopApi(delay: fast));
   weatherApi.overrideWith(FakeWeatherApi(delay: fast));
   await t.pumpWidget(const ExampleApp());

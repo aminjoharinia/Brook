@@ -8,7 +8,7 @@
 PRODUCT_NAME = bench_nav
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = dev.fluxy.bench.benchNav
+PRODUCT_BUNDLE_IDENTIFIER = dev.brook.bench.benchNav
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 dev.fluxy.bench. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 dev.brook.bench. All rights reserved.

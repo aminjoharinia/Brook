@@ -178,6 +178,27 @@ import 'package:get/get.dart';
     });
   });
 
+  group('deep package:fluxy imports', () {
+    test('every fluxy in the URI becomes brook; top libraries are left to '
+        'the map', () {
+      const source = '''
+import 'package:fluxy/fluxy.dart';
+import 'package:fluxy_nav/src/app/fluxy_app.dart';
+export "package:fluxy_state/src/rx/rx_types/rx_core/fluxy_status.dart" show FluxyStatus;
+// import 'package:fluxy_nav/src/router/fluxy_delegate.dart';
+''';
+      final r = cleanup(source);
+      expect(r.source, '''
+import 'package:fluxy/fluxy.dart';
+import 'package:brook_nav/src/app/brook_app.dart';
+export "package:brook_state/src/rx/rx_types/rx_core/brook_status.dart" show FluxyStatus;
+// import 'package:fluxy_nav/src/router/fluxy_delegate.dart';
+''');
+      expect(r.changes, 2);
+      expect(r.notes.map((n) => n.line), [2, 3]);
+    });
+  });
+
   group('flutter/ imports with --material-ui', () {
     const source = '''
 import 'package:flutter/foundation.dart';
@@ -226,9 +247,9 @@ const s = "import 'package:flutter/scheduler.dart';";
 
   group('old names in strings', () {
     final map = RenameMap.parse('''
-Get Fluxy
-GetxController FluxyController
-package:get/get.dart package:fluxy/fluxy.dart
+Get Brook
+GetxController BrookController
+package:get/get.dart package:brook/brook.dart
 ''');
 
     test('reported once per literal, with the line', () {

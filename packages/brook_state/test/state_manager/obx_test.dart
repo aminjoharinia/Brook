@@ -1,0 +1,76 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:brook_state/brook_state.dart';
+
+void main() {
+  testWidgets("BrookController smoke test", (tester) async {
+    final controller = Controller()..onStart();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Column(
+          children: [
+            Obx(
+              () => Column(
+                children: [
+                  Text('Count: ${controller.counter.value}'),
+                  Text('Double: ${controller.doubleNum.value}'),
+                  Text('String: ${controller.string.value}'),
+                  Text('List: ${controller.list.length}'),
+                  Text('Bool: ${controller.boolean.value}'),
+                  Text('Map: ${controller.map.length}'),
+                  TextButton(
+                    onPressed: controller.increment,
+                    child: const Text("increment"),
+                  ),
+                  Obx(() => Text('Obx: ${controller.map.length}')),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text("Count: 0"), findsOneWidget);
+    expect(find.text("Double: 0.0"), findsOneWidget);
+    expect(find.text("String: string"), findsOneWidget);
+    expect(find.text("Bool: true"), findsOneWidget);
+    expect(find.text("List: 0"), findsOneWidget);
+    expect(find.text("Map: 0"), findsOneWidget);
+    expect(find.text("Obx: 0"), findsOneWidget);
+
+    controller.increment();
+
+    await tester.pump();
+
+    expect(find.text("Count: 1"), findsOneWidget);
+
+    await tester.tap(find.text('increment'));
+
+    await tester.pump();
+
+    expect(find.text("Count: 2"), findsOneWidget);
+  });
+
+  testWidgets("an Obx that reads no Rx throws the public ObxError", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Obx(() => const Text('x', textDirection: TextDirection.ltr)),
+    );
+    expect(tester.takeException(), isA<ObxError>());
+  });
+}
+
+class Controller extends BrookController {
+  RxInt counter = 0.obs;
+  RxDouble doubleNum = 0.0.obs;
+  RxString string = "string".obs;
+  RxList list = [].obs;
+  RxMap map = {}.obs;
+  RxBool boolean = true.obs;
+
+  void increment() {
+    counter.value++;
+  }
+}

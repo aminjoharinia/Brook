@@ -76,8 +76,8 @@ class EnglishLike extends MapBase<String, String> {
 ''',
         'lib/main.dart': r'''
 main() {
-  Fluxy.addTranslations({'de': {'hallo': 'Hallo'}});
-  FluxyApp(translationsKeys: const {'es': {'hola': 'h'}});
+  Brook.addTranslations({'de': {'hallo': 'Hallo'}});
+  BrookApp(translationsKeys: const {'es': {'hola': 'h'}});
 }
 ''',
       });

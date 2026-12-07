@@ -1,5 +1,5 @@
-name: fluxy_tool
-description: "Fluxy migration tools ( tool/migrate.dart ) ; not part of the Fluxy packages ."
+name: brook_tool
+description: "Brook migration tools ( tool/migrate.dart ) ; not part of the Brook packages ."
 publish_to: none
 
 environment:

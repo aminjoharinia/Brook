@@ -1,15 +1,15 @@
 # Navigation, dependency and reactive-read benchmark
 
-Release (AOT) macOS app timing fluxy_nav, fluxy_state's dependency injection and reactive reads over large collections, compared with an older Fluxy version built from a temporary git worktree. Only API both versions share is used; `lib/adapter.dart` holds the version-specific calls (`adapter_v1_0.dart.txt` for versions before v1.2.0).
+Release (AOT) macOS app timing brook_nav, brook_state's dependency injection and reactive reads over large collections, compared with an older Brook version built from a temporary git worktree. Only API both versions share is used; `lib/adapter.dart` holds the version-specific calls (`adapter_v1_0.dart.txt` for versions before v1.2.0).
 
 | Scenario | One op |
 |---|---|
 | match | match one address against 152 pages (100 static, 50 `/:id`, a 6-level nested chain): the last static page, a parameter page, the deepest nested page, an unknown address, the first static page |
-| push + pop | `Fluxy.toNamed` + one frame, `Fluxy.back` + one frame |
-| push 100 deep | `Fluxy.toNamed` + one frame on a growing stack (1 to 100 pages), then `offAllNamed` (counted in) |
-| deep link | `Fluxy.offAllNamed` to a nested or parameter page + one frame |
-| dialog open + close | `Fluxy.dialog` + frame, `Fluxy.back` + frame |
-| di read | `handle()` of a `put` controller (two per loop step, counted as one op); `di find` (`Fluxy.find`) before v2.1.0 |
+| push + pop | `Brook.toNamed` + one frame, `Brook.back` + one frame |
+| push 100 deep | `Brook.toNamed` + one frame on a growing stack (1 to 100 pages), then `offAllNamed` (counted in) |
+| deep link | `Brook.offAllNamed` to a nested or parameter page + one frame |
+| dialog open + close | `Brook.dialog` + frame, `Brook.back` + frame |
+| di read | `handle()` of a `put` controller (two per loop step, counted as one op); `di find` (`Brook.find`) before v2.1.0 |
 | di put + delete | `handle.put` of a controller (started) + `handle.delete(force: true)` (closed) |
 | di register + read + delete | `handle.register()`, `handle()` (built, started), `delete(force: true)`; `di lazyPut + find + delete` before v2.1.0 |
 | page with bindings push + pop | `toNamed` to a page whose `Binding` lazily registers a controller it finds, + frame, `back` + two frames (dependencies closed) |

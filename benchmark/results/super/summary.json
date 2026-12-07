@@ -8,8 +8,8 @@
   },
   "libraries": [
     {
-      "key": "fluxy",
-      "library": "Fluxy",
+      "key": "brook",
+      "library": "Brook",
       "notes": "Rx.addListener, glitch-free Computed, Get.batch, Obx",
       "asyncNotify": false,
       "mode": "release",

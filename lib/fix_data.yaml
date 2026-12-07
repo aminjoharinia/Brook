@@ -1,333 +1,774 @@
-# Data-driven fixes: `dart fix --apply` in an app moves it to the new Fluxy names.
-# Generated from the phase 2 and 3 pairs in tool/renames.txt (names that are
-# not exported have no entry).
+# Data-driven fixes: `dart fix --apply` in an app moves it to the new Brook names.
+# Generated from the GetX phase 2 and 3 pairs and the Fluxy pairs in
+# tool/renames.txt (names that are not exported have no entry).
 version: 1
 transforms:
-  - title: "Rename to 'FluxyController'"
+  - title: "Rename to 'BrookController'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetxController'
     changes:
       - kind: rename
-        newName: 'FluxyController'
-  - title: "Rename to 'FluxyService'"
+        newName: 'BrookController'
+  - title: "Rename to 'BrookService'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetxService'
     changes:
       - kind: rename
-        newName: 'FluxyService'
-  - title: "Rename to 'FluxyServiceMixin'"
+        newName: 'BrookService'
+  - title: "Rename to 'BrookServiceMixin'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetxServiceMixin'
     changes:
       - kind: rename
-        newName: 'FluxyServiceMixin'
-  - title: "Rename to 'FluxyLifeCycleMixin'"
+        newName: 'BrookServiceMixin'
+  - title: "Rename to 'BrookLifeCycleMixin'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetLifeCycleMixin'
     changes:
       - kind: rename
-        newName: 'FluxyLifeCycleMixin'
-  - title: "Rename to 'FluxyStatus'"
+        newName: 'BrookLifeCycleMixin'
+  - title: "Rename to 'BrookStatus'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetStatus'
     changes:
       - kind: rename
-        newName: 'FluxyStatus'
-  - title: "Rename to 'FluxyListenable'"
+        newName: 'BrookStatus'
+  - title: "Rename to 'BrookListenable'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetListenable'
     changes:
       - kind: rename
-        newName: 'FluxyListenable'
-  - title: "Rename to 'FluxyNotifier'"
+        newName: 'BrookListenable'
+  - title: "Rename to 'BrookNotifier'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetNotifier'
     changes:
       - kind: rename
-        newName: 'FluxyNotifier'
-  - title: "Rename to 'FluxyTickerProviderStateMixin'"
+        newName: 'BrookNotifier'
+  - title: "Rename to 'BrookTickerProviderStateMixin'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetTickerProviderStateMixin'
     changes:
       - kind: rename
-        newName: 'FluxyTickerProviderStateMixin'
-  - title: "Rename to 'FluxySingleTickerProviderStateMixin'"
+        newName: 'BrookTickerProviderStateMixin'
+  - title: "Rename to 'BrookSingleTickerProviderStateMixin'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetSingleTickerProviderStateMixin'
     changes:
       - kind: rename
-        newName: 'FluxySingleTickerProviderStateMixin'
-  - title: "Rename to 'FluxyReactiveExt'"
+        newName: 'BrookSingleTickerProviderStateMixin'
+  - title: "Rename to 'BrookReactiveExt'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       extension: 'GetReactiveExt'
     changes:
       - kind: rename
-        newName: 'FluxyReactiveExt'
-  - title: "Rename to 'FluxyPlatform'"
+        newName: 'BrookReactiveExt'
+  - title: "Rename to 'BrookPlatform'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetPlatform'
     changes:
       - kind: rename
-        newName: 'FluxyPlatform'
-  - title: "Rename to 'FluxyStringUtils'"
+        newName: 'BrookPlatform'
+  - title: "Rename to 'BrookStringUtils'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       extension: 'GetStringUtils'
     changes:
       - kind: rename
-        newName: 'FluxyStringUtils'
-  - title: "Rename to 'FluxyNumUtils'"
+        newName: 'BrookStringUtils'
+  - title: "Rename to 'BrookNumUtils'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       extension: 'GetNumUtils'
     changes:
       - kind: rename
-        newName: 'FluxyNumUtils'
-  - title: "Rename to 'FluxyDurationUtils'"
+        newName: 'BrookNumUtils'
+  - title: "Rename to 'BrookDurationUtils'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       extension: 'GetDurationUtils'
     changes:
       - kind: rename
-        newName: 'FluxyDurationUtils'
-  - title: "Rename to 'FluxyDynamicUtils'"
+        newName: 'BrookDurationUtils'
+  - title: "Rename to 'BrookDynamicUtils'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       extension: 'GetDynamicUtils'
     changes:
       - kind: rename
-        newName: 'FluxyDynamicUtils'
-  - title: "Rename to 'FluxyQueue'"
+        newName: 'BrookDynamicUtils'
+  - title: "Rename to 'BrookQueue'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetQueue'
     changes:
       - kind: rename
-        newName: 'FluxyQueue'
-  - title: "Rename to 'FluxyQueueCancelledException'"
+        newName: 'BrookQueue'
+  - title: "Rename to 'BrookQueueCancelledException'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetQueueCancelledException'
     changes:
       - kind: rename
-        newName: 'FluxyQueueCancelledException'
-  - title: "Rename to 'Fluxy'"
+        newName: 'BrookQueueCancelledException'
+  - title: "Rename to 'Brook'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       variable: 'Get'
     changes:
       - kind: rename
-        newName: 'Fluxy'
-  - title: "Rename to 'FluxyInterface'"
+        newName: 'Brook'
+  - title: "Rename to 'BrookInterface'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetInterface'
     changes:
       - kind: rename
-        newName: 'FluxyInterface'
-  - title: "Rename to 'FluxyApp'"
+        newName: 'BrookInterface'
+  - title: "Rename to 'BrookApp'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetMaterialApp'
     changes:
       - kind: rename
-        newName: 'FluxyApp'
-  - title: "Rename to 'FluxyCupertinoApp'"
+        newName: 'BrookApp'
+  - title: "Rename to 'BrookCupertinoApp'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetCupertinoApp'
     changes:
       - kind: rename
-        newName: 'FluxyCupertinoApp'
-  - title: "Rename to 'FluxyPage'"
+        newName: 'BrookCupertinoApp'
+  - title: "Rename to 'BrookPage'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetPage'
     changes:
       - kind: rename
-        newName: 'FluxyPage'
-  - title: "Rename to 'FluxyPageBuilder'"
+        newName: 'BrookPage'
+  - title: "Rename to 'BrookPageBuilder'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetPageBuilder'
     changes:
       - kind: rename
-        newName: 'FluxyPageBuilder'
-  - title: "Rename to 'FluxyRouteAwarePageBuilder'"
+        newName: 'BrookPageBuilder'
+  - title: "Rename to 'BrookRouteAwarePageBuilder'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetRouteAwarePageBuilder'
     changes:
       - kind: rename
-        newName: 'FluxyRouteAwarePageBuilder'
-  - title: "Rename to 'FluxyDelegate'"
+        newName: 'BrookRouteAwarePageBuilder'
+  - title: "Rename to 'BrookDelegate'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetDelegate'
     changes:
       - kind: rename
-        newName: 'FluxyDelegate'
-  - title: "Rename to 'FluxyNavigation'"
+        newName: 'BrookDelegate'
+  - title: "Rename to 'BrookNavigation'"
     date: 2026-11-18
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       mixin: 'IGetNavigation'
     changes:
       - kind: rename
-        newName: 'FluxyNavigation'
-  - title: "Rename to 'FluxyInformationParser'"
+        newName: 'BrookNavigation'
+  - title: "Rename to 'BrookInformationParser'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetInformationParser'
     changes:
       - kind: rename
-        newName: 'FluxyInformationParser'
-  - title: "Rename to 'FluxyNavigator'"
+        newName: 'BrookInformationParser'
+  - title: "Rename to 'BrookNavigator'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetNavigator'
     changes:
       - kind: rename
-        newName: 'FluxyNavigator'
-  - title: "Rename to 'FluxyObserver'"
+        newName: 'BrookNavigator'
+  - title: "Rename to 'BrookObserver'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetObserver'
     changes:
       - kind: rename
-        newName: 'FluxyObserver'
-  - title: "Rename to 'FluxyRouterOutlet'"
+        newName: 'BrookObserver'
+  - title: "Rename to 'BrookRouterOutlet'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetRouterOutlet'
     changes:
       - kind: rename
-        newName: 'FluxyRouterOutlet'
-  - title: "Rename to 'FluxyPageRoute'"
+        newName: 'BrookRouterOutlet'
+  - title: "Rename to 'BrookPageRoute'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetPageRoute'
     changes:
       - kind: rename
-        newName: 'FluxyPageRoute'
-  - title: "Rename to 'FluxyModalBottomSheetRoute'"
+        newName: 'BrookPageRoute'
+  - title: "Rename to 'BrookModalBottomSheetRoute'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetModalBottomSheetRoute'
     changes:
       - kind: rename
-        newName: 'FluxyModalBottomSheetRoute'
-  - title: "Rename to 'FluxyPageRouteTransitionMixin'"
+        newName: 'BrookModalBottomSheetRoute'
+  - title: "Rename to 'BrookPageRouteTransitionMixin'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetPageRouteTransitionMixin'
     changes:
       - kind: rename
-        newName: 'FluxyPageRouteTransitionMixin'
-  - title: "Rename to 'FluxySnackBar'"
+        newName: 'BrookPageRouteTransitionMixin'
+  - title: "Rename to 'BrookSnackBar'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetSnackBar'
     changes:
       - kind: rename
-        newName: 'FluxySnackBar'
-  - title: "Rename to 'FluxySnackBarState'"
+        newName: 'BrookSnackBar'
+  - title: "Rename to 'BrookSnackBarState'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetSnackBarState'
     changes:
       - kind: rename
-        newName: 'FluxySnackBarState'
-  - title: "Rename to 'FluxyHeroScope'"
+        newName: 'BrookSnackBarState'
+  - title: "Rename to 'BrookHeroScope'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetHeroScope'
     changes:
       - kind: rename
-        newName: 'FluxyHeroScope'
-  - title: "Rename to 'FluxyBackGestureController'"
+        newName: 'BrookHeroScope'
+  - title: "Rename to 'BrookBackGestureController'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetBackGestureController'
     changes:
       - kind: rename
-        newName: 'FluxyBackGestureController'
-  - title: "Rename to 'FluxyBackGestureDetector'"
+        newName: 'BrookBackGestureController'
+  - title: "Rename to 'BrookBackGestureDetector'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetBackGestureDetector'
     changes:
       - kind: rename
-        newName: 'FluxyBackGestureDetector'
-  - title: "Rename to 'FluxyBackGestureDetectorState'"
+        newName: 'BrookBackGestureDetector'
+  - title: "Rename to 'BrookBackGestureDetectorState'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       typedef: 'GetBackGestureDetectorState'
     changes:
       - kind: rename
-        newName: 'FluxyBackGestureDetectorState'
-  - title: "Rename to 'FluxyNavigationExt'"
+        newName: 'BrookBackGestureDetectorState'
+  - title: "Rename to 'BrookNavigationExt'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       extension: 'GetNavigationExt'
     changes:
       - kind: rename
-        newName: 'FluxyNavigationExt'
-  - title: "Rename to 'FluxyResetExt'"
+        newName: 'BrookNavigationExt'
+  - title: "Rename to 'BrookResetExt'"
     date: 2026-11-17
     element:
-      uris: ['package:fluxy/fluxy.dart', 'package:fluxy/state_manager.dart', 'package:fluxy/instance_manager.dart', 'package:fluxy/route_manager.dart', 'package:fluxy/utils.dart', 'package:fluxy_core/fluxy_core.dart', 'package:fluxy_state/fluxy_state.dart', 'package:fluxy_utils/fluxy_utils.dart', 'package:fluxy_ui/fluxy_ui.dart', 'package:fluxy_nav/fluxy_nav.dart', 'package:fluxy_i18n/fluxy_i18n.dart']
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
       extension: 'GetResetExt'
     changes:
       - kind: rename
-        newName: 'FluxyResetExt'
+        newName: 'BrookResetExt'
+  # From Fluxy (v2.x): the same names with the Brook prefix (v3.0.0).
+  - title: "Rename to 'Brook'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      variable: 'Fluxy'
+    changes:
+      - kind: rename
+        newName: 'Brook'
+  - title: "Rename to 'BrookApp'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyApp'
+    changes:
+      - kind: rename
+        newName: 'BrookApp'
+  - title: "Rename to 'BrookAppExt'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyAppExt'
+    changes:
+      - kind: rename
+        newName: 'BrookAppExt'
+  - title: "Rename to 'BrookBackGestureController'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyBackGestureController'
+    changes:
+      - kind: rename
+        newName: 'BrookBackGestureController'
+  - title: "Rename to 'BrookBackGestureDetector'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyBackGestureDetector'
+    changes:
+      - kind: rename
+        newName: 'BrookBackGestureDetector'
+  - title: "Rename to 'BrookBackGestureDetectorState'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyBackGestureDetectorState'
+    changes:
+      - kind: rename
+        newName: 'BrookBackGestureDetectorState'
+  - title: "Rename to 'BrookController'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyController'
+    changes:
+      - kind: rename
+        newName: 'BrookController'
+  - title: "Rename to 'BrookCupertinoApp'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyCupertinoApp'
+    changes:
+      - kind: rename
+        newName: 'BrookCupertinoApp'
+  - title: "Rename to 'BrookDelegate'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyDelegate'
+    changes:
+      - kind: rename
+        newName: 'BrookDelegate'
+  - title: "Rename to 'BrookDialogRoute'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyDialogRoute'
+    changes:
+      - kind: rename
+        newName: 'BrookDialogRoute'
+  - title: "Rename to 'BrookDurationUtils'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyDurationUtils'
+    changes:
+      - kind: rename
+        newName: 'BrookDurationUtils'
+  - title: "Rename to 'BrookHeroScope'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyHeroScope'
+    changes:
+      - kind: rename
+        newName: 'BrookHeroScope'
+  - title: "Rename to 'BrookInformationParser'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyInformationParser'
+    changes:
+      - kind: rename
+        newName: 'BrookInformationParser'
+  - title: "Rename to 'BrookInterface'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyInterface'
+    changes:
+      - kind: rename
+        newName: 'BrookInterface'
+  - title: "Rename to 'BrookLifeCycleMixin'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      mixin: 'FluxyLifeCycleMixin'
+    changes:
+      - kind: rename
+        newName: 'BrookLifeCycleMixin'
+  - title: "Rename to 'BrookListenable'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyListenable'
+    changes:
+      - kind: rename
+        newName: 'BrookListenable'
+  - title: "Rename to 'BrookLoadingIndicator'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyLoadingIndicator'
+    changes:
+      - kind: rename
+        newName: 'BrookLoadingIndicator'
+  - title: "Rename to 'BrookLocales'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyLocales'
+    changes:
+      - kind: rename
+        newName: 'BrookLocales'
+  - title: "Rename to 'BrookModalBottomSheetRoute'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyModalBottomSheetRoute'
+    changes:
+      - kind: rename
+        newName: 'BrookModalBottomSheetRoute'
+  - title: "Rename to 'BrookNavigation'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      mixin: 'FluxyNavigation'
+    changes:
+      - kind: rename
+        newName: 'BrookNavigation'
+  - title: "Rename to 'BrookNavigationExt'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyNavigationExt'
+    changes:
+      - kind: rename
+        newName: 'BrookNavigationExt'
+  - title: "Rename to 'BrookNavigator'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyNavigator'
+    changes:
+      - kind: rename
+        newName: 'BrookNavigator'
+  - title: "Rename to 'BrookNotifier'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyNotifier'
+    changes:
+      - kind: rename
+        newName: 'BrookNotifier'
+  - title: "Rename to 'BrookNumUtils'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyNumUtils'
+    changes:
+      - kind: rename
+        newName: 'BrookNumUtils'
+  - title: "Rename to 'BrookObserver'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyObserver'
+    changes:
+      - kind: rename
+        newName: 'BrookObserver'
+  - title: "Rename to 'BrookOverlays'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyOverlays'
+    changes:
+      - kind: rename
+        newName: 'BrookOverlays'
+  - title: "Rename to 'BrookPage'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyPage'
+    changes:
+      - kind: rename
+        newName: 'BrookPage'
+  - title: "Rename to 'BrookPageBuilder'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyPageBuilder'
+    changes:
+      - kind: rename
+        newName: 'BrookPageBuilder'
+  - title: "Rename to 'BrookPageCallback'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyPageCallback'
+    changes:
+      - kind: rename
+        newName: 'BrookPageCallback'
+  - title: "Rename to 'BrookPageRoute'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyPageRoute'
+    changes:
+      - kind: rename
+        newName: 'BrookPageRoute'
+  - title: "Rename to 'BrookPageRouteTransitionMixin'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      mixin: 'FluxyPageRouteTransitionMixin'
+    changes:
+      - kind: rename
+        newName: 'BrookPageRouteTransitionMixin'
+  - title: "Rename to 'BrookPlatform'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyPlatform'
+    changes:
+      - kind: rename
+        newName: 'BrookPlatform'
+  - title: "Rename to 'BrookQueue'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyQueue'
+    changes:
+      - kind: rename
+        newName: 'BrookQueue'
+  - title: "Rename to 'BrookQueueCancelledException'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyQueueCancelledException'
+    changes:
+      - kind: rename
+        newName: 'BrookQueueCancelledException'
+  - title: "Rename to 'BrookReactiveExt'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyReactiveExt'
+    changes:
+      - kind: rename
+        newName: 'BrookReactiveExt'
+  - title: "Rename to 'BrookRedirect'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyRedirect'
+    changes:
+      - kind: rename
+        newName: 'BrookRedirect'
+  - title: "Rename to 'BrookResetExt'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyResetExt'
+    changes:
+      - kind: rename
+        newName: 'BrookResetExt'
+  - title: "Rename to 'BrookRoot'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyRoot'
+    changes:
+      - kind: rename
+        newName: 'BrookRoot'
+  - title: "Rename to 'BrookRootDirection'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyRootDirection'
+    changes:
+      - kind: rename
+        newName: 'BrookRootDirection'
+  - title: "Rename to 'BrookRootState'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyRootState'
+    changes:
+      - kind: rename
+        newName: 'BrookRootState'
+  - title: "Rename to 'BrookRoute'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyRoute'
+    changes:
+      - kind: rename
+        newName: 'BrookRoute'
+  - title: "Rename to 'BrookRouteAwarePageBuilder'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyRouteAwarePageBuilder'
+    changes:
+      - kind: rename
+        newName: 'BrookRouteAwarePageBuilder'
+  - title: "Rename to 'BrookRouterOutlet'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyRouterOutlet'
+    changes:
+      - kind: rename
+        newName: 'BrookRouterOutlet'
+  - title: "Rename to 'BrookScope'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyScope'
+    changes:
+      - kind: rename
+        newName: 'BrookScope'
+  - title: "Rename to 'BrookService'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyService'
+    changes:
+      - kind: rename
+        newName: 'BrookService'
+  - title: "Rename to 'BrookServiceMixin'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      mixin: 'FluxyServiceMixin'
+    changes:
+      - kind: rename
+        newName: 'BrookServiceMixin'
+  - title: "Rename to 'BrookSingleTickerProviderStateMixin'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      mixin: 'FluxySingleTickerProviderStateMixin'
+    changes:
+      - kind: rename
+        newName: 'BrookSingleTickerProviderStateMixin'
+  - title: "Rename to 'BrookSnackBar'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxySnackBar'
+    changes:
+      - kind: rename
+        newName: 'BrookSnackBar'
+  - title: "Rename to 'BrookSnackBarState'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxySnackBarState'
+    changes:
+      - kind: rename
+        newName: 'BrookSnackBarState'
+  - title: "Rename to 'BrookStateUpdate'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyStateUpdate'
+    changes:
+      - kind: rename
+        newName: 'BrookStateUpdate'
+  - title: "Rename to 'BrookStatus'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyStatus'
+    changes:
+      - kind: rename
+        newName: 'BrookStatus'
+  - title: "Rename to 'BrookStringUtils'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyStringUtils'
+    changes:
+      - kind: rename
+        newName: 'BrookStringUtils'
+  - title: "Rename to 'BrookTestMode'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      typedef: 'FluxyTestMode'
+    changes:
+      - kind: rename
+        newName: 'BrookTestMode'
+  - title: "Rename to 'BrookTickerProviderStateMixin'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      mixin: 'FluxyTickerProviderStateMixin'
+    changes:
+      - kind: rename
+        newName: 'BrookTickerProviderStateMixin'
+  - title: "Rename to 'BrookWindowExt'"
+    date: 2026-12-08
+    element:
+      uris: ['package:brook/brook.dart', 'package:brook/state_manager.dart', 'package:brook/instance_manager.dart', 'package:brook/route_manager.dart', 'package:brook/utils.dart', 'package:brook_core/brook_core.dart', 'package:brook_state/brook_state.dart', 'package:brook_utils/brook_utils.dart', 'package:brook_ui/brook_ui.dart', 'package:brook_nav/brook_nav.dart', 'package:brook_i18n/brook_i18n.dart']
+      extension: 'FluxyWindowExt'
+    changes:
+      - kind: rename
+        newName: 'BrookWindowExt'

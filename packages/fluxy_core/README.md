@@ -1,7 +1,0 @@
-# fluxy_core
-
-The `Fluxy` object (`FluxyInterface`), logging, engine access, `Fluxy.asap` event-loop helpers, the `Equality` mixin and `FluxyQueue` (async jobs one at a time; snackbars use it). Every other Fluxy package builds on it.
-
-Depends on: Flutter only.
-
-Part of [Fluxy](../../FLUXY.md), a fork of GetX (MIT, © Jonny Borges).

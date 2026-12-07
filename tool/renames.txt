@@ -1,73 +1,73 @@
-# Fluxy rename map, read by tool/migrate.dart.
+# Brook rename map, read by tool/migrate.dart.
 #
 # One "Old New" pair per line; everything after # is a comment. Old is one of:
-#   a name           GetxController FluxyController     whole word, in code only
-#   a member access  Get.back Fluxy.back                Get.back( Fluxy.back( for calls only
-#   a URI            package:get/get.dart package:fluxy/fluxy.dart
+#   a name           GetxController BrookController     whole word, in code only
+#   a member access  Get.back Brook.back                Get.back( Brook.back( for calls only
+#   a URI            package:get/get.dart package:brook/brook.dart
 #                    (in import / export / part directives; a trailing / on
 #                    both sides rewrites every URI with that prefix)
 #
 # Names are applied in one pass: a pair's new name is never renamed again by
-# another pair. The old names are gone from Fluxy (no deprecated aliases), so
+# another pair. The old names are gone from Brook (no deprecated aliases), so
 # an app moves with this map or with `dart fix --apply` (lib/fix_data.yaml).
 
 # Phase 1: package name
-package:get/get.dart package:fluxy/fluxy.dart
-package:get/ package:fluxy/
+package:get/get.dart package:brook/brook.dart
+package:get/ package:brook/
 
 # Phase 2: state, UI and utils types. GetView, GetBuilder, GetX and the
-# DI calls (Get.put / find ...) have no Fluxy name since v2.1.0: MIGRATING.md.
-GetxController FluxyController
-GetxService FluxyService
-GetxServiceMixin FluxyServiceMixin
-GetLifeCycleMixin FluxyLifeCycleMixin
-GetStatus FluxyStatus
-GetListenable FluxyListenable
-GetNotifier FluxyNotifier
-GetStateUpdate FluxyStateUpdate
-GetTickerProviderStateMixin FluxyTickerProviderStateMixin
-GetSingleTickerProviderStateMixin FluxySingleTickerProviderStateMixin
-GetReactiveExt FluxyReactiveExt
-GetPlatform FluxyPlatform
-GetStringUtils FluxyStringUtils
-GetNumUtils FluxyNumUtils
-GetDurationUtils FluxyDurationUtils
-GetDynamicUtils FluxyDynamicUtils
-GetQueue FluxyQueue
-GetQueueCancelledException FluxyQueueCancelledException
+# DI calls (Get.put / find ...) have no Brook name since v2.1.0: MIGRATING.md.
+GetxController BrookController
+GetxService BrookService
+GetxServiceMixin BrookServiceMixin
+GetLifeCycleMixin BrookLifeCycleMixin
+GetStatus BrookStatus
+GetListenable BrookListenable
+GetNotifier BrookNotifier
+GetStateUpdate BrookStateUpdate
+GetTickerProviderStateMixin BrookTickerProviderStateMixin
+GetSingleTickerProviderStateMixin BrookSingleTickerProviderStateMixin
+GetReactiveExt BrookReactiveExt
+GetPlatform BrookPlatform
+GetStringUtils BrookStringUtils
+GetNumUtils BrookNumUtils
+GetDurationUtils BrookDurationUtils
+GetDynamicUtils BrookDynamicUtils
+GetQueue BrookQueue
+GetQueueCancelledException BrookQueueCancelledException
 
-# Phase 3: the Fluxy object and navigation types.
-Get Fluxy
-GetInterface FluxyInterface
-GetMaterialApp FluxyApp
-GetCupertinoApp FluxyCupertinoApp
-GetPage FluxyPage
-GetPageBuilder FluxyPageBuilder
-GetRouteAwarePageBuilder FluxyRouteAwarePageBuilder
-# GetMiddleware has no rename: FluxyMiddleware was removed in v1.2.0; use FluxyPage(redirect:)
-GetDelegate FluxyDelegate
-IGetNavigation FluxyNavigation
-GetInformationParser FluxyInformationParser
-GetNavigator FluxyNavigator
-GetObserver FluxyObserver
-GetRouterOutlet FluxyRouterOutlet
-GetRoot FluxyRoot
-GetRootState FluxyRootState
-GetPageRoute FluxyPageRoute
-GetDialogRoute FluxyDialogRoute
-GetModalBottomSheetRoute FluxyModalBottomSheetRoute
-GetPageRouteTransitionMixin FluxyPageRouteTransitionMixin
-GetSnackBar FluxySnackBar
-GetSnackBarState FluxySnackBarState
-GetHeroScope FluxyHeroScope
-GetTestMode FluxyTestMode
-GetBackGestureController FluxyBackGestureController
-GetBackGestureDetector FluxyBackGestureDetector
-GetBackGestureDetectorState FluxyBackGestureDetectorState
-GetNavigationExt FluxyNavigationExt
-GetResetExt FluxyResetExt
+# Phase 3: the Brook object and navigation types.
+Get Brook
+GetInterface BrookInterface
+GetMaterialApp BrookApp
+GetCupertinoApp BrookCupertinoApp
+GetPage BrookPage
+GetPageBuilder BrookPageBuilder
+GetRouteAwarePageBuilder BrookRouteAwarePageBuilder
+# GetMiddleware has no rename: BrookMiddleware was removed in v1.2.0; use BrookPage(redirect:)
+GetDelegate BrookDelegate
+IGetNavigation BrookNavigation
+GetInformationParser BrookInformationParser
+GetNavigator BrookNavigator
+GetObserver BrookObserver
+GetRouterOutlet BrookRouterOutlet
+GetRoot BrookRoot
+GetRootState BrookRootState
+GetPageRoute BrookPageRoute
+GetDialogRoute BrookDialogRoute
+GetModalBottomSheetRoute BrookModalBottomSheetRoute
+GetPageRouteTransitionMixin BrookPageRouteTransitionMixin
+GetSnackBar BrookSnackBar
+GetSnackBarState BrookSnackBarState
+GetHeroScope BrookHeroScope
+GetTestMode BrookTestMode
+GetBackGestureController BrookBackGestureController
+GetBackGestureDetector BrookBackGestureDetector
+GetBackGestureDetectorState BrookBackGestureDetectorState
+GetNavigationExt BrookNavigationExt
+GetResetExt BrookResetExt
 
-# GetX 4's upper-case enum values. Fluxy has GetX 5's lower-case ones
+# GetX 4's upper-case enum values. Brook has GetX 5's lower-case ones
 # (found moving an app: SnackPosition.BOTTOM in 10 places).
 SnackPosition.TOP SnackPosition.top
 SnackPosition.BOTTOM SnackPosition.bottom
@@ -77,3 +77,76 @@ SnackbarStatus.OPEN SnackbarStatus.open
 SnackbarStatus.CLOSED SnackbarStatus.closed
 SnackbarStatus.OPENING SnackbarStatus.opening
 SnackbarStatus.CLOSING SnackbarStatus.closing
+
+# From Fluxy (v2.x, the name before v3.0.0): packages, the Fluxy object
+# and every Fluxy... type. Exact URIs first: the first matching pair wins.
+package:fluxy/fluxy.dart package:brook/brook.dart
+package:fluxy_core/fluxy_core.dart package:brook_core/brook_core.dart
+package:fluxy_state/fluxy_state.dart package:brook_state/brook_state.dart
+package:fluxy_i18n/fluxy_i18n.dart package:brook_i18n/brook_i18n.dart
+package:fluxy_nav/fluxy_nav.dart package:brook_nav/brook_nav.dart
+package:fluxy_ui/fluxy_ui.dart package:brook_ui/brook_ui.dart
+package:fluxy_utils/fluxy_utils.dart package:brook_utils/brook_utils.dart
+package:fluxy/ package:brook/
+package:fluxy_core/ package:brook_core/
+package:fluxy_state/ package:brook_state/
+package:fluxy_i18n/ package:brook_i18n/
+package:fluxy_nav/ package:brook_nav/
+package:fluxy_ui/ package:brook_ui/
+package:fluxy_utils/ package:brook_utils/
+Fluxy Brook
+fluxyAppLocale brookAppLocale
+FluxyApp BrookApp
+FluxyAppExt BrookAppExt
+FluxyBackGestureController BrookBackGestureController
+FluxyBackGestureDetector BrookBackGestureDetector
+FluxyBackGestureDetectorState BrookBackGestureDetectorState
+FluxyController BrookController
+FluxyCupertinoApp BrookCupertinoApp
+FluxyDelegate BrookDelegate
+FluxyDialogRoute BrookDialogRoute
+FluxyDurationUtils BrookDurationUtils
+FluxyHeroScope BrookHeroScope
+FluxyInformationParser BrookInformationParser
+FluxyInterface BrookInterface
+FluxyLifeCycleMixin BrookLifeCycleMixin
+FluxyListenable BrookListenable
+FluxyLoadingIndicator BrookLoadingIndicator
+FluxyLocales BrookLocales
+FluxyModalBottomSheetRoute BrookModalBottomSheetRoute
+FluxyNavigation BrookNavigation
+FluxyNavigationExt BrookNavigationExt
+FluxyNavigator BrookNavigator
+FluxyNotifier BrookNotifier
+FluxyNumUtils BrookNumUtils
+FluxyObserver BrookObserver
+FluxyOverlays BrookOverlays
+FluxyPage BrookPage
+FluxyPageBuilder BrookPageBuilder
+FluxyPageCallback BrookPageCallback
+FluxyPageRoute BrookPageRoute
+FluxyPageRouteTransitionMixin BrookPageRouteTransitionMixin
+FluxyPlatform BrookPlatform
+FluxyQueue BrookQueue
+FluxyQueueCancelledException BrookQueueCancelledException
+FluxyReactiveExt BrookReactiveExt
+FluxyRedirect BrookRedirect
+FluxyResetExt BrookResetExt
+FluxyRoot BrookRoot
+FluxyRootDirection BrookRootDirection
+FluxyRootState BrookRootState
+FluxyRoute BrookRoute
+FluxyRouteAwarePageBuilder BrookRouteAwarePageBuilder
+FluxyRouterOutlet BrookRouterOutlet
+FluxyScope BrookScope
+FluxyService BrookService
+FluxyServiceMixin BrookServiceMixin
+FluxySingleTickerProviderStateMixin BrookSingleTickerProviderStateMixin
+FluxySnackBar BrookSnackBar
+FluxySnackBarState BrookSnackBarState
+FluxyStateUpdate BrookStateUpdate
+FluxyStatus BrookStatus
+FluxyStringUtils BrookStringUtils
+FluxyTestMode BrookTestMode
+FluxyTickerProviderStateMixin BrookTickerProviderStateMixin
+FluxyWindowExt BrookWindowExt

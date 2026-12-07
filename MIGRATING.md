@@ -1,6 +1,27 @@
-# Migrating to Fluxy
+# Migrating to Brook
 
-From GetX, or from Fluxy before 2.1.0. Fluxy 2.1.0 has one way to do dependency injection, `Dep` handles, and no compatibility layer: what GetX did another way is removed, and this page says what replaces it.
+From Fluxy (Brook's name up to v2.2.0), from GetX, or from Fluxy before 2.1.0. Since 2.1.0 there is one way to do dependency injection, `Dep` handles, and no compatibility layer: what GetX did another way is removed, and this page says what replaces it.
+
+## From Fluxy
+
+Up to v2.2.0 this project was named Fluxy. v3.0.0 renamed it to Brook and changed nothing else: every `fluxy` became `brook` and every `Fluxy` became `Brook`.
+
+| Fluxy 2.x | Brook 3.0 |
+|---|---|
+| package `fluxy`, `package:fluxy/fluxy.dart` | package `brook`, `package:brook/brook.dart` |
+| packages `fluxy_core`, `fluxy_state`, `fluxy_nav`, `fluxy_i18n`, `fluxy_ui`, `fluxy_utils`, `fluxy_lints` | `brook_core`, `brook_state`, `brook_nav`, `brook_i18n`, `brook_ui`, `brook_utils`, `brook_lints` |
+| `Fluxy` (`Fluxy.to`, `Fluxy.back`, …) | `Brook` (`Brook.to`, `Brook.back`, …) |
+| `FluxyApp`, `FluxyPage`, `FluxyController`, `FluxyRoute`, every `Fluxy…` type | `BrookApp`, `BrookPage`, `BrookController`, `BrookRoute`, `Brook…` |
+| lint rules `fluxy_rx_in_build`, `fluxy_worker_not_disposed`, `fluxy_in_place_edit`, `fluxy_own_unsupported`, `fluxy_discarded_worker` | `brook_rx_in_build`, `brook_worker_not_disposed`, `brook_in_place_edit`, `brook_own_unsupported`, `brook_discarded_worker` |
+| `https://github.com/aminjoharinia/Fluxy.git` | `https://github.com/aminjoharinia/Brook.git` (the old address redirects) |
+
+To move an app:
+
+1. In `pubspec.yaml`, rename the `fluxy:` (or `fluxy_…:`) dependency to `brook:` (`brook_…:`), with the new git URL and `ref: v3.0.0` (and `path: packages/brook_…` for one package).
+2. Run the codemod from a Brook checkout: `dart run tool/migrate.dart <app>`. It rewrites the imports, `Fluxy` and every `Fluxy…` type. Or rewrite the imports (`package:fluxy` → `package:brook`) and run `dart fix --apply` (`lib/fix_data.yaml` has the type renames).
+3. In `analysis_options.yaml`, rename the plugin (`fluxy_lints:` → `brook_lints:`, `path: packages/brook_lints`) and any rule names you set under `diagnostics:`.
+
+Names you chose yourself that contain `Fluxy` (a `FluxyHelpers` class of the app's own) are left alone; the analyzer is the check.
 
 ## Dependencies and widgets
 
@@ -52,8 +73,8 @@ class ProductView extends StatelessWidget {
 | `Get.isRegistered<C>()` | `c.isRegistered` |
 | `Get.replace<C>(x)`, `lazyReplace` | `c.put(x)` (replaces and closes the old one) |
 | `Get.putOrFind`, `Get.findOrNull` | `c()` / `c.isRegistered` |
-| `Get.reset()`, `Get.resetInstance()` | `Fluxy.reset()` / `Fluxy.resetInstance()` (tests) |
-| a fake in a test: `Get.put<Api>(FakeApi())` before the code under test | `api.overrideWith(FakeApi())`, until `Fluxy.reset()` / `Fluxy.clearOverrides()` |
+| `Get.reset()`, `Get.resetInstance()` | `Brook.reset()` / `Brook.resetInstance()` (tests) |
+| a fake in a test: `Get.put<Api>(FakeApi())` before the code under test | `api.overrideWith(FakeApi())`, until `Brook.reset()` / `Brook.clearOverrides()` |
 | `Bindings` / `Binding` returning `[Bind.lazyPut(...)]` | `Binding` with `void dependencies() => c.register();` |
 | `GetMaterialApp(binds: [Bind.put(Service())])`, `initialBinding` | an app-wide `Dep`, built on first use (or read once in `main()`) |
 | `Binds`, `Binder`, `Bind.put` / `lazyPut` / `create` / `find` in the tree | `DependencyScope(dependencies: () => c.register(), child: ...)` |
@@ -68,82 +89,82 @@ class ProductView extends StatelessWidget {
 
 ## Names and behaviour
 
-Fluxy keeps GetX's API under its own names (no deprecated aliases): every `Get` prefix became `Fluxy`. Member names did not change (`Fluxy.to`, `Fluxy.back`, `getPages:` …), nor did the short idioms: `.obs`, `Rx…`, `Obx`, `ObxValue`, `StateMixin`, `.tr`, the `FluxyStatus` cases (`LoadingStatus`, `SuccessStatus`, `ErrorStatus`, `EmptyStatus`).
+Brook keeps GetX's API under its own names (no deprecated aliases): every `Get` prefix became `Brook`. Member names did not change (`Brook.to`, `Brook.back`, `getPages:` …), nor did the short idioms: `.obs`, `Rx…`, `Obx`, `ObxValue`, `StateMixin`, `.tr`, the `BrookStatus` cases (`LoadingStatus`, `SuccessStatus`, `ErrorStatus`, `EmptyStatus`).
 
-To move an app: in `pubspec.yaml`, rename the `get:` dependency to `fluxy:`, then run the codemod from a Fluxy checkout (`dart run tool/migrate.dart <app>`, see [tool/README.md](tool/README.md)). Or rewrite the imports (`package:get/` → `package:fluxy/`) and run `dart fix --apply`: the root package ships the type renames in `lib/fix_data.yaml` (`dart fix` cannot rename GetX 4's upper-case enum values such as `SnackPosition.BOTTOM`; the codemod does). The codemod also drops `refresh()` calls that follow a write that already notifies (`refresh()` is `@protected` in Fluxy), fixes deep `package:get/<path>` imports, and lists what to review: the other `refresh()` calls and strings that still name GetX. Neither tool rewrites dependency injection (`Get.put` / `find`, `GetView`, `GetBuilder`, `GetX`, `Bind`): the compiler then points at each use, and [Dependencies and widgets](#dependencies-and-widgets) says what replaces it.
+To move an app: in `pubspec.yaml`, rename the `get:` dependency to `brook:`, then run the codemod from a Brook checkout (`dart run tool/migrate.dart <app>`, see [tool/README.md](tool/README.md)). Or rewrite the imports (`package:get/` → `package:brook/`) and run `dart fix --apply`: the root package ships the type renames in `lib/fix_data.yaml` (`dart fix` cannot rename GetX 4's upper-case enum values such as `SnackPosition.BOTTOM`; the codemod does). The codemod also drops `refresh()` calls that follow a write that already notifies (`refresh()` is `@protected` in Brook), fixes deep `package:get/<path>` imports, and lists what to review: the other `refresh()` calls and strings that still name GetX. Neither tool rewrites dependency injection (`Get.put` / `find`, `GetView`, `GetBuilder`, `GetX`, `Bind`): the compiler then points at each use, and [Dependencies and widgets](#dependencies-and-widgets) says what replaces it.
 
-Behaviour to know: as in GetX 4, app-wide dependencies and translations set up in `main()` survive the `FluxyApp` being disposed and mounted again (since v1.6.0); only a page's own `bindings` close with it. `Fluxy.reset()` clears everything, for tests.
+Behaviour to know: as in GetX 4, app-wide dependencies and translations set up in `main()` survive the `BrookApp` being disposed and mounted again (since v1.6.0); only a page's own `bindings` close with it. `Brook.reset()` clears everything, for tests.
 
-Since v1.7.0 a language never turns the app right-to-left by itself (GetX flipped it for `fa`, `ar`, `he`, `ps`, `ur`): an app that wants that passes `FluxyApp(directionFor: (l) => rtlLanguages.contains(l.languageCode) ? TextDirection.rtl : TextDirection.ltr)`. Apps that used `Locale('persian', 'US')` to avoid the flip can use `Locale('fa', 'IR')`. Other translation changes: [fluxy_i18n, Coming from GetX](packages/fluxy_i18n/README.md#coming-from-getx).
+Since v1.7.0 a language never turns the app right-to-left by itself (GetX flipped it for `fa`, `ar`, `he`, `ps`, `ur`): an app that wants that passes `BrookApp(directionFor: (l) => rtlLanguages.contains(l.languageCode) ? TextDirection.rtl : TextDirection.ltr)`. Apps that used `Locale('persian', 'US')` to avoid the flip can use `Locale('fa', 'IR')`. Other translation changes: [brook_i18n, Coming from GetX](packages/brook_i18n/README.md#coming-from-getx).
 
-| GetX | Fluxy |
+| GetX | Brook |
 |---|---|
-| `package:get/get.dart` (package `get`) | `package:fluxy/fluxy.dart` (package `fluxy`) |
-| `Get` (`Get.to`, `Get.back`, …) | `Fluxy` (`Fluxy.to`, `Fluxy.back`, …); not the DI calls, see below |
-| `GetInterface` | `FluxyInterface` |
-| `GetMaterialApp` | `FluxyApp` |
-| `GetCupertinoApp` | `FluxyCupertinoApp` |
-| `GetPage` | `FluxyPage` |
-| `GetPageBuilder` | `FluxyPageBuilder` |
-| `GetRouteAwarePageBuilder` | `FluxyRouteAwarePageBuilder` |
-| `GetMiddleware` | `FluxyPage(redirect:)` / `FluxyApp(redirect:)` (`FluxyMiddleware` until v1.2.0) |
-| `GetDelegate` | `FluxyDelegate` |
-| `GetInformationParser` | `FluxyInformationParser` |
-| `GetNavigator` | `FluxyNavigator` |
-| `GetObserver` | `FluxyObserver` |
-| `GetRouterOutlet` | `FluxyRouterOutlet` (`parent:` instead of `anchorRoute:` since v1.2.0) |
-| `IGetNavigation` | `FluxyNavigation` (since v1.3.0) |
+| `package:get/get.dart` (package `get`) | `package:brook/brook.dart` (package `brook`) |
+| `Get` (`Get.to`, `Get.back`, …) | `Brook` (`Brook.to`, `Brook.back`, …); not the DI calls, see below |
+| `GetInterface` | `BrookInterface` |
+| `GetMaterialApp` | `BrookApp` |
+| `GetCupertinoApp` | `BrookCupertinoApp` |
+| `GetPage` | `BrookPage` |
+| `GetPageBuilder` | `BrookPageBuilder` |
+| `GetRouteAwarePageBuilder` | `BrookRouteAwarePageBuilder` |
+| `GetMiddleware` | `BrookPage(redirect:)` / `BrookApp(redirect:)` (`FluxyMiddleware` until v1.2.0) |
+| `GetDelegate` | `BrookDelegate` |
+| `GetInformationParser` | `BrookInformationParser` |
+| `GetNavigator` | `BrookNavigator` |
+| `GetObserver` | `BrookObserver` |
+| `GetRouterOutlet` | `BrookRouterOutlet` (`parent:` instead of `anchorRoute:` since v1.2.0) |
+| `IGetNavigation` | `BrookNavigation` (since v1.3.0) |
 | `SmartManagement`, `Get.smartManagement` | removed in v1.4.0: app-wide `Dep`s live until `delete`; page `bindings` / `DependencyScope` give a page's lifetime |
 | `lazyPut(fenix: true)` | a `Dep` (its builder stays after `delete`) |
 | `RouterReportManager`, `RouteReportMixin` | page scopes; `DependencyScope` |
-| `GetPageRoute` | `FluxyPageRoute` |
-| `GetModalBottomSheetRoute` | `FluxyModalBottomSheetRoute` |
-| `GetPageRouteTransitionMixin` | `FluxyPageRouteTransitionMixin` |
-| `GetSnackBar` | `FluxySnackBar` |
-| `GetSnackBarState` | `FluxySnackBarState` |
+| `GetPageRoute` | `BrookPageRoute` |
+| `GetModalBottomSheetRoute` | `BrookModalBottomSheetRoute` |
+| `GetPageRouteTransitionMixin` | `BrookPageRouteTransitionMixin` |
+| `GetSnackBar` | `BrookSnackBar` |
+| `GetSnackBarState` | `BrookSnackBarState` |
 | `SnackPosition.BOTTOM`, `SnackStyle.FLOATING`, `SnackbarStatus.OPEN` … (GetX 4) | lower case: `SnackPosition.bottom`, `SnackStyle.floating`, `SnackbarStatus.open` … (codemod only: `dart fix` has no fix for enum values) |
-| `GetHeroScope` | `FluxyHeroScope` |
-| `GetBackGestureController` | `FluxyBackGestureController` |
-| `GetBackGestureDetector` | `FluxyBackGestureDetector` |
-| `GetBackGestureDetectorState` | `FluxyBackGestureDetectorState` |
-| `GetNavigationExt` | `FluxyNavigationExt` |
-| `GetResetExt` | `FluxyResetExt` |
-| `GetxController` | `FluxyController` |
-| `GetxService` | `FluxyService` |
-| `GetxServiceMixin` | `FluxyServiceMixin` |
-| `GetLifeCycleMixin` | `FluxyLifeCycleMixin` |
+| `GetHeroScope` | `BrookHeroScope` |
+| `GetBackGestureController` | `BrookBackGestureController` |
+| `GetBackGestureDetector` | `BrookBackGestureDetector` |
+| `GetBackGestureDetectorState` | `BrookBackGestureDetectorState` |
+| `GetNavigationExt` | `BrookNavigationExt` |
+| `GetResetExt` | `BrookResetExt` |
+| `GetxController` | `BrookController` |
+| `GetxService` | `BrookService` |
+| `GetxServiceMixin` | `BrookServiceMixin` |
+| `GetLifeCycleMixin` | `BrookLifeCycleMixin` |
 | `GetView`, `GetWidget` | removed: a `StatelessWidget`, see below |
 | `Bindings` | `Binding` with `void dependencies()` that calls `handle.register()` |
 | `GetBuilder`, `GetX` | removed: `Obx`, or Flutter's `ListenableBuilder`, see below |
-| `GetStatus` | `FluxyStatus` |
-| `GetListenable` | `FluxyListenable` |
-| `GetNotifier` | `FluxyNotifier` |
-| `GetTickerProviderStateMixin` | `FluxyTickerProviderStateMixin` |
-| `GetSingleTickerProviderStateMixin` | `FluxySingleTickerProviderStateMixin` |
-| `GetReactiveExt` | `FluxyReactiveExt` |
+| `GetStatus` | `BrookStatus` |
+| `GetListenable` | `BrookListenable` |
+| `GetNotifier` | `BrookNotifier` |
+| `GetTickerProviderStateMixin` | `BrookTickerProviderStateMixin` |
+| `GetSingleTickerProviderStateMixin` | `BrookSingleTickerProviderStateMixin` |
+| `GetReactiveExt` | `BrookReactiveExt` |
 | `GetResponsiveView` | removed in v2.0.0: `ScreenTypeBuilder` / `context.screenType` (controller through a `Dep`'s `.of(context)`) |
 | `GetResponsiveWidget` | removed in v2.0.0: `ScreenTypeBuilder` |
 | `GetResponsiveMixin` | removed in v2.0.0: `ScreenTypeBuilder` |
 | `GetAnimatedBuilder`, `.fadeIn()` … | removed in v2.0.0: Flutter's `TweenAnimationBuilder` / implicit animations, or an animation package |
-| `GetPlatform` | `FluxyPlatform` |
+| `GetPlatform` | `BrookPlatform` |
 | `GetUtils` | removed in v2.0.0: the String extensions (`s.isEmail`, `s.camelCase` …) |
-| `GetStringUtils` | `FluxyStringUtils` |
-| `GetNumUtils` | `FluxyNumUtils` |
-| `GetDurationUtils` | `FluxyDurationUtils` |
-| `GetDynamicUtils` | `FluxyDynamicUtils` |
-| `GetQueue` | `FluxyQueue` |
-| `GetQueueCancelledException` | `FluxyQueueCancelledException` |
-| `Get.until((route) => route.isFirst)` | `Fluxy.backToFirst()` (closes dialogs and sheets too; since v1.6.0) |
-| `Get.key.currentState` (null without an app) | `Fluxy.navigator` (null without an app; `Fluxy.key` throws there; since v1.6.0) |
-| automatic right-to-left for `fa` / `ar` / `he` / `ps` / `ur` | `FluxyApp(textDirection:)` / `directionFor:` (left-to-right otherwise; since v1.7.0) |
+| `GetStringUtils` | `BrookStringUtils` |
+| `GetNumUtils` | `BrookNumUtils` |
+| `GetDurationUtils` | `BrookDurationUtils` |
+| `GetDynamicUtils` | `BrookDynamicUtils` |
+| `GetQueue` | `BrookQueue` |
+| `GetQueueCancelledException` | `BrookQueueCancelledException` |
+| `Get.until((route) => route.isFirst)` | `Brook.backToFirst()` (closes dialogs and sheets too; since v1.6.0) |
+| `Get.key.currentState` (null without an app) | `Brook.navigator` (null without an app; `Brook.key` throws there; since v1.6.0) |
+| automatic right-to-left for `fa` / `ar` / `he` / `ps` / `ur` | `BrookApp(textDirection:)` / `directionFor:` (left-to-right otherwise; since v1.7.0) |
 | `trPlural(pluralKey, n)` (`n == 1`) | same call on the CLDR `one` category; `trCount(n)` with `key.one` / `key.few` / … forms (since v1.7.0) |
 
 ## Moving an app that uses flutter/material
 
-Fluxy is built on `material_ui` / `cupertino_ui`, so `FluxyApp(theme:, themeMode:)` take their types, and an app importing `package:flutter/material.dart` gets `ThemeData` / `ThemeMode` type errors. Moving an app took these steps:
+Brook is built on `material_ui` / `cupertino_ui`, so `BrookApp(theme:, themeMode:)` take their types, and an app importing `package:flutter/material.dart` gets `ThemeData` / `ThemeMode` type errors. Moving an app took these steps:
 
 1. Add `material_ui` and `cupertino_ui` to `pubspec.yaml`, and rewrite the imports: `dart run tool/migrate.dart <app> --material-ui` turns `package:flutter/material.dart` into `package:material_ui/material_ui.dart` and `flutter/cupertino` into `cupertino_ui`.
-2. Packages still on `flutter/material` (date pickers, `printing`, `intl_phone_field`, `flutter_slidable` …) read `flutter/material`'s `Theme`. Wrap the app in `MaterialUiCompatibilityBridge` (deprecated, but the official bridge) in `FluxyApp(builder:)`, so they get the app's colours and fonts, dark mode included:
+2. Packages still on `flutter/material` (date pickers, `printing`, `intl_phone_field`, `flutter_slidable` …) read `flutter/material`'s `Theme`. Wrap the app in `MaterialUiCompatibilityBridge` (deprecated, but the official bridge) in `BrookApp(builder:)`, so they get the app's colours and fonts, dark mode included:
 
    ```dart
    builder: (context, child) =>

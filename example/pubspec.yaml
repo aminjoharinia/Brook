@@ -1,5 +1,5 @@
-name: fluxy_example
-description: "Fluxy examples: state, dependencies, typed routes, async loading, a sign-in guard, translations and themes, with tests."
+name: brook_example
+description: "Brook examples: state, dependencies, typed routes, async loading, a sign-in guard, translations and themes, with tests."
 publish_to: 'none'
 version: 1.0.0
 
@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.8.0
-  fluxy:
+  brook:
     path: ../
 
 dev_dependencies:

@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 
 class Forecast {
   const Forecast(this.city, this.celsius, this.condition);

@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 
 /// An immutable row: an edit stores a new [Todo], so the list notifies.
 class Todo {
@@ -13,7 +13,7 @@ class Todo {
 
 enum TodoFilter { all, active, done }
 
-class TodosController extends FluxyController {
+class TodosController extends BrookController {
   final todos = <Todo>[
     const Todo(1, 'Read the getting-started guide', done: true),
     const Todo(2, 'Try a typed route'),

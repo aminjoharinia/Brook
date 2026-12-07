@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -36,6 +36,6 @@ void main() {
       Theme.of(t.element(find.text('Theme'))).brightness,
       Brightness.dark,
     );
-    expect(Fluxy.isDarkMode, isTrue);
+    expect(Brook.isDarkMode, isTrue);
   });
 }

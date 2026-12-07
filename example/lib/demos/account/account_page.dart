@@ -1,10 +1,10 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import 'auth.dart';
 
-/// Only reachable signed in: its `FluxyPage` has `redirect: requireSignIn`.
+/// Only reachable signed in: its `BrookPage` has `redirect: requireSignIn`.
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
 
@@ -29,7 +29,7 @@ class AccountPage extends StatelessWidget {
             OutlinedButton(
               onPressed: () {
                 a.signOut();
-                Fluxy.offAllNamed(Routes.home);
+                Brook.offAllNamed(Routes.home);
               },
               child: Text('sign_out'.tr),
             ),

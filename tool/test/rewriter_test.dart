@@ -195,10 +195,10 @@ GetStatus e;''';
 
     test('longest member pair wins, words still apply to the rest', () {
       const map =
-          'Get Fluxy\nGet.context.size Screen.size\nGet.context Nav.context';
+          'Get Brook\nGet.context.size Screen.size\nGet.context Nav.context';
       expect(
         apply(map, 'Get.context.size; Get.context; Get.put(x);'),
-        'Screen.size; Nav.context; Fluxy.put(x);',
+        'Screen.size; Nav.context; Brook.put(x);',
       );
     });
 
@@ -213,7 +213,7 @@ GetStatus e;''';
   });
 
   group('URIs', () {
-    const uri = 'package:get/get.dart package:fluxy/fluxy.dart';
+    const uri = 'package:get/get.dart package:brook/brook.dart';
 
     test('rewrites import and export directives', () {
       expect(
@@ -221,7 +221,7 @@ GetStatus e;''';
           uri,
           "import 'package:get/get.dart';\nexport \"package:get/get.dart\" show Get;",
         ),
-        "import 'package:fluxy/fluxy.dart';\nexport \"package:fluxy/fluxy.dart\" show Get;",
+        "import 'package:brook/brook.dart';\nexport \"package:brook/brook.dart\" show Get;",
       );
     });
 
@@ -238,7 +238,7 @@ import 'package:get/get.dart' as get;
 ''';
         expect(
           apply(uri, source),
-          source.replaceAll('package:get/get.dart', 'package:fluxy/fluxy.dart'),
+          source.replaceAll('package:get/get.dart', 'package:brook/brook.dart'),
         );
       },
     );
@@ -254,13 +254,13 @@ void main() {
     });
 
     test('a prefix pair rewrites every URI under it', () {
-      const map = 'package:get/ package:fluxy/';
+      const map = 'package:get/ package:brook/';
       expect(
         apply(
           map,
           "import 'package:get/get.dart';\nimport 'package:get/route_manager.dart';\nimport 'package:getter/x.dart';",
         ),
-        "import 'package:fluxy/get.dart';\nimport 'package:fluxy/route_manager.dart';\nimport 'package:getter/x.dart';",
+        "import 'package:brook/get.dart';\nimport 'package:brook/route_manager.dart';\nimport 'package:getter/x.dart';",
       );
     });
   });
@@ -318,7 +318,7 @@ void main() {
 
     test('a URI prefix pair needs / on both sides', () {
       expect(
-        () => RenameMap.parse('package:get/ package:fluxy'),
+        () => RenameMap.parse('package:get/ package:brook'),
         throwsA(isA<RenameMapException>()),
       );
     });

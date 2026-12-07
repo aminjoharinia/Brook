@@ -1,7 +1,7 @@
 // Version-specific calls (v1.0.0).
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 
 bool match(String location) =>
-    Fluxy.rootController.rootDelegate.matchRoute(location).route != null;
+    Brook.rootController.rootDelegate.matchRoute(location).route != null;
 
-int stackLength() => Fluxy.rootController.rootDelegate.activePages.length;
+int stackLength() => Brook.rootController.rootDelegate.activePages.length;

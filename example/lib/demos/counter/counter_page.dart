@@ -1,9 +1,9 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The basics: `.obs` values, a `Computed`, and an `Obx` that rebuilds when
 /// what it read changes.
-class CounterController extends FluxyController {
+class CounterController extends BrookController {
   final count = 0.obs;
   final step = 1.obs;
 

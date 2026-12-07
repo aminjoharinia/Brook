@@ -1,5 +1,5 @@
 name: bench_riverpod
-description: Fluxy state-management benchmark (riverpod).
+description: Brook state-management benchmark (riverpod).
 publish_to: none
 version: 1.0.0
 

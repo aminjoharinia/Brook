@@ -1,0 +1,177 @@
+{
+  "library": "Brook",
+  "notes": "Rx.addListener, glitch-free Computed, Brook.batch, Obx",
+  "size": "normal",
+  "asyncNotify": false,
+  "dart": "3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on \"macos_arm64\"",
+  "os": "Version 27.2.1 (Build 26B131)",
+  "cpus": 12,
+  "mode": "release",
+  "results": [
+    {
+      "id": "create",
+      "ok": true,
+      "medianUs": 35,
+      "p25Us": 34,
+      "p75Us": 38,
+      "minUs": 31,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 35.0,
+      "metrics": {}
+    },
+    {
+      "id": "write",
+      "ok": true,
+      "medianUs": 85,
+      "p25Us": 84,
+      "p75Us": 86,
+      "minUs": 74,
+      "samples": 400,
+      "opsPerRun": 10000,
+      "nsPerOp": 8.5,
+      "metrics": {}
+    },
+    {
+      "id": "fanout",
+      "ok": true,
+      "medianUs": 246,
+      "p25Us": 245,
+      "p75Us": 249,
+      "minUs": 233,
+      "samples": 400,
+      "opsPerRun": 100,
+      "nsPerOp": 2460.0,
+      "metrics": {}
+    },
+    {
+      "id": "subscribe",
+      "ok": true,
+      "medianUs": 27,
+      "p25Us": 25,
+      "p75Us": 29,
+      "minUs": 23,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 27.0,
+      "metrics": {}
+    },
+    {
+      "id": "wide",
+      "ok": true,
+      "medianUs": 1659,
+      "p25Us": 1643,
+      "p75Us": 1669,
+      "minUs": 1593,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 1659.0,
+      "metrics": {}
+    },
+    {
+      "id": "chain",
+      "ok": true,
+      "medianUs": 2661,
+      "p25Us": 2628,
+      "p75Us": 2702,
+      "minUs": 2370,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 2661.0,
+      "metrics": {}
+    },
+    {
+      "id": "diamond",
+      "ok": true,
+      "medianUs": 90,
+      "p25Us": 88,
+      "p75Us": 93,
+      "minUs": 80,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 90.0,
+      "metrics": {
+        "listenerCallsPerWrite": 1.0,
+        "glitchesPerWrite": 0.0,
+        "recomputesPerWrite": 1.0
+      }
+    },
+    {
+      "id": "batch",
+      "ok": true,
+      "medianUs": 102,
+      "p25Us": 100,
+      "p75Us": 105,
+      "minUs": 95,
+      "samples": 400,
+      "opsPerRun": 100,
+      "nsPerOp": 1020.0,
+      "metrics": {
+        "listenerCallsPerRound": 1.0
+      }
+    },
+    {
+      "id": "mount",
+      "ok": true,
+      "medianUs": 1077,
+      "p25Us": 1041,
+      "p75Us": 1226,
+      "minUs": 948,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 1077.0,
+      "metrics": {}
+    },
+    {
+      "id": "mountShared",
+      "ok": true,
+      "medianUs": 1042,
+      "p25Us": 1016,
+      "p75Us": 1209,
+      "minUs": 921,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 1042.0,
+      "metrics": {}
+    },
+    {
+      "id": "rebuildAll",
+      "ok": true,
+      "medianUs": 344,
+      "p25Us": 339,
+      "p75Us": 355,
+      "minUs": 318,
+      "samples": 400,
+      "opsPerRun": 1000,
+      "nsPerOp": 344.0,
+      "metrics": {}
+    },
+    {
+      "id": "rebuildOne",
+      "ok": true,
+      "medianUs": 241,
+      "p25Us": 227,
+      "p75Us": 253,
+      "minUs": 211,
+      "samples": 400,
+      "opsPerRun": 1,
+      "nsPerOp": 241000.0,
+      "metrics": {}
+    },
+    {
+      "id": "memory",
+      "ok": true,
+      "medianUs": 25533,
+      "p25Us": 25533,
+      "p75Us": 25533,
+      "minUs": 25533,
+      "samples": 1,
+      "opsPerRun": 200000,
+      "nsPerOp": 127.665,
+      "metrics": {
+        "bytesPerValue": 185.0,
+        "bytesPerListener": 232.0
+      }
+    }
+  ]
+}

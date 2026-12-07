@@ -67,13 +67,13 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(BenchApp(
-      library: 'Fluxy',
+      library: 'Brook',
       notes: 'Rx.addListener, glitch-free Computed, Get.batch, Obx',
       core: _NoCore(),
       widgets: _NoWidgets(),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Fluxy benchmark'), findsOneWidget);
+    expect(find.text('Brook benchmark'), findsOneWidget);
     expect(find.text('Wide derived'), findsOneWidget);
     expect(tester.takeException(), isNull);
 

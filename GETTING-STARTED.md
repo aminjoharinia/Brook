@@ -7,18 +7,18 @@ A small shop app, from an empty Flutter project to a tested app with two screens
 ```yaml
 # pubspec.yaml
 dependencies:
-  fluxy:
+  brook:
     git:
-      url: https://github.com/aminjoharinia/Fluxy.git
+      url: https://github.com/aminjoharinia/Brook.git
       ref: v2.2.0
   material_ui: ^1.8.0
 ```
 
-Every file imports `package:fluxy/fluxy.dart`. If you only need some pieces, depend on single packages instead (`packages/fluxy_state`, `packages/fluxy_nav`…; see the [README](README.md#install)).
+Every file imports `package:brook/brook.dart`. If you only need some pieces, depend on single packages instead (`packages/brook_state`, `packages/brook_nav`…; see the [README](README.md#install)).
 
 ## 1. The app
 
-`FluxyApp.router` replaces `MaterialApp.router`. It takes the pages, the dictionaries and the starting language:
+`BrookApp.router` replaces `MaterialApp.router`. It takes the pages, the dictionaries and the starting language:
 
 ```dart
 void main() => runApp(const ShopApp());
@@ -27,10 +27,10 @@ class ShopApp extends StatelessWidget {
   const ShopApp({super.key});
 
   @override
-  Widget build(BuildContext context) => FluxyApp.router(
+  Widget build(BuildContext context) => BrookApp.router(
     getPages: [
-      FluxyPage(name: homeRoute, page: () => const HomeView()),
-      FluxyPage(
+      BrookPage(name: homeRoute, page: () => const HomeView()),
+      BrookPage(
         name: productRoute.name,
         page: () => const ProductView(),
         binding: ProductBinding(),
@@ -45,7 +45,7 @@ class ShopApp extends StatelessWidget {
 
 ## 2. Routes
 
-A `FluxyRoute<A>` is a route name plus the type of its arguments. The page that sends arguments and the page that reads them then agree at compile time:
+A `BrookRoute<A>` is a route name plus the type of its arguments. The page that sends arguments and the page that reads them then agree at compile time:
 
 ```dart
 class Product {
@@ -56,21 +56,21 @@ class Product {
 }
 
 const homeRoute = '/';
-const productRoute = FluxyRoute<Product>('/product/:id');
+const productRoute = BrookRoute<Product>('/product/:id');
 ```
 
-- `productRoute.to(product, path: {'id': product.id})` goes to `/product/7` with the product as arguments. `off` replaces the current page and `offAll` clears the stack. Each one returns the page's result (`Fluxy.back(result: ...)`).
+- `productRoute.to(product, path: {'id': product.id})` goes to `/product/7` with the product as arguments. `off` replaces the current page and `offAll` clears the stack. Each one returns the page's result (`Brook.back(result: ...)`).
 - `productRoute.of(context)` reads the arguments in a widget, and `productRoute.current` reads them in a controller. Both return a `Product`. Arguments of another type throw a `RouteArgumentError` that names the route and both types.
-- If arguments are optional, use a nullable type: `FluxyRoute<String?>('/search')`.
+- If arguments are optional, use a nullable type: `BrookRoute<String?>('/search')`.
 
-Plain `Fluxy.toNamed('/address', arguments: x)` still works, without type checks.
+Plain `Brook.toNamed('/address', arguments: x)` still works, without type checks.
 
 ## 3. State and dependencies
 
 A controller holds `.obs` values. A `Computed` derives a value from them and recomputes only when something it reads changes:
 
 ```dart
-class CartController extends FluxyController {
+class CartController extends BrookController {
   final items = <Product>[].obs;
   late final total = Computed(
     () => items.fold<double>(0, (sum, p) => sum + p.price),
@@ -79,7 +79,7 @@ class CartController extends FluxyController {
   void add(Product p) => items.add(p);
 }
 
-class ProductController extends FluxyController {
+class ProductController extends BrookController {
   ProductController(this.product);
   final Product product;
   final quantity = 1.obs;
@@ -160,7 +160,7 @@ class ProductView extends StatelessWidget {
               for (var i = 0; i < page.quantity.value; i++) {
                 c.add(page.product);
               }
-              Fluxy.back();
+              Brook.back();
             },
             child: Text('add_to_cart'.tr),
           ),
@@ -171,7 +171,7 @@ class ProductView extends StatelessWidget {
 }
 ```
 
-Never create `.obs` values or workers inside `build`. `fluxy_lints` reports it (see the [README](README.md)).
+Never create `.obs` values or workers inside `build`. `brook_lints` reports it (see the [README](README.md)).
 
 ## 5. Translations
 
@@ -198,15 +198,15 @@ class AppTranslations extends Translations {
 }
 ```
 
-`Fluxy.updateLocale(const Locale('fa', 'IR'))` switches the language. Text direction stays left-to-right unless you pass `FluxyApp(textDirection:)` or `directionFor:`, because the language never sets it on its own.
+`Brook.updateLocale(const Locale('fa', 'IR'))` switches the language. Text direction stays left-to-right unless you pass `BrookApp(textDirection:)` or `directionFor:`, because the language never sets it on its own.
 
 ## 6. Tests
 
-Use plain `flutter_test`. Call `Fluxy.reset()` between tests, and swap any dependency with `overrideWith`:
+Use plain `flutter_test`. Call `Brook.reset()` between tests, and swap any dependency with `overrideWith`:
 
 ```dart
 void main() {
-  tearDown(Fluxy.reset);
+  tearDown(Brook.reset);
 
   testWidgets('add a product to the cart', (tester) async {
     await tester.pumpWidget(const ShopApp());
@@ -237,7 +237,7 @@ void main() {
     await tester.pumpWidget(const ShopApp());
     await tester.pumpAndSettle();
     // Completes after the next frame; in a test, pump instead of awaiting.
-    Fluxy.updateLocale(const Locale('fa', 'IR'));
+    Brook.updateLocale(const Locale('fa', 'IR'));
     await tester.pumpAndSettle();
     expect(find.text('سبد خالی است'), findsOneWidget);
   });
@@ -246,8 +246,8 @@ void main() {
 
 ## Next
 
-- [packages/fluxy_state](packages/fluxy_state/README.md): `Computed`, `effect`, workers, `RxFuture`, `RxCommand`, copy-on-write edits (`patch`, `setIn`).
-- [packages/fluxy_nav](packages/fluxy_nav/README.md): `redirect`, nested outlets, dialogs, sheets, snackbars, web URLs.
-- [packages/fluxy_i18n](packages/fluxy_i18n/README.md): lookup order, `trParams`, native digits, the missing-key check.
-- [packages/fluxy_ui](packages/fluxy_ui/README.md): `context.responsive(...)` and `ScreenTypeBuilder`.
-- [MIGRATING.md](MIGRATING.md): moving an app from GetX or from Fluxy before v2.1.0.
+- [packages/brook_state](packages/brook_state/README.md): `Computed`, `effect`, workers, `RxFuture`, `RxCommand`, copy-on-write edits (`patch`, `setIn`).
+- [packages/brook_nav](packages/brook_nav/README.md): `redirect`, nested outlets, dialogs, sheets, snackbars, web URLs.
+- [packages/brook_i18n](packages/brook_i18n/README.md): lookup order, `trParams`, native digits, the missing-key check.
+- [packages/brook_ui](packages/brook_ui/README.md): `context.responsive(...)` and `ScreenTypeBuilder`.
+- [MIGRATING.md](MIGRATING.md): moving an app from GetX or from Brook before v2.1.0.

@@ -1,5 +1,5 @@
 name: bench_kit
-description: Shared harness for the Fluxy state-management benchmarks.
+description: Shared harness for the Brook state-management benchmarks.
 publish_to: none
 version: 1.0.0
 

@@ -1,9 +1,9 @@
 // The README's quick tour, run as a test so it stays true. Keep in step.
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class CounterController extends FluxyController {
+class CounterController extends BrookController {
   final count = 0.obs;
   late final doubled = Computed(() => count.value * 2);
   void increment() => count.value++;
@@ -18,7 +18,7 @@ class CounterBinding extends Binding {
 }
 
 // A route whose arguments are typed: only a String compiles.
-const greetRoute = FluxyRoute<String>('/greet');
+const greetRoute = BrookRoute<String>('/greet');
 
 class CounterPage extends StatelessWidget {
   const CounterPage({super.key});
@@ -52,14 +52,14 @@ class GreetPage extends StatelessWidget {
       Scaffold(body: Center(child: Text(greetRoute.of(context))));
 }
 
-Widget app() => FluxyApp.router(
+Widget app() => BrookApp.router(
   getPages: [
-    FluxyPage(
+    BrookPage(
       name: '/',
       page: () => const CounterPage(),
       binding: CounterBinding(),
     ),
-    FluxyPage(name: greetRoute.name, page: () => const GreetPage()),
+    BrookPage(name: greetRoute.name, page: () => const GreetPage()),
   ],
   translationsKeys: {
     'en_US': {
@@ -72,7 +72,7 @@ Widget app() => FluxyApp.router(
 );
 
 void main() {
-  tearDown(Fluxy.reset);
+  tearDown(Brook.reset);
 
   testWidgets('count, then greet through the typed route', (tester) async {
     await tester.pumpWidget(app());

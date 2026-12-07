@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../demos/account/account_page.dart';
@@ -22,8 +22,8 @@ class ExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = settings();
-    return FluxyApp.router(
-      title: 'Fluxy examples',
+    return BrookApp.router(
+      title: 'Brook examples',
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       themeMode: s.themeMode.peek,
@@ -39,36 +39,36 @@ class ExampleApp extends StatelessWidget {
           ? TextDirection.rtl
           : TextDirection.ltr,
       getPages: [
-        FluxyPage(name: Routes.home, page: () => const HomePage()),
-        FluxyPage(
+        BrookPage(name: Routes.home, page: () => const HomePage()),
+        BrookPage(
           name: Routes.counter,
           page: () => const CounterPage(),
           binding: CounterBinding(),
         ),
-        FluxyPage(
+        BrookPage(
           name: Routes.todos,
           page: () => const TodosPage(),
           binding: TodosBinding(),
         ),
-        FluxyPage(name: Routes.shop, page: () => const ShopPage()),
-        FluxyPage(
+        BrookPage(name: Routes.shop, page: () => const ShopPage()),
+        BrookPage(
           name: productRoute.name,
           page: () => const ProductPage(),
           binding: ProductBinding(),
         ),
-        FluxyPage(name: Routes.cart, page: () => const CartPage()),
-        FluxyPage(
+        BrookPage(name: Routes.cart, page: () => const CartPage()),
+        BrookPage(
           name: Routes.weather,
           page: () => const WeatherPage(),
           binding: WeatherBinding(),
         ),
-        FluxyPage(
+        BrookPage(
           name: Routes.account,
           page: () => const AccountPage(),
           redirect: requireSignIn,
         ),
-        FluxyPage(name: Routes.login, page: () => const LoginPage()),
-        FluxyPage(name: Routes.settings, page: () => const SettingsPage()),
+        BrookPage(name: Routes.login, page: () => const LoginPage()),
+        BrookPage(name: Routes.settings, page: () => const SettingsPage()),
       ],
     );
   }

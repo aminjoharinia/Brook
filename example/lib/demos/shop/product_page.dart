@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
@@ -8,7 +8,7 @@ import 'shop_page.dart';
 
 /// Page-owned and built from the page's typed arguments. Two product pages
 /// on the stack each keep their own controller.
-class ProductController extends FluxyController {
+class ProductController extends BrookController {
   ProductController(this.product);
   final Product product;
   final quantity = 1.obs;
@@ -70,7 +70,7 @@ class ProductPage extends StatelessWidget {
             FilledButton.icon(
               onPressed: () {
                 cart().add(p, page.quantity.value);
-                Fluxy.back();
+                Brook.back();
               },
               icon: const Icon(Icons.add_shopping_cart),
               label: Text('add_to_cart'.tr),

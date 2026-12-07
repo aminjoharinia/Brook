@@ -1,4 +1,4 @@
-import 'package:fluxy/fluxy.dart';
+import 'package:brook/brook.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
@@ -18,7 +18,7 @@ class _LoginPageState extends State<LoginPage> {
   /// while it runs does nothing.
   late final _signIn = RxCommand(() async {
     await auth().signIn(_name.text);
-    Fluxy.offNamed(Fluxy.parameters['then'] ?? Routes.account);
+    Brook.offNamed(Brook.parameters['then'] ?? Routes.account);
   });
 
   @override

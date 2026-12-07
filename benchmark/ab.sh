@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A/B: the Fluxy benchmark app built from the working tree against the same
+# A/B: the Brook benchmark app built from the working tree against the same
 # app built from an older ref, run alternately (machine drift is ~5%, so
 # alternating matters) and hidden. Prints each scenario's best median.
 #   benchmark/ab.sh                      # vs HEAD, 5 rounds, every scenario
@@ -13,7 +13,7 @@ REPO="$(cd .. && pwd)"
 REF="${1:-HEAD}"
 ROUNDS="${ROUNDS:-5}"
 ONLY="${ONLY:-}"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/fluxy-ab.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/brook-ab.XXXXXX")"
 OLD="$TMP/old"
 trap 'git -C "$REPO" worktree remove --force "$OLD" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
 
@@ -21,7 +21,7 @@ git -C "$REPO" worktree add -q --detach "$OLD" "$REF"
 rsync -a --exclude build --exclude .dart_tool --exclude results "$BENCH/" "$OLD/benchmark/"
 
 build() {
-  (cd "$1/benchmark/apps/fluxy" && flutter pub get >/dev/null &&
+  (cd "$1/benchmark/apps/brook" && flutter pub get >/dev/null &&
     flutter build macos --release \
       --dart-define=BENCH_OUT="$TMP/out.json" \
       --dart-define=BENCH_ONLY="$ONLY" >/dev/null 2>&1)
@@ -29,12 +29,12 @@ build() {
 echo "== build $REF"; build "$OLD"
 echo "== build working tree"; build "$REPO"
 
-app=build/macos/Build/Products/Release/bench_fluxy.app
+app=build/macos/Build/Products/Release/bench_brook.app
 for n in $(seq 1 "$ROUNDS"); do
   for side in new old; do
     root="$REPO"; [ "$side" = old ] && root="$OLD"
     rm -f "$TMP/out.json"
-    open -W -g -n "$root/benchmark/apps/fluxy/$app" --args --hidden
+    open -W -g -n "$root/benchmark/apps/brook/$app" --args --hidden
     mv "$TMP/out.json" "$TMP/$side-$n.json"
   done
   echo "== round $n/$ROUNDS"

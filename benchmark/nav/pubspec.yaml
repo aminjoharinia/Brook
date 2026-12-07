@@ -1,5 +1,5 @@
 name: bench_nav
-description: Fluxy navigation benchmark (matching, push / pop, deep links, dialogs).
+description: Brook navigation benchmark (matching, push / pop, deep links, dialogs).
 publish_to: none
 version: 1.0.0
 
@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  fluxy:
+  brook:
     path: ../..
 
 flutter:
