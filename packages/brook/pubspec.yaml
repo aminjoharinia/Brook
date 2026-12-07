@@ -1,0 +1,33 @@
+name: brook
+description: "Flutter state management, dependency injection, typed navigation and translations in one set of small packages. A faster, glitch-free fork of GetX."
+version: 3.0.0
+repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook
+issue_tracker: https://github.com/aminjoharinia/Brook/issues
+topics:
+  - state-management
+  - navigation
+  - dependency-injection
+  - i18n
+  - getx
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.8.0
+  brook_core: ^3.0.0
+  brook_i18n: ^3.0.0
+  brook_nav: ^3.0.0
+  brook_state: ^3.0.0
+  brook_ui: ^3.0.0
+  brook_utils: ^3.0.0
+
+dev_dependencies:
+  cupertino_ui: ^1.1.4
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

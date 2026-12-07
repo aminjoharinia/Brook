@@ -11,10 +11,10 @@ pubspec.lock
 .flutter-plugins-dependencies
 
 # Example platform output
-example/android/local.properties
-example/ios/
-example/macos/Flutter/ephemeral/
-example/macos/Flutter/GeneratedPluginRegistrant.swift
+packages/brook/example/android/local.properties
+packages/brook/example/ios/
+packages/brook/example/macos/Flutter/ephemeral/
+packages/brook/example/macos/Flutter/GeneratedPluginRegistrant.swift
 
 # macOS
 .DS_Store

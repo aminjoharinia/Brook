@@ -1,12 +1,16 @@
 name: brook_core
-description: "Brook core: the Brook object, logging, engine access and equality helpers."
+description: "Core of the Brook packages: the Brook object, logging, engine access, equality helpers and a task queue."
 version: 3.0.0
-publish_to: none
-repository: https://github.com/aminjoharinia/Brook
+repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_core
+issue_tracker: https://github.com/aminjoharinia/Brook/issues
+topics:
+  - state-management
+  - getx
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
+resolution: workspace
 
 dependencies:
   flutter:

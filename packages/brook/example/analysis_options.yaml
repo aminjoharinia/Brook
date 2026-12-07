@@ -12,4 +12,4 @@ analyzer:
 # packages/brook_lints). CI also plants a mistake to check the plugin runs.
 plugins:
   brook_lints:
-    path: ../packages/brook_lints
+    path: ../../brook_lints

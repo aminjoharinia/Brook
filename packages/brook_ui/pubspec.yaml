@@ -1,12 +1,17 @@
 name: brook_ui
-description: "Brook UI: responsive layout by window size class."
+description: "Brook responsive layout: screen types by window size class, responsive values and builders, and height / width percentages."
 version: 3.0.0
-publish_to: none
-repository: https://github.com/aminjoharinia/Brook
+repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_ui
+issue_tracker: https://github.com/aminjoharinia/Brook/issues
+topics:
+  - responsive
+  - layout
+  - getx
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
+resolution: workspace
 
 dependencies:
   flutter:

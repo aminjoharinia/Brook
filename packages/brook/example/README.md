@@ -3,7 +3,7 @@
 One app, six small demos, each a few files you can copy from. Every demo has widget tests in [test/](test/), with the backends swapped through `Dep.overrideWith`.
 
 ```bash
-cd example
+cd packages/brook/example
 flutter run -d macos   # or chrome, an emulator, a device
 flutter test
 ```

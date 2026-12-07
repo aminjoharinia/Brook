@@ -1,6 +1,6 @@
 # Getting started
 
-A small shop app, from an empty Flutter project to a tested app with two screens, a page-owned controller, an app-wide cart, typed route arguments and two languages. This code also runs as a test in [test/getting_started_test.dart](test/getting_started_test.dart).
+A small shop app, from an empty Flutter project to a tested app with two screens, a page-owned controller, an app-wide cart, typed route arguments and two languages. This code also runs as a test in [packages/brook/test/getting_started_test.dart](packages/brook/test/getting_started_test.dart).
 
 ## 0. Install
 

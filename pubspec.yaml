@@ -1,32 +1,17 @@
-name: brook
-description: "Brook umbrella package : re-exports brook_core , brook_state , brook_nav , brook_i18n , brook_utils and brook_ui ."
-version: 3.0.0
-repository: https://github.com/aminjoharinia/Brook
+name: brook_workspace
+description: "The Brook repository: a pub workspace of the packages in packages/ (each published on its own)."
 publish_to: none
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.0"
 
-dependencies:
-  flutter:
-    sdk: flutter
-  material_ui: ^1.8.0
-  brook_core:
-    path: packages/brook_core
-  brook_i18n:
-    path: packages/brook_i18n
-  brook_nav:
-    path: packages/brook_nav
-  brook_state:
-    path: packages/brook_state
-  brook_ui:
-    path: packages/brook_ui
-  brook_utils:
-    path: packages/brook_utils
-
-dev_dependencies:
-  cupertino_ui: ^1.1.4
-  flutter_lints: ^6.0.0
-  flutter_test:
-    sdk: flutter
+workspace:
+  - packages/brook
+  - packages/brook/example
+  - packages/brook_core
+  - packages/brook_state
+  - packages/brook_i18n
+  - packages/brook_utils
+  - packages/brook_ui
+  - packages/brook_nav
+  - packages/brook_lints

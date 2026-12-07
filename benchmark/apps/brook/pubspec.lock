@@ -11,47 +11,47 @@ packages:
   brook:
     dependency: "direct main"
     description:
-      path: "../../.."
+      path: "../../../packages/brook"
       relative: true
     source: path
     version: "3.0.0"
   brook_core:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       path: "../../../packages/brook_core"
       relative: true
     source: path
     version: "3.0.0"
   brook_i18n:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       path: "../../../packages/brook_i18n"
       relative: true
     source: path
     version: "3.0.0"
   brook_nav:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       path: "../../../packages/brook_nav"
       relative: true
     source: path
     version: "3.0.0"
   brook_state:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       path: "../../../packages/brook_state"
       relative: true
     source: path
     version: "3.0.0"
   brook_ui:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       path: "../../../packages/brook_ui"
       relative: true
     source: path
     version: "3.0.0"
   brook_utils:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       path: "../../../packages/brook_utils"
       relative: true

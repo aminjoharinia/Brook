@@ -37,27 +37,20 @@ jobs:
             echo "::endgroup::"
           done
 
-      # The umbrella package (re-exports everything) and its tests.
-      - name: Umbrella (analyze + test)
-        run: |
-          flutter pub get
-          flutter analyze lib test
-          if [ -d test ]; then flutter test; fi
-
       # The example app builds against the local packages; it rots unseen
       # when nothing analyzes it.
       - name: Example (analyze + test)
-        working-directory: example
+        working-directory: packages/brook/example
         run: |
           flutter pub get
           flutter analyze
           flutter test
 
-      # example/ enables brook_lints by path. A plugin that fails to load
+      # The example enables brook_lints by path. A plugin that fails to load
       # reports nothing (flutter analyze still passes), so plant a mistake
       # and require its warning.
-      - name: brook_lints runs in example/
-        working-directory: example
+      - name: brook_lints runs in the example
+        working-directory: packages/brook/example
         run: |
           cat > lib/zz_lint_probe.dart <<'EOF'
           import 'package:flutter/widgets.dart';

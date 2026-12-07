@@ -1,18 +1,23 @@
 name: brook_state
-description: "Brook state: Rx observables, Obx, controllers, workers and dependency injection."
+description: "Brook state management: Rx observables, Obx, glitch-free Computed, effects, async state, controllers, workers and Dep injection."
 version: 3.0.0
-publish_to: none
-repository: https://github.com/aminjoharinia/Brook
+repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_state
+issue_tracker: https://github.com/aminjoharinia/Brook/issues
+topics:
+  - state-management
+  - reactive
+  - dependency-injection
+  - getx
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
+resolution: workspace
 
 dependencies:
   flutter:
     sdk: flutter
-  brook_core:
-    path: ../brook_core
+  brook_core: ^3.0.0
 
 dev_dependencies:
   # Tests only (MaterialApp); the package itself needs only flutter/widgets.

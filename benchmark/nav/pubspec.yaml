@@ -10,7 +10,22 @@ dependencies:
   flutter:
     sdk: flutter
   brook:
-    path: ../..
+    path: ../../packages/brook
 
 flutter:
   uses-material-design: true
+
+dependency_overrides:
+  # Brook from this checkout, not pub.dev.
+  brook_core:
+    path: ../../packages/brook_core
+  brook_state:
+    path: ../../packages/brook_state
+  brook_i18n:
+    path: ../../packages/brook_i18n
+  brook_nav:
+    path: ../../packages/brook_nav
+  brook_ui:
+    path: ../../packages/brook_ui
+  brook_utils:
+    path: ../../packages/brook_utils

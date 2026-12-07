@@ -1,12 +1,18 @@
 name: brook_utils
-description: "Brook utils: string checks and case helpers, duration / widget / context extensions, platform, queue."
+description: "Brook utilities: string checks and case helpers, duration, widget and context extensions, and platform detection."
 version: 3.0.0
-publish_to: none
-repository: https://github.com/aminjoharinia/Brook
+repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_utils
+issue_tracker: https://github.com/aminjoharinia/Brook/issues
+topics:
+  - utils
+  - extensions
+  - validation
+  - getx
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
+resolution: workspace
 
 dependencies:
   flutter:

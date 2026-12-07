@@ -1,11 +1,16 @@
 name: brook_lints
-description: "Brook lints: an analyzer plugin that reports Brook mistakes (undisposed workers, own() with types it cannot dispose ...)."
+description: "Analyzer plugin for Brook: reports undisposed workers, state made in build and in-place edits an Rx never hears about, with quick fixes."
 version: 3.0.0
-publish_to: none
-repository: https://github.com/aminjoharinia/Brook
+repository: https://github.com/aminjoharinia/Brook/tree/main/packages/brook_lints
+issue_tracker: https://github.com/aminjoharinia/Brook/issues
+topics:
+  - lints
+  - analyzer
+  - state-management
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
+resolution: workspace
 
 dependencies:
   analysis_server_plugin: ^0.3.26
