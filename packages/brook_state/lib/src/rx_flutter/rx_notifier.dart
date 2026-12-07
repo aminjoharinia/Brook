@@ -361,6 +361,20 @@ sealed class BrookStatus<T> with Equality {
 
   factory BrookStatus.success(T data) => SuccessStatus<T>(data);
 
+  /// Runs [load] and gives its result as a status: a [SuccessStatus] with
+  /// the data, or an [ErrorStatus] with what it threw. Never throws.
+  ///
+  /// ```dart
+  /// status.value = await BrookStatus.guard(() => api.save(form));
+  /// ```
+  static Future<BrookStatus<R>> guard<R>(Future<R> Function() load) async {
+    try {
+      return SuccessStatus<R>(await load());
+    } catch (e, st) {
+      return ErrorStatus<R>(e, stackTrace: st);
+    }
+  }
+
   /// Whether data is available: this success's data, or the data a loading
   /// / error status carried over from the last success.
   bool get hasData;

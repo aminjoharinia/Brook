@@ -5,6 +5,7 @@ export 'src/rx/rx_edit/rx_edit.dart';
 export 'src/rx/rx_types/rx_types.dart';
 export 'src/rx/rx_workers/rx_workers.dart';
 export 'src/rx_flutter/obx_element.dart';
+export 'src/rx_flutter/rx_async.dart';
 export 'src/rx_flutter/rx_batch.dart';
 export 'src/rx_flutter/rx_command.dart';
 export 'src/rx_flutter/rx_computed.dart';

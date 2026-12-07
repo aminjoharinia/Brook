@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../rx/rx_types/rx_types.dart';
 import '../simple/list_notifier.dart';
 import '../simple/reactive_owner.dart';
+import 'rx_async.dart';
 import 'rx_notifier.dart';
 
 /// A value derived from other Rx values, cached until one of them changes.
@@ -482,6 +483,9 @@ class Effect implements ScheduledReaction {
 /// Only the newest load counts: if [reload] is called again before an older
 /// load finished, the older result is ignored, so a slow response can never
 /// overwrite a newer one.
+///
+/// For loads that depend on other Rx values, are shared, cached or
+/// refreshed, see [AsyncComputed] and [AsyncFamily].
 class RxFuture<T> extends Rx<BrookStatus<T>> {
   /// Starts loading at once unless [lazy] is true (then call [reload]).
   RxFuture(this._load, {bool lazy = false}) : super(BrookStatus<T>.loading()) {
@@ -522,16 +526,24 @@ class RxFuture<T> extends Rx<BrookStatus<T>> {
     }
   }
 
-  /// Builds from the current status. Inside an `Obx`, subscribes it.
+  /// Builds from the current status; see [BrookStatusWhen.when]. Inside an
+  /// `Obx`, subscribes it. Unlike there, a reload shows [loading] unless
+  /// [skipLoadingOnRefresh] is true (the behavior before it existed).
   R when<R>({
     required R Function() loading,
     required R Function(T data) success,
     required R Function(Object error) error,
+    R Function()? empty,
+    bool skipLoadingOnRefresh = false,
+    bool skipError = false,
   }) {
-    return switch (value) {
-      SuccessStatus(:final data) => success(data),
-      ErrorStatus(error: final e) => error(e),
-      LoadingStatus() || EmptyStatus() => loading(),
-    };
+    return value.when(
+      loading: loading,
+      success: success,
+      error: error,
+      empty: empty,
+      skipLoadingOnRefresh: skipLoadingOnRefresh,
+      skipError: skipError,
+    );
   }
 }

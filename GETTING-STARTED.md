@@ -243,7 +243,7 @@ void main() {
 
 ## Next
 
-- [packages/brook_state](packages/brook_state/README.md): `Computed`, `effect`, workers, `RxFuture`, `RxCommand`, copy-on-write edits (`patch`, `setIn`).
+- [packages/brook_state](packages/brook_state/README.md): `Computed`, `effect`, workers, async data (`AsyncComputed`, `AsyncFamily`, `RxFuture`, `RxCommand`), copy-on-write edits (`patch`, `setIn`).
 - [packages/brook_nav](packages/brook_nav/README.md): `redirect`, nested outlets, dialogs, sheets, snackbars, web URLs.
 - [packages/brook_i18n](packages/brook_i18n/README.md): lookup order, `trParams`, native digits, the missing-key check.
 - [packages/brook_ui](packages/brook_ui/README.md): `context.responsive(...)` and `ScreenTypeBuilder`.

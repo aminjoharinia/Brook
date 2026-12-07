@@ -71,6 +71,50 @@ A `Computed` made in `onInit` / `onReady` is disposed with its controller; elsew
 
 A `Computed` that always reads the same values, whatever they hold (a sum over a fixed list of cells, a formula over fields it always reads), can say so: `Computed(fn, fixedSources: true)`. Release builds then track only its first run and read untracked afterwards, about 25% faster over 1,000 sources. Debug builds keep tracking and throw a `StateError` (at the read) if a run reads different values, so a wrong promise shows up during development. Leave it off when what it reads depends on a condition.
 
+## Async data
+
+Three tools, from simplest to most capable:
+
+- `RxFuture(() => api.rooms())`: one load, `reload()` again, newest answer wins.
+- `RxCommand(() => api.save(form), mode: ...)`: an action (submit, delete) with a rule for overlapping calls.
+- `AsyncComputed` and `AsyncFamily`: data that depends on other state and is shared, cached and refreshed (what Riverpod's `FutureProvider`, its families and `autoDispose` do).
+
+```dart
+class UserController extends BrookController {
+  final userId = 1.obs;
+
+  // Reloads by itself when userId changes; the newest load wins.
+  late final user = AsyncComputed((ref) async {
+    final id = userId.value; // read sources before the first await
+    return api.user(id);
+  });
+}
+
+// Cached per key; an entry nothing shows is dropped 5 minutes later.
+final posts = AsyncFamily<(int, int), List<Post>>(
+  (key, ref) => api.posts(user: key.$1, page: key.$2),
+  staleTime: const Duration(seconds: 30), // refetch when coming back after 30 s
+  retries: 2,
+);
+
+Obx(() => posts((userId.value, page)).when(
+  loading: () => const Spinner(),
+  success: (list) => PostList(list),
+  error: (e) => ErrorView(e),
+));
+
+RefreshIndicator(onRefresh: () => posts.reload((userId.value, page)), child: ...);
+await save.run(); // an RxCommand
+posts.invalidateWhere((key) => key.$1 == userId.value); // after a mutation
+```
+
+- **Lazy, tracked, newest wins.** Nothing loads until it is read or shown. The Rx values, `Computed`s and other `AsyncComputed`s (`other.future`) the loader reads before its first `await` are tracked: a change loads again (after `debounce:`, if given). A replaced load is cancelled: `ref.onCancel(token.cancel)` stops its request, and its result is ignored.
+- **Status.** The value is a `BrookStatus`. `reload()` and `invalidate()` keep the old data while loading and when they fail (`isRefreshing`, `data`). A reload because a source changed starts from plain loading (the data was for other inputs) unless `keepPreviousData: true` (search results). `when` keeps showing data during a refresh unless `skipLoadingOnRefresh: false`; `skipError: true` shows the old data instead of a failed refresh's error. `maybeWhen`, `whenData`, `requireData` and `BrookStatus.guard` work on any status.
+- **Caching.** With nothing listening an `AsyncComputed` holds no subscriptions but keeps its data; it loads again on the next read only if a source changed, it was invalidated, or its data is older than `staleTime`. An `AsyncFamily` entry with no listener and no load in flight is evicted after `cacheTime` (5 minutes); `maxSize` caps the number of entries (least recently used unused ones go first). Call `family(key)` each time instead of keeping an entry: an evicted one is closed.
+- **Writes.** `setData(x)` sets the data without loading (an optimistic update, or a detail page seeded from a list: `posts.setData(key, list)`); follow with `invalidate()` to confirm from the server. `await user.future` gives the data once the current load is done.
+- **Errors.** `retries: n` tries a failed load again (200 ms, doubling, at most 10 s; `retryDelay:` to change it) before the error shows.
+- Made in a controller's `onInit` (or as its `late final` field, first read there), an `AsyncComputed` or `AsyncFamily` is closed with the controller; elsewhere, `own(...)` it or call `close()` / `dispose()`.
+
 Depends on: brook_core.
 
 Part of [Brook](../../BROOK.md), a fork of GetX (MIT, © Jonny Borges).

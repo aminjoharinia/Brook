@@ -26,7 +26,7 @@ Where the others are ahead: Riverpod and BLoC have years of production use, DevT
 | Package | What it holds |
 |---|---|
 | `brook_core` | `Brook` object, logging, `Brook.asap`, `Equality`, `BrookQueue` |
-| `brook_state` | `.obs` / `Rx*`, `Obx`, glitch-free `Computed`, `effect`, `RxFuture`, `RxCommand`, controllers, workers, DI, `Brook.batch`, `peek`, copy-on-write edits |
+| `brook_state` | `.obs` / `Rx*`, `Obx`, glitch-free `Computed`, `effect`, async data (`AsyncComputed`, cached `AsyncFamily`, `RxFuture`, `RxCommand`), controllers, workers, DI, `Brook.batch`, `peek`, copy-on-write edits |
 | `brook_i18n` | `Translations`, reactive `.tr`, `.trParams`, CLDR plurals (`trCount`), native digits |
 | `brook_utils` | `BrookPlatform`, validators, extensions |
 | `brook_nav` | `BrookApp` / `BrookCupertinoApp`, router, typed routes (`BrookRoute<A>`), `Brook.to` / `back`, dialogs, sheets, snackbars; needs only `brook_core` and `brook_state` |
