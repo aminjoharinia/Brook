@@ -1,6 +1,6 @@
 name: brook_utils
 description: "Brook utils: string checks and case helpers, duration / widget / context extensions, platform, queue."
-version: 2.2.0
+version: 3.0.0
 publish_to: none
 repository: https://github.com/aminjoharinia/Brook
 

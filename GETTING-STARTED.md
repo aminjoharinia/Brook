@@ -10,7 +10,7 @@ dependencies:
   brook:
     git:
       url: https://github.com/aminjoharinia/Brook.git
-      ref: v2.2.0
+      ref: v3.0.0
   material_ui: ^1.8.0
 ```
 

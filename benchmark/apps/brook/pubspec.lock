@@ -14,49 +14,49 @@ packages:
       path: "../../.."
       relative: true
     source: path
-    version: "2.2.0"
+    version: "3.0.0"
   brook_core:
     dependency: transitive
     description:
       path: "../../../packages/brook_core"
       relative: true
     source: path
-    version: "2.2.0"
+    version: "3.0.0"
   brook_i18n:
     dependency: transitive
     description:
       path: "../../../packages/brook_i18n"
       relative: true
     source: path
-    version: "2.2.0"
+    version: "3.0.0"
   brook_nav:
     dependency: transitive
     description:
       path: "../../../packages/brook_nav"
       relative: true
     source: path
-    version: "2.2.0"
+    version: "3.0.0"
   brook_state:
     dependency: transitive
     description:
       path: "../../../packages/brook_state"
       relative: true
     source: path
-    version: "2.2.0"
+    version: "3.0.0"
   brook_ui:
     dependency: transitive
     description:
       path: "../../../packages/brook_ui"
       relative: true
     source: path
-    version: "2.2.0"
+    version: "3.0.0"
   brook_utils:
     dependency: transitive
     description:
       path: "../../../packages/brook_utils"
       relative: true
     source: path
-    version: "2.2.0"
+    version: "3.0.0"
   characters:
     dependency: transitive
     description:

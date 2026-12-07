@@ -1,6 +1,6 @@
 name: brook_ui
 description: "Brook UI: responsive layout by window size class."
-version: 2.2.0
+version: 3.0.0
 publish_to: none
 repository: https://github.com/aminjoharinia/Brook
 

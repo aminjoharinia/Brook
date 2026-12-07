@@ -1,6 +1,6 @@
 name: brook
 description: "Brook umbrella package : re-exports brook_core , brook_state , brook_nav , brook_i18n , brook_utils and brook_ui ."
-version: 2.2.0
+version: 3.0.0
 repository: https://github.com/aminjoharinia/Brook
 publish_to: none
 

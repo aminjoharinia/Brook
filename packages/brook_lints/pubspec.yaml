@@ -1,6 +1,6 @@
 name: brook_lints
 description: "Brook lints: an analyzer plugin that reports Brook mistakes (undisposed workers, own() with types it cannot dispose ...)."
-version: 2.2.0
+version: 3.0.0
 publish_to: none
 repository: https://github.com/aminjoharinia/Brook
 

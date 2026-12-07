@@ -10,7 +10,7 @@ plugins:
   brook_lints:
     git:
       url: https://github.com/aminjoharinia/Brook.git
-      ref: v2.2.0
+      ref: v3.0.0
       path: packages/brook_lints
     diagnostics:
       brook_discarded_worker: true   # the one opt-in rule

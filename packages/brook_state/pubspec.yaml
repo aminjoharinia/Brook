@@ -1,6 +1,6 @@
 name: brook_state
 description: "Brook state: Rx observables, Obx, controllers, workers and dependency injection."
-version: 2.2.0
+version: 3.0.0
 publish_to: none
 repository: https://github.com/aminjoharinia/Brook
 

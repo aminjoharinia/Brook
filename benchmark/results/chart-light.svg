@@ -236,5 +236,5 @@
 <text class="t2" x="860" y="677" font-size="12" text-anchor="end">Signals</text>
 <path class="other" d="M868,666 h33.7 a4.0,4.0 0 0 1 4.0,4.0 v6.0 a4.0,4.0 0 0 1 -4.0,4.0 h-33.7 z"/>
 <text class="t2" x="911.7" y="677" font-size="11.5">225 µs</text>
-<text class="t2" x="32" y="736" font-size="12">Brook 2.2.0 · GetX 5 5.0.0-rc9.3.3 · Riverpod 3.5.0 · BLoC 9.2.1 · Signals 7.1.0. Scenarios and method: benchmark/README.md.</text>
+<text class="t2" x="32" y="736" font-size="12">Brook 3.0.0 · GetX 5 5.0.0-rc9.3.3 · Riverpod 3.5.0 · BLoC 9.2.1 · Signals 7.1.0. Scenarios and method: benchmark/README.md.</text>
 </svg>

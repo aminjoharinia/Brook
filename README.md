@@ -23,12 +23,12 @@ dependencies:
   brook:                   # everything
     git:
       url: https://github.com/aminjoharinia/Brook.git
-      ref: v2.2.0
+      ref: v3.0.0
   # or one package:
   brook_state:
     git:
       url: https://github.com/aminjoharinia/Brook.git
-      ref: v2.2.0
+      ref: v3.0.0
       path: packages/brook_state
 ```
 

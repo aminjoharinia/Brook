@@ -117,7 +117,7 @@ def draw(theme):
                   f'font-size="11.5"{weight}>{label}</text>')
 
   versions = " · ".join(
-      f'{SHORT[l["key"]]} {next(iter(l["versions"].values()), "2.2.0").replace("-release-candidate-", "-rc")}'
+      f'{SHORT[l["key"]]} {next(iter(l["versions"].values()), "3.0.0").replace("-release-candidate-", "-rc")}'
       for l in libs
   )
   add(f'<text class="t2" x="{PAD_X}" y="{H - 24}" font-size="12">{escape(versions)}. '

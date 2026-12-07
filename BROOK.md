@@ -22,7 +22,7 @@ Everything:
 brook:
   git:
     url: https://github.com/aminjoharinia/Brook.git
-    ref: v2.2.0
+    ref: v3.0.0
 ```
 
 Only one package (for example state management):
@@ -31,7 +31,7 @@ Only one package (for example state management):
 brook_state:
   git:
     url: https://github.com/aminjoharinia/Brook.git
-    ref: v2.2.0
+    ref: v3.0.0
     path: packages/brook_state
 ```
 
@@ -238,7 +238,7 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - `FluxyQueue` moved from fluxy_utils to fluxy_core (the root package exports it as before; a project depending on fluxy_utils alone now imports fluxy_core for it).
   - GETTING-STARTED.md: a small app step by step (typed routes, controllers, `Dep`, translations, tests), run as `test/getting_started_test.dart`.
   - Tests: fluxy_core (queue moved in, `Equality`, `Fluxy.asap`, logging), fluxy_ui (more breakpoint and builder cases).
-- Unreleased:
+- v3.0.0: renamed to Brook, one example app, a benchmark chart:
   - Renamed to Brook (breaking, nothing else changed): packages `fluxy` / `fluxy_*` → `brook` / `brook_*`, the `Fluxy` object → `Brook`, every `Fluxy…` type → `Brook…`, lint rules `fluxy_*` → `brook_*`, repository github.com/aminjoharinia/Brook (the old address redirects). `tool/renames.txt` and `lib/fix_data.yaml` move an app from Fluxy as well as from GetX; MIGRATING.md "From Fluxy".
   - Examples: `example/` and `example_nav2/` replaced by one app in `example/` with six demos (counter, todos, a shop with typed routes and an `RxCommand` checkout, weather with `RxFuture`, an account page behind a sign-in redirect, language and theme in English, German and Persian), 14 widget tests, platforms android / ios / macos / web. CI analyzes and tests it; brook_lints still runs there.
   - README: the quick tour is a whole app (run as `test/readme_quick_tour_test.dart`), an Examples section, and the benchmark as a bar chart.
