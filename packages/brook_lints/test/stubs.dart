@@ -53,7 +53,6 @@ class BrookListenable<T> extends ListNotifierSingle implements RxInterface<T> {
   set value(T v) {}
   T get peek => throw 0;
   StreamSubscription<T> listen(void Function(T) onData) => throw 0;
-  void refresh() {}
   void close() {}
 }
 class Rx<T> extends BrookListenable<T> {

@@ -51,24 +51,13 @@ void main() {
       expect(calls, 1);
     });
 
-    test('update that edits in place notifies on the very first write', () {
+    test('update with a new value notifies on the very first write', () {
       final rx = _Model().obs;
       var calls = 0;
       rx.addListener(() => calls++);
-      rx.update((m) => m!..n = 1);
+      rx.update((m) => _Model()..n = 1);
       expect(calls, 1);
       expect(rx.peek.n, 1);
-    });
-
-    test('trigger notifies with the same value and sets a new one', () {
-      final rx = 3.obs;
-      var calls = 0;
-      rx.addListener(() => calls++);
-      rx.trigger(3);
-      expect(calls, 1);
-      rx.trigger(4);
-      expect(calls, 2);
-      expect(rx.peek, 4);
     });
   });
 

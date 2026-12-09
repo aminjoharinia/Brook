@@ -286,7 +286,7 @@ class Computed<T> extends ListNotifierSingle
     }
     if (_valueVersion != _notifiedVersion) {
       _notifiedVersion = _valueVersion;
-      refresh();
+      notifyChange();
     }
   }
 

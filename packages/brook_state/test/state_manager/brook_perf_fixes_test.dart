@@ -4,15 +4,15 @@ import 'package:brook_state/brook_state.dart';
 
 class ListController extends BrookController with StateMixin<List<int>> {}
 
-// An Rx is a ListNotifierSingle; refresh() notifies its listeners.
+// An Rx is a ListNotifierSingle; notifyChange() notifies its listeners.
 extension on RxInt {
   // ignore: invalid_use_of_protected_member
-  void notify() => refresh();
+  void notify() => notifyChange();
 }
 
 void main() {
   group('StateMixin status', () {
-    test('setSuccess with the same list edited in place notifies', () {
+    test('setSuccess: the same list edited in place does not notify, a new one does', () {
       final c = ListController();
       final list = <int>[1];
       c.setSuccess(list);
@@ -20,8 +20,21 @@ void main() {
       c.addListener(() => calls++);
       list.add(2);
       c.setSuccess(list);
+      expect(calls, 0, reason: 'the very data already shown');
+      c.setSuccess([...list, 3]);
       expect(calls, 1);
-      expect(c.state, [1, 2]);
+      expect(c.state, [1, 2, 3]);
+    });
+
+    test('a success after loading notifies even with the same data', () {
+      final c = ListController();
+      final list = <int>[1];
+      c.setSuccess(list);
+      c.setLoading();
+      var calls = 0;
+      c.addListener(() => calls++);
+      c.setSuccess(list);
+      expect(calls, 1);
     });
 
     test('an unchanged non-success status still does not notify', () {

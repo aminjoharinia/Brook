@@ -5,36 +5,29 @@ part of '../rx_types.dart';
 /// of those `Widgets` and Rx values.
 
 mixin RxObjectMixin<T> on BrookListenable<T> {
+  // An Rx notifies when it is given a new value, and only then: there is no
+  // public way to announce a change without one (GetX's `refresh()` is
+  // gone). An object edited in place and stored back is not a new value.
 
-  /// Makes a direct update of [value] adding it to the Stream
-  /// useful when you make use of Rx for custom Types to refresh your UI.
-  ///
-  /// Sample:
-  /// ```
-  ///  class Person {
-  ///     String name, last;
-  ///     int age;
-  ///     Person({this.name, this.last, this.age});
-  ///     @override
-  ///     String toString() => '$name $last, $age years old';
-  ///  }
-  ///
-  /// final person = Person(name: 'John', last: 'Doe', age: 18).obs;
-  /// person.value.name = 'Roi';
-  /// person.refresh();
-  /// print( person );
-  /// ```
-
-  /// updates the value to `null` and adds it to the Stream.
-  /// Even with null-safety coming, is still an important feature to support, as
-  /// `call()` doesn't accept `null` values. For instance,
-  /// `InputDecoration.errorText` has to be null to not show the "error state".
-  ///
-  /// Sample:
-  /// ```
-  /// final inputError = ''.obs..nil();
-  /// print('${inputError.runtimeType}: $inputError'); // outputs > RxString: null
-  /// ```
+  /// Debug builds: logs that [where] was given back the very object it holds
+  /// (so nothing notifies), when that object can be edited in place. Plain
+  /// values (numbers, strings, bools, enums, null) are left alone.
+  void _debugSameObject(String where, Object? object) {
+    assert(() {
+      if (object == null ||
+          object is num ||
+          object is String ||
+          object is bool ||
+          object is Enum) {
+        return true;
+      }
+      debugPrint('[Brook] $where was given the same ${object.runtimeType} '
+          'object it already holds, so nothing is notified. If it was '
+          'edited in place, give a new value instead (copyWith, patch, '
+          'setIn ...).');
+      return true;
+    }());
+  }
 
   // `call` (`rx()` / `rx(v)` / `rxn(null)`) is defined on BrookListenable.
   // It lets an Rx be passed where a `ValueChanged` is expected:
@@ -180,76 +173,24 @@ abstract class _RxImpl<T> extends BrookListenable<T> with RxObjectMixin<T> {
 
   Stream<R> map<R>(R Function(T? data) mapper) => stream.map(mapper);
 
-  /// Uses a callback to update [value] internally, similar to [refresh],
-  /// but provides the current value as the argument.
-  /// Makes sense for custom Rx types (like Models).
+  /// Gives this Rx the value [fn] makes from the current one:
   ///
-  /// Sample:
-  /// ```
-  ///  class Person {
-  ///     String name, last;
-  ///     int age;
-  ///     Person({this.name, this.last, this.age});
-  ///     @override
-  ///     String toString() => '$name $last, $age years old';
-  ///  }
-  ///
-  /// final person = Person(name: 'John', last: 'Doe', age: 18).obs;
-  /// person.update((person) {
-  ///   person.name = 'Roi';
-  /// });
-  /// print( person );
+  /// ```dart
+  /// person.update((p) => p.copyWith(name: 'Roi'));
   /// ```
   ///
-  /// If [fn] returns the same object it was given (it edited it in place),
-  /// listeners are still notified.
-  void update(T Function(T? val) fn) {
+  /// Like `value = ...`, it notifies only for a new value. If [fn] returns
+  /// the object it was given (it edited it in place), nothing is notified;
+  /// debug builds log a warning.
+  void update(T Function(T value) fn) {
     if (_writeAfterClose('updated')) return;
     final current = peek;
     final next = fn(current);
-    // Also on the first write (it used to need an earlier write first).
     if (identical(next, current)) {
-      refresh();
-    } else {
-      value = next;
+      _debugSameObject('update', next);
+      return;
     }
-  }
-
-  /// Following certain practices on Rx data, we might want to react to certain
-  /// listeners when a value has been provided, even if the value is the same.
-  /// At the moment, we ignore part of the process if we `.call(value)` with
-  /// the same value since it holds the value and there's no real
-  /// need triggering the entire process for the same value inside, but
-  /// there are other situations where we might be interested in
-  /// triggering this.
-  ///
-  /// For example, supposed we have a `int seconds = 2` and we want to animate
-  /// from invisible to visible a widget in two seconds:
-  /// `RxEvent<int>.call(seconds);`
-  /// then after a click happens, you want to call a `RxEvent<int>.call(seconds)`.
-  /// By doing `call(seconds)`, if the value being held is the same,
-  /// the listeners won't trigger, hence we need this new `trigger` function.
-  /// This will refresh the listener of an AnimatedWidget and will keep
-  /// the value if the Rx is kept in memory.
-  /// Sample:
-  /// ```
-  /// Rx<Int> secondsRx = RxInt();
-  /// secondsRx.listen((value) => print("$value seconds set"));
-  ///
-  /// secondsRx.call(2);      // This won't trigger any listener, since the value is the same
-  /// secondsRx.trigger(2);   // This will trigger the listener independently from the value.
-  /// ```
-  ///
-  void trigger(T v) {
-    if (_writeAfterClose('triggered')) return;
-    // Same value: the setter would not notify, so notify here. This reaches
-    // every listener (Obx, workers), not only the stream as it
-    // used to.
-    if (peek == v) {
-      refresh();
-    } else {
-      value = v;
-    }
+    value = next;
   }
 }
 

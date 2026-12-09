@@ -32,9 +32,6 @@ const mutatingMethods = {
 /// List / Map / Set.
 const _ambiguousOnDynamic = {'clear', 'remove', 'update'};
 
-/// Calls after the edit that make the Rx notify anyway.
-const _notifyingAfter = {'refresh', 'trigger'};
-
 class InPlaceEdit extends AnalysisRule {
   static const LintCode code = LintCode(
     'brook_in_place_edit',
@@ -53,8 +50,9 @@ class InPlaceEdit extends AnalysisRule {
               'rows[i].tags.add(t), list.value.add(x), map.peek[k] = v): '
               'the Rx does not notify. Writes through the Rx itself '
               '(rows[i] = v, rows.add(v), rx.value = v) and writes to an Rx '
-              'inside an item are fine. Not reported when the same block '
-              'later calls refresh() / trigger() on that Rx, nor in test/.',
+              'inside an item are fine. Storing the edited item back '
+              '(rows[i] = row) does not count: Brook does not notify for '
+              'the object already there. Not reported in test/.',
         );
 
   @override
@@ -209,44 +207,7 @@ class _Visitor extends SimpleAstVisitor<void> {
   }
 
   void _report(Expression node, RxRoot root) {
-    if (_notifiedLater(node, root)) return;
     rule.reportAtNode(node, arguments: [root.what, root.rx.toSource()]);
-  }
-}
-
-/// Whether a later statement of the block holding [node] calls `refresh()`
-/// / `trigger(…)` on the same Rx.
-bool _notifiedLater(AstNode node, RxRoot root) {
-  final statement = node.thisOrAncestorOfType<Statement>();
-  final block = statement?.parent;
-  if (statement == null || block is! Block) return false;
-  final rx = root.rx.toSource();
-  final finder = _NotifyFinder(rx);
-  var after = false;
-  for (final s in block.statements) {
-    if (identical(s, statement)) {
-      after = true;
-    } else if (after) {
-      s.accept(finder);
-      if (finder.found) return true;
-    }
-  }
-  return false;
-}
-
-class _NotifyFinder extends RecursiveAstVisitor<void> {
-  _NotifyFinder(this.rx);
-
-  final String rx;
-  bool found = false;
-
-  @override
-  void visitMethodInvocation(MethodInvocation node) {
-    if (_notifyingAfter.contains(node.methodName.name) &&
-        node.realTarget?.toSource() == rx) {
-      found = true;
-    }
-    super.visitMethodInvocation(node);
   }
 }
 

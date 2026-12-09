@@ -2,6 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## Unreleased
+
+- `brook_in_place_edit`: nothing after an in-place edit excuses it any more. It accepted a later `refresh()` or `trigger()`, which Brook no longer has; storing the item back (`rows[i] = row`) does not count either.
+
 ## 3.1.0
 
 - Released with brook_state 3.1.0 (async data); no change in this package.

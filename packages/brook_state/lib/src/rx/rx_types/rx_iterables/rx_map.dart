@@ -28,16 +28,24 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
     return value[key as K];
   }
 
+  /// Notifies only when [value] is new for [key]: storing back the value
+  /// already there (edited in place) changes nothing, and debug builds log
+  /// a warning. Store a new value (`patch`, `setIn`).
   @override
   void operator []=(K key, V value) {
-    peek[key] = value;
-    refresh();
+    final map = peek;
+    if (map.containsKey(key) && identical(map[key], value)) {
+      _debugSameObject('map[$key] =', value);
+      return;
+    }
+    map[key] = value;
+    notifyChange();
   }
 
   @override
   void clear() {
     peek.clear();
-    refresh();
+    notifyChange();
   }
 
   // The methods below would otherwise come from MapMixin, which calls `[]=`
@@ -48,40 +56,40 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
     peek.addAll(identical(other, this) || identical(other, peek)
         ? Map.of(other)
         : other);
-    refresh();
+    notifyChange();
   }
 
   @override
   void addEntries(Iterable<MapEntry<K, V>> newEntries) {
     final entries = newEntries.toList(growable: false);
     peek.addEntries(entries);
-    refresh();
+    notifyChange();
   }
 
   @override
   V update(K key, V Function(V value) update, {V Function()? ifAbsent}) {
     final result = peek.update(key, update, ifAbsent: ifAbsent);
-    refresh();
+    notifyChange();
     return result;
   }
 
   @override
   void updateAll(V Function(K key, V value) update) {
     peek.updateAll(update);
-    refresh();
+    notifyChange();
   }
 
   @override
   void removeWhere(bool Function(K key, V value) test) {
     peek.removeWhere(test);
-    refresh();
+    notifyChange();
   }
 
   @override
   V putIfAbsent(K key, V Function() ifAbsent) {
     if (peek.containsKey(key)) return peek[key] as V;
     final result = peek[key] = ifAbsent();
-    refresh();
+    notifyChange();
     return result;
   }
 
@@ -124,7 +132,7 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
   @override
   V? remove(Object? key) {
     final val = peek.remove(key);
-    refresh();
+    notifyChange();
     return val;
   }
 

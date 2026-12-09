@@ -87,6 +87,22 @@ class ProductView extends StatelessWidget {
 | `update(condition)` | `if (condition) update();` |
 | `GetBuilder(init: C(), global: false)` (a widget's own controller) | a `StatefulWidget` that makes it in `initState` and calls `onDelete()` in `dispose`, or a `DependencyScope` around the subtree |
 
+## Changing state
+
+A Brook Rx notifies only when it is given a new value. GetX's `refresh()` and `trigger()` are gone, and so is every other way to announce an object edited in place: storing the same object back notifies nothing (debug builds log a warning). Apps on an earlier Brook (3.1 and before) need the same changes, since there `refresh()` was only `@protected` and `items[i] = item` with the same object still notified.
+
+| GetX (or Brook 3.1) | Brook |
+|---|---|
+| `list.refresh()` right after `list.add` / `remove` / `removeWhere` / `clear` … | nothing: those notify (the codemod drops these) |
+| an item edited in place, then `items[i] = item` or `items.refresh()` | a new item: `items[i] = item.copyWith(price: 3)`; map rows: `items.patch(i, {'price': 3})` |
+| `doc['a']['b'] = v; doc.refresh()` | `doc.setIn(['a', 'b'], v)` |
+| `person.update((p) { p.name = 'x'; })` | `person.update((p) => p.copyWith(name: 'x'))` (the callback returns the new value) |
+| `rx.value.field = x; rx.refresh()` | `rx.value = rx.value.copyWith(field: x)` |
+| `RxSet.update((s) => ...)` | `set.add` / `set.remove`, or `set.value = {...set, x}` |
+| `change(sameList, status: RxStatus.success())` / `setSuccess(sameList)` after editing it | pass a new list: `setSuccess([...list, x])` |
+| a third-party object that changed inside, then `refresh()` | a version Rx read with it: `mapVersion.value++` |
+| `rx.trigger(sameValue)` to fire an event again | a new value each time: a counter (`scrollToTop.value++`) or a new event object |
+
 ## Names and behaviour
 
 Brook keeps GetX's API under its own names (no deprecated aliases): every `Get` prefix became `Brook`. Member names did not change (`Brook.to`, `Brook.back`, `getPages:` …), nor did the short idioms: `.obs`, `Rx…`, `Obx`, `ObxValue`, `StateMixin`, `.tr`, the `BrookStatus` cases (`LoadingStatus`, `SuccessStatus`, `ErrorStatus`, `EmptyStatus`).

@@ -43,20 +43,22 @@ int _settingsSum() {
   return s;
 }
 
-/// Builds a Computed over [read] and recomputes it 200 times, each after an
-/// in-place edit + refresh() of the rows and the groups. True when every
-/// result was the expected 0 + 1 + ... + 4999.
+/// Builds a Computed over [read] and recomputes it 200 times, each after a
+/// change to the rows and the groups. True when every result was the
+/// expected 0 + 1 + ... + 4999.
 bool _recompute(int Function() read) {
   final c = Computed(read);
   c.addListener(() {});
   var ok = true;
   for (var i = 0; i < 200; i++) {
-    _rows[0]['p'] = 0;
-    // The edit is in place, as an app that mutates rows then refreshes.
-    // ignore: invalid_use_of_protected_member
-    _rows.refresh();
-    // ignore: invalid_use_of_protected_member
-    _groups.refresh();
+    // A real change to each source, as an app writes one (Brook notifies
+    // only for new values): a new row 0, and group 0 changed and put back.
+    // One batch, so each source notifies once.
+    Brook.batch(() {
+      _rows[0] = {'p': 0};
+      _groups[0] = 1;
+      _groups[0] = 0;
+    });
     if (c.value != 12497500) ok = false;
   }
   c.dispose();
@@ -226,7 +228,7 @@ Future<void> main() async {
     }),
     // Reactive reads shaped like an accounting app's report: a Computed
     // over a 5,000-row RxList of maps (plus 6 settings it reads first),
-    // recomputed after each in-place edit + refresh().
+    // recomputed after each change to the rows.
     _Scenario('rx list loop [i] 5k', 200, () async {
       _check(_recompute(() {
         var s = _settingsSum();

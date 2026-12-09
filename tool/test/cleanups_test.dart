@@ -8,34 +8,44 @@ void main() {
     test('dropped after a write to the same receiver that always notifies', () {
       const source = '''
 void f() {
-  items[i] = item;
-  items.refresh();
   rows.add(row);
   rows.refresh();
   ctrl.list.removeWhere((e) {
     return e.gone;
   });
   ctrl.list.refresh();
-  groups[key] ??= [];
-  groups.refresh();
   m.update(k, (v) => v + 1);
   m.refresh();
 }
 ''';
       final r = cleanup(source);
-      expect(r.changes, 5);
+      expect(r.changes, 3);
       expect(r.source, '''
 void f() {
-  items[i] = item;
   rows.add(row);
   ctrl.list.removeWhere((e) {
     return e.gone;
   });
-  groups[key] ??= [];
   m.update(k, (v) => v + 1);
 }
 ''');
       expect(r.notes, isEmpty);
+    });
+
+    test('kept after x[i] = v: the item stored back may be the same object',
+        () {
+      const source = '''
+void f() {
+  items[i] = item;
+  items.refresh();
+  groups[key] ??= [];
+  groups.refresh();
+}
+''';
+      final r = cleanup(source);
+      expect(r.changes, 0);
+      expect(r.notes.map((n) => n.line), [3, 5]);
+      expect(r.notes.first.message, contains('give items a new item'));
     });
 
     test('kept and reported when the write may not notify, or is elsewhere',
@@ -67,7 +77,7 @@ void f() {
         () {
       const source = '''
 Future<void> f() async {
-  list[idx] = acc;
+  list.add(acc);
   await db?.write(dbKey, list.toList());
   print(list.length);
   list.refresh();
@@ -85,7 +95,7 @@ Future<void> f() async {
         'acc.count++;',
         'acc.items.add(3);',
       ]) {
-        final source = 'void f() {\n  list[0] = acc;\n  $between\n'
+        final source = 'void f() {\n  list.add(acc);\n  $between\n'
             '  list.refresh();\n}\n';
         final r = cleanup(source);
         expect(r.changes, 0, reason: between);

@@ -42,22 +42,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('trigger with the same value rebuilds', (tester) async {
-      final rx = 1.obs;
-      var builds = 0;
-      await tester.pumpWidget(Obx(() {
-        builds++;
-        return Text('${rx.value}', textDirection: TextDirection.ltr);
-      }));
-      rx.trigger(2); // a first change, so the next one is a "same value"
-      await tester.pump();
-      await tester.pump();
-      expect(builds, 2);
-      rx.trigger(2);
-      await tester.pump();
-      await tester.pump();
-      expect(builds, 3);
-    });
   });
 
   group('Rx', () {
@@ -113,15 +97,15 @@ void main() {
       expect(text.value, 'hi');
     });
 
-    test('update that edits in place still notifies', () async {
+    test('update that edits in place does not notify; a new value does', () {
       final rx = _Model().obs;
       var calls = 0;
       rx.addListener(() => calls++);
-      rx.value = rx.peek; // primes firstRebuild
-      calls = 0;
-      rx.update((m) => m!..n = 1);
+      rx.update((m) => m..n = 1);
+      expect(calls, 0, reason: 'the same object is no new value');
+      rx.update((m) => _Model()..n = 2);
       expect(calls, 1);
-      expect(rx.peek.n, 1);
+      expect(rx.peek.n, 2);
     });
   });
 

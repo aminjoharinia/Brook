@@ -122,8 +122,11 @@ mixin ListNotifierSingleMixin on Listenable {
     _holes = 0;
   }
 
+  /// Tells the listeners (and derived values) that this notifier changed.
+  /// Library code only: an Rx notifies by itself when it is given a new
+  /// value, and has no public way to announce a change without one.
   @protected
-  void refresh() {
+  void notifyChange() {
     assert(_debugAssertNotDisposed());
     _notifyUpdate();
   }

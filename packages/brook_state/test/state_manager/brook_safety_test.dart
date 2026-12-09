@@ -67,7 +67,6 @@ void main() {
       expect(() => n.value = 1, throwsFlutterError);
       expect(() => n(1), throwsFlutterError);
       expect(() => n.update((v) => 2), throwsFlutterError);
-      expect(() => n.trigger(3), throwsFlutterError);
       expect(n.peek, 0, reason: 'the write was not applied');
     });
 

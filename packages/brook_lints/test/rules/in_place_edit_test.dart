@@ -103,21 +103,10 @@ $body
 '''));
   }
 
-  Future<void> test_notifiedLater() async {
-    await assertNoDiagnostics(code('''
-  rows[i]['qty'] = 3;
-  if (i > 0) {
-    // ignore: invalid_use_of_protected_member
-    rows.refresh();
-  }
-'''));
-  }
-
-  Future<void> test_notifiedLaterOtherRx() async {
+  Future<void> test_storedBackStillReported() async {
     final source = code('''
   rows[i]['qty'] = 3;
-  // ignore: invalid_use_of_protected_member
-  untyped.refresh();
+  rows[i] = rows[i];
 ''');
     await assertDiagnostics(source, [at(source, "rows[i]['qty'] = 3")]);
   }

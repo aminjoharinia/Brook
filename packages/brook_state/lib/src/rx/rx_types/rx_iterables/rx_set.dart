@@ -11,16 +11,11 @@ class RxSet<E> extends BrookListenable<Set<E>>
     return this;
   }
 
-  void update(void Function(Iterable<E>? value) fn) {
-    fn(value);
-    refresh();
-  }
-
   @override
   bool add(E value) {
     final hasAdded = peek.add(value);
     if (hasAdded) {
-      refresh();
+      notifyChange();
     }
     return hasAdded;
   }
@@ -45,7 +40,7 @@ class RxSet<E> extends BrookListenable<Set<E>>
   bool remove(Object? value) {
     final hasRemoved = peek.remove(value);
     if (hasRemoved) {
-      refresh();
+      notifyChange();
     }
     return hasRemoved;
   }
@@ -61,37 +56,37 @@ class RxSet<E> extends BrookListenable<Set<E>>
         ? elements.toList(growable: false)
         : elements;
     peek.addAll(items);
-    refresh();
+    notifyChange();
   }
 
   @override
   void clear() {
     peek.clear();
-    refresh();
+    notifyChange();
   }
 
   @override
   void removeAll(Iterable<Object?> elements) {
     peek.removeAll(elements.toList(growable: false));
-    refresh();
+    notifyChange();
   }
 
   @override
   void retainAll(Iterable<Object?> elements) {
     peek.retainAll(elements.toList(growable: false));
-    refresh();
+    notifyChange();
   }
 
   @override
   void removeWhere(bool Function(E) test) {
     peek.removeWhere(test);
-    refresh();
+    notifyChange();
   }
 
   @override
   void retainWhere(bool Function(E) test) {
     peek.retainWhere(test);
-    refresh();
+    notifyChange();
   }
 }
 
@@ -136,7 +131,7 @@ extension SetExtension<E> on Set<E> {
         ..clear()
         ..addAll(next);
       // ignore: invalid_use_of_protected_member
-      rx.refresh();
+      rx.notifyChange();
       return;
     }
     clear();

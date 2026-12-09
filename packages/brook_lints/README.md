@@ -91,7 +91,7 @@ rows.value.add(row);           // bad: the raw list
 rows.add(row);                 // good
 ```
 
-Writes through the Rx (`rows[i] = v`, `rx.value = v`) and to an Rx inside an item (`item.count.value++`) are fine. Not reported: files under `test/`, and an edit followed in the same block by `refresh()` / `trigger()` on the same Rx. Not seen: edits through a local variable (`final row = rows[i]; row['x'] = 1;`) and stores back done inside another method.
+Writes through the Rx (`rows[i] = v`, `rx.value = v`) and to an Rx inside an item (`item.count.value++`) are fine. Not reported: files under `test/`. Nothing after the edit excuses it: Brook has no `refresh()` or `trigger()`, and storing the edited item back (`rows[i] = row`) notifies nothing (brook_state logs a warning for that at run time). Not seen: edits through a local variable (`final row = rows[i]; row['x'] = 1;`) and stores back done inside another method.
 
 ### brook_discarded_worker (opt-in)
 
@@ -105,7 +105,7 @@ void start() {
 
 ## Not in this plugin
 
-Undisposed `StreamSubscription` / `StreamController` fields: enable the SDK's `cancel_subscriptions` and `close_sinks` lints. A redundant `refresh()`: `refresh()` is `@protected`, so the analyzer already warns on each call; the migration codemod (`tool/migrate.dart`) removes the redundant ones.
+Undisposed `StreamSubscription` / `StreamController` fields: enable the SDK's `cancel_subscriptions` and `close_sinks` lints. A leftover `refresh()`: Brook has none, so it is a compile error; the migration codemod (`tool/migrate.dart`) removes the redundant ones and lists the rest.
 
 ## Developing
 

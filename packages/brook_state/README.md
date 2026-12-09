@@ -36,16 +36,18 @@ class ProductView extends StatelessWidget {
 
 ## Changing state
 
-An Rx notifies when it gets a new value (`value = …`, `list[i] = …`, `add`, `removeWhere`, `map[k] = …` …), never because something inside its old value changed. `refresh()` is `@protected`: there is a public way to say each kind of change.
+An Rx notifies when it gets a new value (`value = …`, `list[i] = …`, `add`, `removeWhere`, `map[k] = …` …), and only then. There is no `refresh()` or `trigger()`, and no other way to announce a change without a new value: an object edited in place and stored back (`items[i] = item`, `rx.update((m) => m..name = 'x')`, `setSuccess(sameList)`) notifies nothing, and debug builds log a warning. That is what keeps derived values and the UI in step: what notified is always a new value, and the old one is intact.
 
 - **Immutable edits** (maps and lists as rows, JSON documents): `list.patch(i, {'done': true})`, `map.patch(key, {...})`, `map.addEntry(key, v)`, `doc.setIn(['Places', 0, 'Name'], 'x')`, `doc.editListIn(path, (l) => l.add(x))`. Only the edited path is copied; the rest is shared. The map helpers work on any `RxMap<K, V>`, untyped `{}.obs` included.
-- **Rows that are mutable objects** edited in place (`item.price = 3`): store the same object back, `items[i] = item`. That notifies, and it is the way to say "this row changed". After an `await`, look the row up again by identity, since rows may have moved:
+- **Rows that are objects:** give them `copyWith` and replace the row, `items[i] = item.copyWith(price: 3)`; for a model in an Rx, `invoice.update((i) => i.copyWith(note: 'x'))`. After an `await`, look the row up again by identity, since rows may have moved:
 
   ```dart
-  item.finalPrice = price;
   final i = items.peek.indexWhere((e) => identical(e, item));
-  if (i >= 0) items[i] = item;
+  if (i >= 0) items[i] = item.copyWith(finalPrice: price);
   ```
+
+- **An object you cannot copy** (a third-party object that changes inside): keep a version number next to it, `final mapVersion = 0.obs;`, read it in the `Obx` and bump it after the change (`mapVersion.value++`).
+- **Events** ("scroll to top", "show this message", again and again): give each one a new value, a counter (`scrollToTop.value++`) or a new event object (a class without its own `==` is a new value every time).
 
 - **Derived values** (a total, a balance shown on another list's cards): read both sources in the `Obx`, or in a `Computed` over both, instead of refreshing one list when the other changes.
 

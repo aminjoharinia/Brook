@@ -13,7 +13,7 @@ Release (AOT) macOS app timing brook_nav, brook_state's dependency injection and
 | di put + delete | `handle.put` of a controller (started) + `handle.delete(force: true)` (closed) |
 | di register + read + delete | `handle.register()`, `handle()` (built, started), `delete(force: true)`; `di lazyPut + find + delete` before v2.1.0 |
 | page with bindings push + pop | `toNamed` to a page whose `Binding` lazily registers a controller it finds, + frame, `back` + two frames (dependencies closed) |
-| rx list loop [i] 5k | recompute a `Computed` that reads 6 `RxInt`s then loops `rows[i]` over a 5,000-row `RxList<Map>`, after an in-place edit + `refresh()` |
+| rx list loop [i] 5k | recompute a `Computed` that reads 6 `RxInt`s then loops `rows[i]` over a 5,000-row `RxList<Map>`, after a change to row 0 (a new row) |
 | rx list fold 5k | the same with `rows.fold` |
 | rx list any + firstWhere 5k | the same with `rows.any` (no hit) + `rows.firstWhere` (last row) |
 | rx map forEach 2k | the same with `forEach` over a 2,000-entry `RxMap` |

@@ -26,7 +26,7 @@ import 'list_notifier.dart';
 abstract class BrookController extends ListNotifier with BrookLifeCycleMixin {
   /// Notifies the controller's listeners (a `ListenableBuilder`, say).
   /// Rx fields read in an `Obx` need no call: they notify themselves.
-  void update() => refresh();
+  void update() => notifyChange();
 }
 
 /// A mixin that provides scroll-based data fetching capabilities.

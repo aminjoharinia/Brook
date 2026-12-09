@@ -2,6 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## Unreleased
+
+- **Breaking: an Rx notifies only when it is given a new value.** `refresh()` is gone (the library's own notify call is the protected `notifyChange()`), and so is every way to announce an object edited in place: `list[i] = item` and `map[k] = v` with the object already there, `rx.update(fn)` returning the object it was given, and `setSuccess` / `status = success` with the data already shown no longer notify (debug builds log a warning); `RxSet.update` and `Rx.trigger` are removed (an event uses a new value each time: a counter, a new event object). `rx.update` takes `T Function(T value)`. Give a new value instead: `copyWith`, `patch`, `setIn`. See MIGRATING.md, "Changing state".
+
 ## 3.1.0
 
 - Async data: `AsyncComputed` (an async value over Rx sources: lazy, reloads when what it read changes, newest load wins, cancellation, `reload` / `invalidate` keep the data, `staleTime`, `retries`, `setData`) and `AsyncFamily` (cached by key, evicted after `cacheTime` without listeners, `maxSize`, `invalidateWhere`). `BrookStatus` gains `when`, `maybeWhen`, `whenData`, `requireData` and `BrookStatus.guard`; `RxFuture.when` takes `empty`, `skipLoadingOnRefresh` and `skipError`.

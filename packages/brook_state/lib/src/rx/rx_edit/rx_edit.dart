@@ -86,7 +86,7 @@ extension RxListItemEdit<E> on RxList<E> {
     final list = peek;
     list.insert(newIndex, list.removeAt(oldIndex));
     // ignore: invalid_use_of_protected_member
-    refresh();
+    notifyChange();
   }
 }
 

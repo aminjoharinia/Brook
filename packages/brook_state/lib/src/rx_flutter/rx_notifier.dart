@@ -44,18 +44,23 @@ mixin StateMixin<T> on ListNotifier {
   set status(BrookStatus<T> newStatus) {
     // Compared without reportRead, so setting the status inside a build
     // does not subscribe that build.
-    // A success always notifies: its data may be the same object edited in
-    // place (the deep comparison saw it as unchanged and skipped the
-    // update), and comparing large data on every set is costly.
-    if (newStatus is! SuccessStatus<T> &&
-        newStatus == (_status ??= BrookStatus<T>.loading())) {
+    final current = _status ??= BrookStatus<T>.loading();
+    if (newStatus is SuccessStatus<T>) {
+      // A success over the very data already shown is no change (data
+      // edited in place does not notify; give new data). Compared by
+      // identity: a deep comparison of large data on every set is costly.
+      if (current is SuccessStatus<T> &&
+          identical(current.data, newStatus.data)) {
+        return;
+      }
+    } else if (newStatus == current) {
       return;
     }
     _status = newStatus;
     if (newStatus is SuccessStatus<T>) {
       _value = newStatus.data;
     }
-    refresh();
+    notifyChange();
   }
 
   @protected
@@ -68,7 +73,7 @@ mixin StateMixin<T> on ListNotifier {
   set value(T newValue) {
     if (_value == newValue) return;
     _value = newValue;
-    refresh();
+    notifyChange();
   }
 
   @protected
@@ -183,7 +188,7 @@ class BrookListenable<T> extends ListNotifierSingle implements RxInterface<T> {
   T get peek => _value;
 
   void _notify() {
-    refresh();
+    notifyChange();
   }
 
   set value(T newValue) {
@@ -252,7 +257,7 @@ class Value<T> extends ListNotifier
   set value(T newValue) {
     if (_value == newValue) return;
     _value = newValue;
-    refresh();
+    notifyChange();
   }
 
   /// `rx(v)` sets the value and returns it, so an Rx can be passed where a
@@ -267,17 +272,10 @@ class Value<T> extends ListNotifier
     return peek;
   }
 
-  /// If [fn] returns the same object it was given (it edited it in place),
-  /// listeners are still notified.
-  void update(T Function(T? value) fn) {
-    final current = peek;
-    final next = fn(current);
-    if (identical(next, current)) {
-      refresh();
-    } else {
-      value = next;
-    }
-  }
+  /// Gives it the value [fn] makes from the current one. Like `value = ...`,
+  /// it notifies only for a new value: returning the object [fn] was given
+  /// (edited in place) changes nothing.
+  void update(T Function(T value) fn) => value = fn(peek);
 
   @override
   String toString() => value.toString();

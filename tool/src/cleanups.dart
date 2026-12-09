@@ -1,7 +1,7 @@
 /// Clean-ups for apps moving from GetX, run before the renames:
 ///
 /// * a `x.refresh();` statement right after a write to `x` that always
-///   notifies (`x[i] = v`, `x.add(...)`, `x.removeWhere(...)` ...) is
+///   notifies (`x.add(...)`, `x.removeWhere(...)` ...) is
 ///   dropped; every other `refresh()` statement is reported for review;
 /// * a deep `package:get/<path>` import (no such library in Brook) becomes
 ///   `package:get/get.dart`, and is dropped when the file already has it;
@@ -39,8 +39,9 @@ class CleanupResult {
 
 /// Writes that always notify on `RxList` / `RxMap` / `RxSet`, so a
 /// `refresh()` right after one is redundant. Left out on purpose, because
-/// they may not notify: `.value =` (an identical value), `assignAll` (on a
-/// map, the same map), `putIfAbsent`, `addIf` / `addAllIf`, `assign`.
+/// they may not notify: `x[i] = v` (the item already there), `.value =` (an
+/// identical value), `assignAll` (on a map, the same map), `putIfAbsent`,
+/// `addIf` / `addAllIf`, `assign`.
 const notifyingMethods = {
   'add', 'addAll', 'addEntries', 'insert', 'insertAll', //
   'remove', 'removeAt', 'removeLast', 'removeRange', 'removeWhere',
@@ -373,9 +374,10 @@ CleanupResult _refreshCalls(String s, List<Note> notes, {required bool drop}) {
     final method =
         boundary == 0x3B && p >= 0 ? _earlierWrite(masked, p, receiver) : null;
     if (method == null) {
-      notes.add(Note(line, '$receiver.refresh() kept: review it (it does not '
-          'directly follow a write to $receiver that always notifies; '
-          'refresh() is @protected in Brook)'));
+      notes.add(Note(line, '$receiver.refresh() kept: rewrite it (Brook has no '
+          'refresh(): an Rx notifies only when given a new value, so an '
+          'item edited in place and stored back notifies nothing; give '
+          '$receiver a new item or value: copyWith, patch, setIn)'));
       continue;
     }
     if (!drop) {
@@ -475,17 +477,9 @@ String? _notifyingWrite(String statement, String receiver) {
     i++;
   }
   if (i >= s.length) return null;
-  if (s[i] == '[') {
-    var depth = 0;
-    var j = i;
-    for (; j < s.length; j++) {
-      if (s[j] == '[') depth++;
-      if (s[j] == ']' && --depth == 0) break;
-    }
-    final rest = s.substring(j + 1).trimLeft();
-    final op = RegExp(r'^(\?\?|[-+*/%~^|&]|<<|>>>?|~/)?=(?!=)').firstMatch(rest);
-    return op == null ? null : '[…] ${op.group(0)}';
-  }
+  // `x[i] = item` is not one: in Brook, storing back the item already there
+  // (edited in place, the usual reason for a GetX refresh()) notifies
+  // nothing, so that refresh() is reported for a rewrite instead.
   if (s[i] != '.') return null;
   final call = RegExp(r'^\.\s*([A-Za-z_$][\w$]*)\s*(<[^;]*?>)?\s*\(')
       .firstMatch(s.substring(i));

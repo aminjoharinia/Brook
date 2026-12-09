@@ -201,4 +201,52 @@ void main() {
     }
     expect(logs.where((l) => l.contains('same')).length, 1);
   });
+  group('only a new object notifies', () {
+    test('list[i] = the item already there changes nothing', () {
+      final rows = <Map<String, dynamic>>[{'qty': 1}].obs;
+      var calls = 0;
+      rows.addListener(() => calls++);
+      final row = rows[0];
+      row['qty'] = 3; // edited in place
+      rows[0] = row;
+      expect(calls, 0);
+      rows.patch(0, {'qty': 3}); // a new row
+      expect(calls, 1);
+      expect(rows[0], {'qty': 3});
+    });
+
+    test('map[key] = the value already there changes nothing', () {
+      final map = <String, List<int>>{'a': [1]}.obs;
+      var calls = 0;
+      map.addListener(() => calls++);
+      map['a'] = map['a']!;
+      expect(calls, 0);
+      map['a'] = [1, 2];
+      expect(calls, 1);
+    });
+
+    test('a new key with a null value still notifies', () {
+      final map = <String, int?>{}.obs;
+      var calls = 0;
+      map.addListener(() => calls++);
+      map['a'] = null;
+      expect(calls, 1);
+      expect(map.containsKey('a'), isTrue);
+    });
+
+    test('a same-object write logs a warning in debug builds', () {
+      final logs = <String>[];
+      final original = debugPrint;
+      debugPrint = (m, {wrapWidth}) => logs.add(m ?? '');
+      try {
+        final rows = <List<int>>[[1]].obs;
+        rows[0] = rows[0];
+        final count = 0.obs;
+        count.update((v) => v); // a plain value: no warning
+      } finally {
+        debugPrint = original;
+      }
+      expect(logs.where((l) => l.contains('same')).length, 1);
+    });
+  });
 }
