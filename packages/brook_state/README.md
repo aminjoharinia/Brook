@@ -83,8 +83,8 @@ class InvoiceController extends BrookController {
   final customer = Rxn<Customer>();
   final note = ''.obs;
 
-  // One timeline for the whole form.
-  late final history = RxHistory([lines, customer, note]);
+  // One timeline for the whole form. Typing in the note is one step per word.
+  late final history = RxHistory([lines, customer, note], coalesce: [note]);
 
   void addLine(Line line) => lines.add(line);
 
@@ -120,7 +120,7 @@ Obx(() => c.history.isDirty ? const UnsavedBadge() : const SizedBox());
 - **One action, one step.** Everything changed in one synchronous run of code (a tap handler, a batch) is one step, over every source it touched, so "apply template" undoes as a whole, not field by field. The step ends with the microtask, so writes after an `await` would start a new one.
 - **Async actions.** `history.group(() async { ... })` records everything the action changes, `await`s included, as one step, and returns what the action returns. What changed before it is its own step. While a group runs, every change of its sources joins the step, also one made by other code during an `await`; groups that nest or overlap share one step. Pressing undo while it runs undoes what it did so far, and the rest becomes a new step.
 - **Optimistic edits.** `group(..., undoOnError: true)`: when the action throws, its changes are undone (and not offered to redo) before the error is rethrown. The screen changes at once, and a refused request puts it back.
-- **Typing.** `withHistory(coalesce: Duration(milliseconds: 500))` joins writes closer together than the pause, so a typed word is one step, not one per letter. It applies to every source of that history (two quick taps join too), so give it to a history of text fields. A step whose values end as they began (typed, then deleted) is dropped.
+- **Typing.** The sources listed in `coalesce:` (text fields) join writes closer together than `coalesceWithin` (500 ms) into one step, so a typed word is one step, not one per letter. The other sources keep one step per action: two quick taps on "Add line" stay two steps. A change to another source ends the typing step, typing in another coalesced field starts its own step, and one action that writes the field and other values together stays one step. For a single Rx: `note.withHistory(coalesce: true)`. A step whose values end as they began (typed, then deleted) is dropped.
 - **Undo and redo.** `undo()` and `redo()` return false when there is nothing to do. They write every source of the step as one change, so `Computed`s, effects and `Obx` never see half of it, and they are not recorded themselves. A new change after an undo drops the steps that could have been redone, as in every editor. `limit:` (100) caps the steps kept.
 - **Reactive.** `canUndo`, `canRedo`, `undoCount`, `redoCount` and `isDirty` subscribe the `Obx` or `Computed` that reads them.
 - **Unsaved changes.** `markClean()` after a save. `isDirty` is true once the sources move away from that point, and false again when undo or redo brings them back. `revert()` undoes (or redoes) back to it as steps that can be redone, and returns false when the point is more than `limit` steps away. `clear()` forgets every step.

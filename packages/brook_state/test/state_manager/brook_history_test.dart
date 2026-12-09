@@ -279,7 +279,7 @@ void main() {
       fakeAsync((async) {
         final text = ''.obs;
         final history =
-            text.withHistory(coalesce: const Duration(milliseconds: 500));
+            text.withHistory(coalesce: true);
 
         for (final word in ['H', 'He', 'Hel', 'Hell', 'Hello']) {
           text.value = word;
@@ -441,7 +441,7 @@ void main() {
       fakeAsync((async) {
         final text = ''.obs;
         final history =
-            text.withHistory(coalesce: const Duration(milliseconds: 500));
+            text.withHistory(coalesce: true);
         history.group(() async {
           text.value = 'a';
           await Future<void>.delayed(const Duration(seconds: 2));
@@ -451,6 +451,112 @@ void main() {
         expect(history.undoCount, 1);
         text.value = 'abc';
         async.elapse(const Duration(seconds: 1));
+        expect(history.undoCount, 2);
+      });
+    });
+  });
+
+  group('per-source coalesce', () {
+    const typingPause = Duration(milliseconds: 500);
+
+    void type(FakeAsync async, RxString field, String text) {
+      for (var i = 1; i <= text.length; i++) {
+        field.value = text.substring(0, i);
+        async.elapse(const Duration(milliseconds: 100));
+      }
+    }
+
+    test('only the listed sources join quick writes', () {
+      fakeAsync((async) {
+        final note = ''.obs;
+        final lines = <String>[].obs;
+        final history = RxHistory([lines, note], coalesce: [note]);
+
+        type(async, note, 'Hi');
+        async.elapse(typingPause);
+        lines.add('tea');
+        async.elapse(const Duration(milliseconds: 100));
+        lines.add('mug'); // a quick second tap: still its own step
+        async.flushMicrotasks();
+
+        expect(history.undoCount, 3);
+        history.undo();
+        expect(lines, ['tea']);
+        history.undo();
+        expect(lines, isEmpty);
+        history.undo();
+        expect(note.value, '');
+      });
+    });
+
+    test('a change to another source ends the typing step', () {
+      fakeAsync((async) {
+        final note = ''.obs;
+        final lines = <String>[].obs;
+        final history = RxHistory([lines, note], coalesce: [note]);
+
+        type(async, note, 'ab'); // no pause yet
+        lines.add('tea');
+        async.flushMicrotasks();
+        type(async, note, 'abcd');
+        async.elapse(typingPause);
+
+        expect(history.undoCount, 3);
+        history.undo();
+        expect(note.value, 'ab', reason: 'typing after the tap is new');
+        history.undo();
+        expect(lines, isEmpty);
+        history.undo();
+        expect(note.value, '');
+      });
+    });
+
+    test('typing in two coalesced fields makes two steps', () {
+      fakeAsync((async) {
+        final name = ''.obs;
+        final note = ''.obs;
+        final history = RxHistory([name, note], coalesce: [name, note]);
+        type(async, name, 'Ann');
+        type(async, note, 'vip');
+        async.elapse(typingPause);
+        expect(history.undoCount, 2);
+        history.undo();
+        expect((name.value, note.value), ('Ann', ''));
+      });
+    });
+
+    test('one action writing the field and others is one step', () {
+      fakeAsync((async) {
+        final note = ''.obs;
+        final lines = <String>[].obs;
+        final history = RxHistory([lines, note], coalesce: [note]);
+
+        // "Apply template": one synchronous run.
+        note.value = 'Thanks';
+        lines.add('tea');
+        async.flushMicrotasks();
+        type(async, note, 'Thanks!'); // typing afterwards: a new step
+        async.elapse(typingPause);
+
+        expect(history.undoCount, 2);
+        history.undo();
+        expect((note.value, lines.length), ('Thanks', 1));
+        history.undo();
+        expect((note.value, lines.length), ('', 0));
+      });
+    });
+
+    test('the pause is coalesceWithin', () {
+      fakeAsync((async) {
+        final note = ''.obs;
+        final history = RxHistory([note],
+            coalesce: [note], coalesceWithin: const Duration(seconds: 2));
+        note.value = 'a';
+        async.elapse(const Duration(seconds: 1));
+        note.value = 'ab';
+        async.elapse(const Duration(seconds: 3));
+        note.value = 'abc';
+        async.elapse(const Duration(seconds: 3));
         expect(history.undoCount, 2);
       });
     });

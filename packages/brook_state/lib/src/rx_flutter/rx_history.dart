@@ -29,9 +29,10 @@ import 'rx_notifier.dart';
 ///
 /// **Steps.** Everything changed in one go (one tap handler, one batch, one
 /// synchronous run of code) is one step, over every source it touched: the
-/// step ends at the end of the current microtask. With [coalesce], writes
-/// closer together than that pause join one step too (typing a word). An
-/// action with an `await` in it is one step when it runs inside [group].
+/// step ends at the end of the current microtask. Sources listed in
+/// [coalesce] (text fields) join quick writes into one step: typing a word
+/// is one step, not one per letter. An action with an `await` in it is one
+/// step when it runs inside [group].
 /// [undo] and [redo] themselves are never recorded. A new change after an
 /// [undo] drops the steps that could have been redone. A step whose
 /// values end as they began (typed, then deleted) is dropped.
@@ -53,17 +54,25 @@ import 'rx_notifier.dart';
 /// outlive it (or pass it to the controller's `own(...)`).
 class RxHistory extends ListNotifierSingle {
   /// A history over [sources] (each one once; the order does not matter).
+  ///
+  /// The sources in [coalesce] (a text field's Rx) join writes closer
+  /// together than [coalesceWithin] into one step; see [coalesce].
   RxHistory(
     Iterable<BrookListenable<Object?>> sources, {
     this.limit = 100,
-    this.coalesce,
+    Iterable<BrookListenable<Object?>> coalesce = const [],
+    this.coalesceWithin = const Duration(milliseconds: 500),
   }) : assert(limit > 0, 'limit must be at least 1') {
     for (final rx in sources) {
       if (_tracks.any((t) => identical(t.rx, rx))) continue;
-      final track = _Track(rx);
+      final track =
+          _Track(rx, coalesce: coalesce.any((c) => identical(c, rx)));
       _tracks.add(track);
       track.stop = rx.addListener(() => _changed(track));
     }
+    assert(
+        coalesce.every((c) => _tracks.any((t) => identical(t.rx, c))),
+        'every Rx in coalesce must also be one of the sources');
     ReactiveOwner.register(() {
       if (!isDisposed) dispose();
     });
@@ -72,11 +81,19 @@ class RxHistory extends ListNotifierSingle {
   /// The most steps kept for [undo]; older ones are forgotten.
   final int limit;
 
-  /// When set, writes closer together than this join one step: the step
-  /// ends once its sources had no change for this long (typing a word is
-  /// one step, not one per letter). When null, a step ends with the
-  /// microtask it began in.
-  final Duration? coalesce;
+  /// The pause that ends a step of a coalesced source (see [coalesce]).
+  ///
+  /// **Coalesce** (the `coalesce:` sources): typing in one of them is one
+  /// step until it pauses for [coalesceWithin]. The other sources keep one
+  /// step per action, so two quick taps on "Add line" stay two steps:
+  ///
+  /// - A change to another source ends the typing step; it is a step of its
+  ///   own (typing afterwards starts a new one).
+  /// - Typing in another coalesced source starts its own step.
+  /// - Changes made in the same synchronous run (one action writing the
+  ///   field and other values) stay one step, which ends with the run.
+  /// - Inside [group], the group decides: its step ends when it does.
+  final Duration coalesceWithin;
 
   final _tracks = <_Track>[];
   final _undo = <_Step>[];
@@ -85,7 +102,9 @@ class RxHistory extends ListNotifierSingle {
   /// The step still taking changes, if any (it is also the last of [_undo]).
   _Step? _open;
   Timer? _timer;
-  bool _closeScheduled = false;
+
+  /// A microtask is queued to end the current synchronous run.
+  bool _runEndScheduled = false;
 
   /// How many [group]s are running (nested or overlapping). While any is,
   /// the open step does not end by itself.
@@ -311,30 +330,53 @@ class RxHistory extends ListNotifierSingle {
       stacksChanged = true;
     }
     var step = _open;
+    // A step left open after its run is a typing step: only more typing in
+    // its own source joins it (a group keeps its step open itself).
+    if (step != null &&
+        _groups == 0 &&
+        !step.inRun &&
+        !identical(step.typing, track)) {
+      _close();
+      step = null;
+    }
     if (step == null) {
       step = _open = _Step(_nextId++);
-      if (_groups > 0) _groupStep = step;
+      if (_groups > 0) {
+        _groupStep = step;
+      } else if (track.coalesce) {
+        step.typing = track;
+      }
       _undo.add(step);
       if (_undo.length > limit) _baseId = _undo.removeAt(0).id;
       stacksChanged = true;
+    } else if (step.typing != null && !identical(step.typing, track)) {
+      // Another source changed in the typing step's run: one action, which
+      // ends with the run like any other.
+      step.typing = null;
+      _timer?.cancel();
+      _timer = null;
     }
     step.before.putIfAbsent(track, () => previous);
-    _keepOpen();
+    step.inRun = true;
+    if (step.typing != null) {
+      _timer?.cancel();
+      _timer = Timer(coalesceWithin, _autoClose);
+    }
+    if (!_runEndScheduled) {
+      _runEndScheduled = true;
+      scheduleMicrotask(_runEnded);
+    }
     if (stacksChanged) notifyChange();
   }
 
-  void _keepOpen() {
-    final coalesce = this.coalesce;
-    if (coalesce != null) {
-      _timer?.cancel();
-      _timer = Timer(coalesce, _autoClose);
-    } else if (!_closeScheduled) {
-      _closeScheduled = true;
-      scheduleMicrotask(() {
-        _closeScheduled = false;
-        _autoClose();
-      });
-    }
+  /// The synchronous run that changed the sources is over: its step ends,
+  /// unless it is a typing step (its pause ends it) or a group runs.
+  void _runEnded() {
+    _runEndScheduled = false;
+    final step = _open;
+    if (step == null || isDisposed) return;
+    step.inRun = false;
+    if (step.typing == null) _autoClose();
   }
 
   /// The step ends by itself (its microtask or pause is over), unless a
@@ -401,12 +443,15 @@ class RxHistory extends ListNotifierSingle {
 
 /// One source of an [RxHistory].
 final class _Track {
-  _Track(this.rx)
+  _Track(this.rx, {required this.coalesce})
       // ignore: invalid_use_of_protected_member
       : value = rx.copyValue(rx.peek),
         version = rx.reactiveVersion;
 
   final BrookListenable<Object?> rx;
+
+  /// Listed in `coalesce:`: quick writes join one step.
+  final bool coalesce;
 
   /// What the source holds now, as the history keeps it (its own copy for
   /// an RxList / RxMap / RxSet).
@@ -426,6 +471,13 @@ final class _Step {
   final int id;
   final before = <_Track, Object?>{};
   Map<_Track, Object?>? after;
+
+  /// The coalesced source this step is typing in: it stays open after its
+  /// run, until that source pauses. Null for a step of one action.
+  _Track? typing;
+
+  /// Changed in the synchronous run still going on.
+  bool inRun = false;
 }
 
 /// `rx.withHistory()`.
@@ -440,6 +492,16 @@ extension RxWithHistory<T> on BrookListenable<T> {
   /// history.undo(); // the line is gone
   /// history.redo(); // it is back
   /// ```
-  RxHistory withHistory({int limit = 100, Duration? coalesce}) =>
-      RxHistory([this], limit: limit, coalesce: coalesce);
+  ///
+  /// With [coalesce] (a text field), writes closer together than
+  /// [coalesceWithin] join one step: a typed word is one step.
+  RxHistory withHistory({
+    int limit = 100,
+    bool coalesce = false,
+    Duration coalesceWithin = const Duration(milliseconds: 500),
+  }) =>
+      RxHistory([this],
+          limit: limit,
+          coalesce: [if (coalesce) this],
+          coalesceWithin: coalesceWithin);
 }
