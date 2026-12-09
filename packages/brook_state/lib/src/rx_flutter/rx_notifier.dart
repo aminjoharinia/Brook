@@ -206,6 +206,15 @@ class BrookListenable<T> extends ListNotifierSingle implements RxInterface<T> {
     _notify();
   }
 
+  /// A copy of [value] that this Rx's own in-place edits cannot reach.
+  ///
+  /// Most Rx values are given new values, so the value itself is returned.
+  /// `RxList`, `RxMap` and `RxSet` edit their collection in place (`add`,
+  /// `[]=`, `remove` ...), so they return a shallow copy (the items are
+  /// shared). `RxHistory` keeps its snapshots through it.
+  @protected
+  T copyValue(T value) => value;
+
   /// `rx(v)` sets the value and returns it, so an Rx can be passed where a
   /// `ValueChanged<T>` is expected: `TextField(onChanged: myText)`.
   /// `rxn(null)` sets a nullable Rx to null.

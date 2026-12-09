@@ -36,7 +36,7 @@ class ProductView extends StatelessWidget {
 
 ## Changing state
 
-An Rx notifies when it gets a new value (`value = …`, `list[i] = …`, `add`, `removeWhere`, `map[k] = …` …), and only then. There is no `refresh()` or `trigger()`, and no other way to announce a change without a new value: an object edited in place and stored back (`items[i] = item`, `rx.update((m) => m..name = 'x')`, `setSuccess(sameList)`) notifies nothing, and debug builds log a warning. That is what keeps derived values and the UI in step: what notified is always a new value, and the old one is intact.
+An Rx notifies when it gets a new value (`value = …`, `list[i] = …`, `add`, `removeWhere`, `map[k] = …` …), and only then. There is no `refresh()` or `trigger()`, and no other way to announce a change without a new value: an object edited in place and stored back (`items[i] = item`, `rx.update((m) => m..name = 'x')`, `setSuccess(sameList)`) notifies nothing, and debug builds log a warning. That is what keeps derived values, `RxHistory` (undo) and the UI in step: what notified is always a new value, and the old one is intact.
 
 - **Immutable edits** (maps and lists as rows, JSON documents): `list.patch(i, {'done': true})`, `map.patch(key, {...})`, `map.addEntry(key, v)`, `doc.setIn(['Places', 0, 'Name'], 'x')`, `doc.editListIn(path, (l) => l.add(x))`. Only the edited path is copied; the rest is shared. The map helpers work on any `RxMap<K, V>`, untyped `{}.obs` included.
 - **Rows that are objects:** give them `copyWith` and replace the row, `items[i] = item.copyWith(price: 3)`; for a model in an Rx, `invoice.update((i) => i.copyWith(note: 'x'))`. After an `await`, look the row up again by identity, since rows may have moved:
@@ -72,6 +72,61 @@ Obx(() => Text('${summary.total.value}  ${settings.currency.value}'));
 A `Computed` made in `onInit` / `onReady` is disposed with its controller; elsewhere, call `dispose()`.
 
 A `Computed` that always reads the same values, whatever they hold (a sum over a fixed list of cells, a formula over fields it always reads), can say so: `Computed(fn, fixedSources: true)`. Release builds then track only its first run and read untracked afterwards, about 25% faster over 1,000 sources. Debug builds keep tracking and throw a `StateError` (at the read) if a run reads different values, so a wrong promise shows up during development. Leave it off when what it reads depends on a condition.
+
+## Undo and redo
+
+Brook asks for new values instead of edits in place, and that is what makes undo cheap: every write already leaves the old value intact, so a history only has to keep it. Ask for one with `withHistory()`, or give `RxHistory` several Rx values to share one timeline:
+
+```dart
+class InvoiceController extends BrookController {
+  final lines = <Line>[].obs;
+  final customer = Rxn<Customer>();
+  final note = ''.obs;
+
+  // One timeline for the whole form.
+  late final history = RxHistory([lines, customer, note]);
+
+  void addLine(Line line) => lines.add(line);
+
+  void deleteLine(int i) {
+    lines.removeAt(i);
+    // No "are you sure?" dialog: a mistake is one tap to fix.
+    Brook.snackbar('Line deleted', '',
+        mainButton: TextButton(onPressed: history.undo, child: const Text('Undo')));
+  }
+
+  // Awaits included, one step. If the server refuses, the change undoes itself.
+  Future<void> changeCustomer(Customer c) => history.group(() async {
+        customer.value = c;
+        lines.value = await api.repriceFor(c, lines);
+      }, undoOnError: true);
+
+  Future<void> save() async {
+    await api.save(lines, customer.value, note.value);
+    history.markClean();
+  }
+}
+
+// A toolbar that enables itself.
+Obx(() => Row(children: [
+  IconButton(icon: const Icon(Icons.undo), onPressed: c.history.canUndo ? c.history.undo : null),
+  IconButton(icon: const Icon(Icons.redo), onPressed: c.history.canRedo ? c.history.redo : null),
+]));
+
+// "You have unsaved changes".
+Obx(() => c.history.isDirty ? const UnsavedBadge() : const SizedBox());
+```
+
+- **One action, one step.** Everything changed in one synchronous run of code (a tap handler, a batch) is one step, over every source it touched, so "apply template" undoes as a whole, not field by field. The step ends with the microtask, so writes after an `await` would start a new one.
+- **Async actions.** `history.group(() async { ... })` records everything the action changes, `await`s included, as one step, and returns what the action returns. What changed before it is its own step. While a group runs, every change of its sources joins the step, also one made by other code during an `await`; groups that nest or overlap share one step. Pressing undo while it runs undoes what it did so far, and the rest becomes a new step.
+- **Optimistic edits.** `group(..., undoOnError: true)`: when the action throws, its changes are undone (and not offered to redo) before the error is rethrown. The screen changes at once, and a refused request puts it back.
+- **Typing.** `withHistory(coalesce: Duration(milliseconds: 500))` joins writes closer together than the pause, so a typed word is one step, not one per letter. It applies to every source of that history (two quick taps join too), so give it to a history of text fields. A step whose values end as they began (typed, then deleted) is dropped.
+- **Undo and redo.** `undo()` and `redo()` return false when there is nothing to do. They write every source of the step as one change, so `Computed`s, effects and `Obx` never see half of it, and they are not recorded themselves. A new change after an undo drops the steps that could have been redone, as in every editor. `limit:` (100) caps the steps kept.
+- **Reactive.** `canUndo`, `canRedo`, `undoCount`, `redoCount` and `isDirty` subscribe the `Obx` or `Computed` that reads them.
+- **Unsaved changes.** `markClean()` after a save. `isDirty` is true once the sources move away from that point, and false again when undo or redo brings them back. `revert()` undoes (or redoes) back to it as steps that can be redone, and returns false when the point is more than `limit` steps away. `clear()` forgets every step.
+- **Values.** A step keeps the values the sources held. Give an Rx new values (`invoice.value = invoice.value.copyWith(...)`, `patch`, `setIn`) instead of editing an object inside it and calling `refresh()`: that object is the one the history holds too. `RxList`, `RxMap` and `RxSet` edit in place by design (`add`, `[]=`, `remove`), so their history keeps shallow copies. That costs one copy of the collection per change, and the items are shared.
+- **What it cannot undo.** It restores local state. A change the server already accepted is put back on screen, not on the server: delay the request until the snackbar closes, or send the reverse request yourself. (A request that fails is covered by `undoOnError`.)
+- **Lifetime.** Made in a controller's `onInit` (or as its `late final` field, first read there), it is disposed with the controller. It only listens to its sources, so a history and sources that live together need nothing more. When the sources outlive it (a history over an app-wide Rx, made by a page), `own(...)` it or call `dispose()`.
 
 ## Async data
 

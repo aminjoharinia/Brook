@@ -4,6 +4,11 @@ class RxSet<E> extends BrookListenable<Set<E>>
     with SetMixin<E>, RxObjectMixin<Set<E>> {
   RxSet([Set<E>? initial]) : super(initial ?? <E>{});
 
+  /// A shallow copy: this set is edited in place.
+  @override
+  @protected
+  Set<E> copyValue(Set<E> value) => Set<E>.of(value);
+
   /// Special override to push() element(s) in a reactive way
   /// inside the List,
   RxSet<E> operator +(Set<E> val) {

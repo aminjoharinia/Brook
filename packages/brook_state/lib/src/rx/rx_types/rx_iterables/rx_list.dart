@@ -36,6 +36,11 @@ class RxList<E> extends BrookListenable<List<E>>
     return RxList(List.unmodifiable(elements));
   }
 
+  /// A shallow copy: this list is edited in place.
+  @override
+  @protected
+  List<E> copyValue(List<E> value) => value.toList();
+
   @override
   Iterator<E> get iterator => value.iterator;
 

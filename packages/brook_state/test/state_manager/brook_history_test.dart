@@ -1,0 +1,571 @@
+import 'dart:async';
+
+import 'package:brook_core/brook_core.dart';
+import 'package:brook_state/brook_state.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Lets the microtask that ends the open step run.
+Future<void> endStep() => Future<void>.delayed(Duration.zero);
+
+class _Invoice {
+  const _Invoice(this.lines, this.discount);
+  final List<String> lines;
+  final int discount;
+
+  _Invoice add(String line) => _Invoice([...lines, line], discount);
+  _Invoice withDiscount(int d) => _Invoice(lines, d);
+}
+
+class _EditorController extends BrookController {
+  final title = 'draft'.obs;
+  late RxHistory history;
+
+  @override
+  void onInit() {
+    super.onInit();
+    history = title.withHistory();
+  }
+}
+
+final editor = Dep(() => _EditorController());
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(Brook.resetInstance);
+
+  group('one Rx', () {
+    test('undo and redo walk the values back and forth', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      expect(history.canUndo, isFalse);
+
+      count.value = 1;
+      await endStep();
+      count.value = 2;
+      await endStep();
+      expect(history.undoCount, 2);
+
+      expect(history.undo(), isTrue);
+      expect(count.value, 1);
+      expect(history.undo(), isTrue);
+      expect(count.value, 0);
+      expect(history.undo(), isFalse, reason: 'nothing left');
+      expect(history.canRedo, isTrue);
+
+      expect(history.redo(), isTrue);
+      expect(count.value, 1);
+      expect(history.redo(), isTrue);
+      expect(count.value, 2);
+      expect(history.redo(), isFalse);
+    });
+
+    test('immutable models: each new value is a step', () async {
+      final invoice = const _Invoice([], 0).obs;
+      final history = invoice.withHistory();
+
+      invoice.value = invoice.value.add('tea');
+      await endStep();
+      invoice.value = invoice.value.withDiscount(10);
+      await endStep();
+
+      history.undo();
+      expect(invoice.value.lines, ['tea']);
+      expect(invoice.value.discount, 0);
+      history.redo();
+      expect(invoice.value.discount, 10);
+    });
+
+    test('everything changed in one synchronous run is one step', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+
+      count.value = 1;
+      count.value = 2;
+      count.value = 3;
+      expect(history.undoCount, 1, reason: 'the step exists at once');
+      await endStep();
+
+      history.undo();
+      expect(count.value, 0);
+    });
+
+    test('undo right after a write, before the step ended', () {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 5;
+      expect(history.undo(), isTrue);
+      expect(count.value, 0);
+    });
+
+    test('a new change drops what could have been redone', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 1;
+      await endStep();
+      count.value = 2;
+      await endStep();
+
+      history.undo();
+      expect(history.canRedo, isTrue);
+      count.value = 7;
+      expect(history.canRedo, isFalse);
+      await endStep();
+
+      history.undo();
+      expect(count.value, 1);
+    });
+
+    test('undo and redo are not recorded as steps', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 1;
+      await endStep();
+
+      history.undo();
+      await endStep();
+      expect(history.undoCount, 0);
+      expect(history.redoCount, 1);
+      history.redo();
+      await endStep();
+      expect(history.undoCount, 1);
+      expect(history.redoCount, 0);
+    });
+
+    test('a step that ends as it began is dropped', () async {
+      final name = 'Ann'.obs;
+      final history = name.withHistory();
+      name.value = 'Anna';
+      name.value = 'Ann';
+      await endStep();
+      expect(history.canUndo, isFalse);
+    });
+
+    test('an equal value is no step', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 0;
+      await endStep();
+      expect(history.canUndo, isFalse);
+    });
+
+    test('limit forgets the oldest steps', () async {
+      final count = 0.obs;
+      final history = count.withHistory(limit: 2);
+      for (var i = 1; i <= 4; i++) {
+        count.value = i;
+        await endStep();
+      }
+      expect(history.undoCount, 2);
+      history.undo();
+      history.undo();
+      expect(count.value, 2, reason: 'steps to 1 and 2 were forgotten');
+      expect(history.undo(), isFalse);
+    });
+  });
+
+  group('collections edited in place', () {
+    test('RxList add / remove / [] are undone', () async {
+      final items = <String>['a'].obs;
+      final history = items.withHistory();
+
+      items.add('b');
+      await endStep();
+      items.removeAt(0);
+      await endStep();
+      items[0] = 'B';
+      await endStep();
+      expect(items, ['B']);
+
+      history.undo();
+      expect(items, ['b']);
+      history.undo();
+      expect(items, ['a', 'b']);
+      history.undo();
+      expect(items, ['a']);
+      history.redo();
+      expect(items, ['a', 'b']);
+    });
+
+    test('edits after an undo do not reach the kept snapshots', () async {
+      final items = <int>[1].obs;
+      final history = items.withHistory();
+      items.add(2);
+      await endStep();
+
+      history.undo();
+      expect(items, [1]);
+      // In place on the restored list: a new step, the old redo dropped.
+      items.add(9);
+      await endStep();
+      history.undo();
+      expect(items, [1], reason: 'the snapshot was not edited by add(9)');
+      history.redo();
+      expect(items, [1, 9]);
+    });
+
+    test('RxMap and RxSet', () async {
+      final prices = <String, int>{'tea': 4}.obs;
+      final tags = <String>{'new'}.obs;
+      final history = RxHistory([prices, tags]);
+
+      prices['tea'] = 5;
+      tags.add('sale');
+      await endStep();
+
+      history.undo();
+      expect(prices, {'tea': 4});
+      expect(tags, {'new'});
+      expect(prices.value, isA<Map<String, int>>(), reason: 'typed copy');
+    });
+  });
+
+  group('several Rx values', () {
+    test('one step covers every source it touched', () async {
+      final name = 'Ann'.obs;
+      final age = 30.obs;
+      final history = RxHistory([name, age]);
+
+      name.value = 'Bob';
+      age.value = 40;
+      await endStep();
+      age.value = 41;
+      await endStep();
+
+      history.undo();
+      expect((name.value, age.value), ('Bob', 40));
+      history.undo();
+      expect((name.value, age.value), ('Ann', 30));
+      history.redo();
+      expect((name.value, age.value), ('Bob', 40));
+    });
+
+    test('an undo is one change: derived values never see half of it',
+        () async {
+      final price = 10.obs;
+      final qty = 1.obs;
+      final total = Computed(() => price.value * qty.value);
+      final seen = <int>[];
+      final logger = effect(() => seen.add(total.value));
+      final history = RxHistory([price, qty]);
+
+      Brook.batch(() {
+        price.value = 20;
+        qty.value = 3;
+      });
+      await endStep();
+      seen.clear();
+
+      history.undo();
+      expect(seen, [10], reason: 'not 30 or 20 on the way');
+      logger.dispose();
+      total.dispose();
+    });
+
+    test('a source given twice is tracked once', () async {
+      final count = 0.obs;
+      final history = RxHistory([count, count]);
+      count.value = 1;
+      await endStep();
+      history.undo();
+      expect(count.value, 0);
+      expect(history.undo(), isFalse);
+    });
+  });
+
+  group('coalesce', () {
+    test('writes closer than the pause join one step', () {
+      fakeAsync((async) {
+        final text = ''.obs;
+        final history =
+            text.withHistory(coalesce: const Duration(milliseconds: 500));
+
+        for (final word in ['H', 'He', 'Hel', 'Hell', 'Hello']) {
+          text.value = word;
+          async.elapse(const Duration(milliseconds: 100));
+        }
+        async.elapse(const Duration(milliseconds: 600));
+        text.value = 'Hello!';
+        async.elapse(const Duration(milliseconds: 600));
+
+        expect(history.undoCount, 2);
+        history.undo();
+        expect(text.value, 'Hello');
+        history.undo();
+        expect(text.value, '');
+      });
+    });
+  });
+
+  group('group()', () {
+    test('an action with awaits is one step', () async {
+      final customer = 'none'.obs;
+      final discount = 0.obs;
+      final history = RxHistory([customer, discount]);
+
+      await history.group(() async {
+        customer.value = 'Ann';
+        await endStep();
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        discount.value = 10;
+      });
+      await endStep();
+
+      expect(history.undoCount, 1);
+      history.undo();
+      expect((customer.value, discount.value), ('none', 0));
+      history.redo();
+      expect((customer.value, discount.value), ('Ann', 10));
+    });
+
+    test('without group the same action is two steps', () async {
+      final customer = 'none'.obs;
+      final discount = 0.obs;
+      final history = RxHistory([customer, discount]);
+      customer.value = 'Ann';
+      await endStep();
+      discount.value = 10;
+      await endStep();
+      expect(history.undoCount, 2);
+    });
+
+    test('returns the action result; sync actions work', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      final result = await history.group(() {
+        count.value = 1;
+        count.value = 2;
+        return 'done';
+      });
+      expect(result, 'done');
+      expect(history.undoCount, 1);
+    });
+
+    test('what changed before the group is its own step', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 1; // same synchronous run as the group's start
+      await history.group(() async {
+        await endStep();
+        count.value = 2;
+      });
+      expect(history.undoCount, 2);
+      history.undo();
+      expect(count.value, 1);
+    });
+
+    test('nested and overlapping groups share one step', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      final slow = Completer<void>();
+
+      final outer = history.group(() async {
+        count.value = 1;
+        await history.group(() async {
+          await endStep();
+          count.value = 2;
+        });
+        await slow.future;
+      });
+      final other = history.group(() async {
+        await endStep();
+        count.value = 3;
+      });
+      await other;
+      await endStep();
+      expect(history.undoCount, 1, reason: 'still open: outer runs');
+      slow.complete();
+      await outer;
+
+      history.undo();
+      expect(count.value, 0);
+      expect(history.canUndo, isFalse);
+    });
+
+    test('undoOnError undoes a failed action and rethrows', () async {
+      final lines = <String>['tea', 'mug'].obs;
+      final history = lines.withHistory();
+      lines.add('cup');
+      await endStep();
+
+      await expectLater(
+        history.group(() async {
+          lines.removeAt(0);
+          await endStep();
+          throw StateError('server said no');
+        }, undoOnError: true),
+        throwsStateError,
+      );
+      expect(lines, ['tea', 'mug', 'cup'], reason: 'the line is back');
+      expect(history.undoCount, 1, reason: 'only the earlier step');
+      expect(history.canRedo, isFalse, reason: 'a refused edit is no redo');
+    });
+
+    test('without undoOnError a failed action keeps its step', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      await expectLater(
+        history.group(() async {
+          count.value = 1;
+          throw StateError('x');
+        }),
+        throwsStateError,
+      );
+      expect(count.value, 1);
+      expect(history.undoCount, 1);
+    });
+
+    test('undo while a group runs ends its step first', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      final gate = Completer<void>();
+      final running = history.group(() async {
+        count.value = 1;
+        await gate.future;
+        count.value = 2;
+      });
+      await endStep();
+
+      expect(history.undo(), isTrue);
+      expect(count.value, 0);
+      gate.complete();
+      await running;
+      expect(count.value, 2);
+      expect(history.undoCount, 1, reason: 'the rest is a new step');
+      history.undo();
+      expect(count.value, 0);
+    });
+
+    test('the group step ends even with coalesce', () {
+      fakeAsync((async) {
+        final text = ''.obs;
+        final history =
+            text.withHistory(coalesce: const Duration(milliseconds: 500));
+        history.group(() async {
+          text.value = 'a';
+          await Future<void>.delayed(const Duration(seconds: 2));
+          text.value = 'ab';
+        });
+        async.elapse(const Duration(seconds: 3));
+        expect(history.undoCount, 1);
+        text.value = 'abc';
+        async.elapse(const Duration(seconds: 1));
+        expect(history.undoCount, 2);
+      });
+    });
+  });
+
+  group('clean state', () {
+    test('isDirty follows undo back to the saved point', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      expect(history.isDirty, isFalse);
+
+      count.value = 1;
+      await endStep();
+      history.markClean();
+      expect(history.isDirty, isFalse);
+
+      count.value = 2;
+      await endStep();
+      expect(history.isDirty, isTrue);
+      history.undo();
+      expect(history.isDirty, isFalse, reason: 'back at the save');
+      history.undo();
+      expect(history.isDirty, isTrue);
+    });
+
+    test('revert goes back, or forward, to the clean state', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      for (var i = 1; i <= 3; i++) {
+        count.value = i;
+        await endStep();
+      }
+      expect(history.revert(), isTrue);
+      expect(count.value, 0);
+      expect(history.redoCount, 3, reason: 'a revert can be redone');
+
+      history.redo();
+      history.redo();
+      history.markClean(); // clean at 2
+      history.undo();
+      history.undo(); // at 0, the clean state is ahead
+      expect(history.revert(), isTrue);
+      expect(count.value, 2);
+    });
+
+    test('revert reports a clean state out of reach', () async {
+      final count = 0.obs;
+      final history = count.withHistory(limit: 1);
+      count.value = 1;
+      await endStep();
+      count.value = 2;
+      await endStep();
+      expect(history.revert(), isFalse);
+      expect(count.value, 2, reason: 'nothing changed');
+    });
+
+    test('clear forgets the steps, keeps the values', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 1;
+      await endStep();
+      history.clear();
+      expect(history.canUndo, isFalse);
+      expect(count.value, 1);
+      expect(history.isDirty, isTrue, reason: 'it was not saved');
+      history.markClean();
+      history.clear();
+      expect(history.isDirty, isFalse);
+    });
+  });
+
+  group('lifetime', () {
+    test('dispose stops recording and leaves the sources alone', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 1;
+      await endStep();
+      history.dispose();
+      count.value = 2;
+      expect(count.value, 2);
+      expect(count.listenersLength, 0);
+    });
+
+    test('made in onInit, it is disposed with the controller', () async {
+      final c = editor();
+      c.title.value = 'final';
+      await endStep();
+      expect(c.history.canUndo, isTrue);
+
+      editor.delete();
+      expect(c.history.isDisposed, isTrue);
+    });
+  });
+
+  testWidgets('canUndo / canRedo rebuild an Obx', (tester) async {
+    final count = 0.obs;
+    final history = count.withHistory();
+    var builds = 0;
+
+    await tester.pumpWidget(MaterialApp(
+      home: Obx(() {
+        builds++;
+        return Text('undo ${history.canUndo} redo ${history.canRedo}');
+      }),
+    ));
+    expect(find.text('undo false redo false'), findsOneWidget);
+
+    count.value = 1;
+    count.value = 2; // the same step
+    await tester.pump();
+    expect(find.text('undo true redo false'), findsOneWidget);
+
+    history.undo();
+    await tester.pump();
+    expect(find.text('undo false redo true'), findsOneWidget);
+    expect(builds, lessThanOrEqualTo(4));
+  });
+}

@@ -23,6 +23,11 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
     return RxMap(Map.identity());
   }
 
+  /// A shallow copy: this map is edited in place.
+  @override
+  @protected
+  Map<K, V> copyValue(Map<K, V> value) => Map<K, V>.of(value);
+
   @override
   V? operator [](Object? key) {
     return value[key as K];
