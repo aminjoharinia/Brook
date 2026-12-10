@@ -12,6 +12,7 @@ export 'src/rx_flutter/rx_computed.dart';
 export 'src/rx_flutter/rx_history.dart';
 export 'src/rx_flutter/rx_notifier.dart';
 export 'src/rx_flutter/rx_obx_widget.dart';
+export 'src/rx_flutter/rx_text_binding.dart';
 export 'src/rx_flutter/ticker_provider_mixin.dart';
 export 'src/simple/controllers.dart';
 export 'src/simple/reactive_owner.dart';

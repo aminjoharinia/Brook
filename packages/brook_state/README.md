@@ -75,16 +75,31 @@ A `Computed` that always reads the same values, whatever they hold (a sum over a
 
 ## Undo and redo
 
-Brook asks for new values instead of edits in place, and that is what makes undo cheap: every write already leaves the old value intact, so a history only has to keep it. Ask for one with `withHistory()`, or give `RxHistory` several Rx values to share one timeline:
+Undo and redo for the state you keep in Rx values, in a few lines. Brook already asks for new values instead of edits in place, so every write leaves the old value intact and a history only has to keep it. What follows from those values outside them (text fields, a database, a server) is yours to bring along, and the tools below make that short. Ask for a history with `withHistory()`, or give `RxHistory` several Rx values to share one timeline:
 
 ```dart
 class InvoiceController extends BrookController {
   final lines = <Line>[].obs;
   final customer = Rxn<Customer>();
   final note = ''.obs;
+  final noteField = TextEditingController();
 
   // One timeline for the whole form. Typing in the note is one step per word.
-  late final history = RxHistory([lines, customer, note], coalesce: [note]);
+  // own(): disposed with the controller, wherever the field is first read.
+  late final history = own(RxHistory(
+    [lines, customer, note],
+    coalesce: [note],
+    // What follows from the restored values but is not one of them.
+    onRestore: (changed) {
+      if (changed.contains(lines)) stock.reconcile(lines.peek);
+    },
+  ));
+
+  @override
+  void onInit() {
+    super.onInit();
+    note.bindText(noteField); // an undo shows in the field
+  }
 
   void addLine(Line line) => lines.add(line);
 
@@ -100,6 +115,13 @@ class InvoiceController extends BrookController {
         customer.value = c;
         lines.value = await api.repriceFor(c, lines);
       }, undoOnError: true);
+
+  Future<void> load(String id) async {
+    final invoice = await api.invoice(id);
+    lines.value = invoice.lines;
+    customer.value = invoice.customer;
+    history.clear(); // loading is not an undo step
+  }
 
   Future<void> save() async {
     await api.save(lines, customer.value, note.value);
@@ -117,16 +139,20 @@ Obx(() => Row(children: [
 Obx(() => c.history.isDirty ? const UnsavedBadge() : const SizedBox());
 ```
 
-- **One action, one step.** Everything changed in one synchronous run of code (a tap handler, a batch) is one step, over every source it touched, so "apply template" undoes as a whole, not field by field. The step ends with the microtask, so writes after an `await` would start a new one.
+- **One action, one step.** Everything changed in one synchronous run of code (a tap handler, a batch) is one step, over every source it touched, so "apply template" undoes as a whole, not field by field. The step ends with the microtask, so writes after an `await` would start a new one. `checkpoint()` ends the step now: between typing in a row and pressing that row's +, or to mark a point the user can undo back to.
 - **Async actions.** `history.group(() async { ... })` records everything the action changes, `await`s included, as one step, and returns what the action returns. What changed before it is its own step. While a group runs, every change of its sources joins the step, also one made by other code during an `await`; groups that nest or overlap share one step. Pressing undo while it runs undoes what it did so far, and the rest becomes a new step.
 - **Optimistic edits.** `group(..., undoOnError: true)`: when the action throws, its changes are undone (and not offered to redo) before the error is rethrown. The screen changes at once, and a refused request puts it back.
 - **Typing.** The sources listed in `coalesce:` (text fields) join writes closer together than `coalesceWithin` (500 ms) into one step, so a typed word is one step, not one per letter. The other sources keep one step per action: two quick taps on "Add line" stay two steps. A change to another source ends the typing step, typing in another coalesced field starts its own step, and one action that writes the field and other values together stays one step. For a single Rx: `note.withHistory(coalesce: true)`. A step whose values end as they began (typed, then deleted) is dropped.
+- **Text fields.** A `TextEditingController` does not follow an Rx by itself, so an undo would not show in the field. `rx.bindText(controller)` keeps the two in step both ways; give it `format:` / `parse:` for numbers (`parse` throws while the text is not a value yet, and text that already means the value, "1,000" for 1000, is left alone with its cursor). `TextBinding(controller, read: ..., write: ...)` binds anything else, such as a field of a list row: `read: () => rows[i].qty, write: (q) => rows[i] = rows.peek[i].copyWith(qty: q)`.
+- **After an undo.** `onRestore: (changed) { ... }` runs after `undo`, `redo`, `revert` and an `undoOnError` rollback, with the sources they wrote back: re-sync what follows from them (stock entries, a total kept elsewhere). Use it instead of wrapping `undo` in a method of your own, so `onPressed: history.undo` and keyboard shortcuts still do everything. A source written from it is not a new step.
+- **Writes that are not edits.** `history.untracked(() { ... })` writes without recording: a value that follows from others, or data that arrived from the server while editing. Nothing becomes a step and redo stays; an undo of an earlier step still puts back what that step changed. Loading a whole document is simpler: write it, then `clear()`.
 - **Undo and redo.** `undo()` and `redo()` return false when there is nothing to do. They write every source of the step as one change, so `Computed`s, effects and `Obx` never see half of it, and they are not recorded themselves. A new change after an undo drops the steps that could have been redone, as in every editor. `limit:` (100) caps the steps kept.
 - **Reactive.** `canUndo`, `canRedo`, `undoCount`, `redoCount` and `isDirty` subscribe the `Obx` or `Computed` that reads them.
-- **Unsaved changes.** `markClean()` after a save. `isDirty` is true once the sources move away from that point, and false again when undo or redo brings them back. `revert()` undoes (or redoes) back to it as steps that can be redone, and returns false when the point is more than `limit` steps away. `clear()` forgets every step.
-- **Values.** A step keeps the values the sources held. Give an Rx new values (`invoice.value = invoice.value.copyWith(...)`, `patch`, `setIn`) instead of editing an object inside it and calling `refresh()`: that object is the one the history holds too. `RxList`, `RxMap` and `RxSet` edit in place by design (`add`, `[]=`, `remove`), so their history keeps shallow copies. That costs one copy of the collection per change, and the items are shared.
-- **What it cannot undo.** It restores local state. A change the server already accepted is put back on screen, not on the server: delay the request until the snackbar closes, or send the reverse request yourself. (A request that fails is covered by `undoOnError`.)
-- **Lifetime.** Made in a controller's `onInit` (or as its `late final` field, first read there), it is disposed with the controller. It only listens to its sources, so a history and sources that live together need nothing more. When the sources outlive it (a history over an app-wide Rx, made by a page), `own(...)` it or call `dispose()`.
+- **Unsaved changes.** `markClean()` after a save. `isDirty` is true once the sources move away from that point, and false again when undo or redo brings them back. It sees only the history's sources: state kept elsewhere needs its own flag. `revert()` undoes (or redoes) back to it as steps that can be redone, and returns false when the point is more than `limit` steps away. `clear()` forgets every step.
+- **Values.** A step keeps the values the sources held, and Brook notifies only for new values (`invoice.value = invoice.value.copyWith(...)`, `patch`, `setIn`), so a step is never recorded half-changed. `RxList`, `RxMap` and `RxSet` edit in place by design (`add`, `[]=`, `remove`), so their history keeps shallow copies: one copy of the collection per change, the items shared.
+- **Derived data in its own Rx.** Don't store a source back as a copy only to redraw something that follows from it (a warning badge, a check result): that copy is a new value, so it becomes an undo step and drops redo. Give the derived data its own Rx (`final stockWarnings = <int, String>{}.obs;`) and leave it out of the history.
+- **What it cannot undo.** It restores local state. A change the server or database already accepted is put back on screen, not there: re-sync it in `onRestore`, delay the request until the snackbar closes, or send the reverse request yourself. (A request that fails is covered by `undoOnError`.)
+- **Lifetime.** A history only listens to its sources. Made in a controller's `onInit` it is disposed with the controller. As a field, wrap it in `own(...)` (as above): a `late final` field first read outside `onInit`, or in a test that builds the controller without a `Dep`, is otherwise not owned. Elsewhere, call `dispose()`. A `TextBinding` follows the same rules.
 
 ## Async data
 

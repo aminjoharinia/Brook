@@ -62,6 +62,7 @@ class RxHistory extends ListNotifierSingle {
     this.limit = 100,
     Iterable<BrookListenable<Object?>> coalesce = const [],
     this.coalesceWithin = const Duration(milliseconds: 500),
+    this.onRestore,
   }) : assert(limit > 0, 'limit must be at least 1') {
     for (final rx in sources) {
       if (_tracks.any((t) => identical(t.rx, rx))) continue;
@@ -80,6 +81,25 @@ class RxHistory extends ListNotifierSingle {
 
   /// The most steps kept for [undo]; older ones are forgotten.
   final int limit;
+
+  /// Called after [undo], [redo], [revert] or a [group] rolled back by
+  /// `undoOnError` wrote the sources back, with the sources it changed.
+  ///
+  /// For what follows from those values but is not a source: text fields
+  /// not bound with `bindText`, a total kept elsewhere, stock entries
+  /// written to a database. It runs inside [untracked], so writing a
+  /// source from it is not a new step.
+  ///
+  /// ```dart
+  /// late final history = RxHistory([lines, customer],
+  ///     onRestore: (changed) {
+  ///       if (changed.contains(lines)) reconcileStock();
+  ///     });
+  /// ```
+  ///
+  /// Use it rather than wrapping [undo] in a method of your own: then
+  /// `onPressed: history.undo` (and a keyboard shortcut) still does it all.
+  final void Function(List<BrookListenable<Object?>> changed)? onRestore;
 
   /// The pause that ends a step of a coalesced source (see [coalesce]).
   ///
@@ -105,6 +125,13 @@ class RxHistory extends ListNotifierSingle {
 
   /// A microtask is queued to end the current synchronous run.
   bool _runEndScheduled = false;
+
+  /// How many [untracked] calls are running.
+  int _untracked = 0;
+
+  /// Sources a [revert] restored so far: [onRestore] is told once, at its
+  /// end. Null outside a revert.
+  Set<_Track>? _revertRestored;
 
   /// How many [group]s are running (nested or overlapping). While any is,
   /// the open step does not end by itself.
@@ -166,6 +193,7 @@ class RxHistory extends ListNotifierSingle {
     step.after = _restore(step.before);
     _redo.add(step);
     notifyChange();
+    _restored(step.before.keys);
     return true;
   }
 
@@ -179,7 +207,71 @@ class RxHistory extends ListNotifierSingle {
     _restore(step.after!);
     _undo.add(step);
     notifyChange();
+    _restored(step.after!.keys);
     return true;
+  }
+
+  /// Ends the step that is still taking changes, so the next change starts
+  /// a new one: between two actions on the same coalesced source (typing in
+  /// one row, then pressing that row's +), or to make a point the user can
+  /// undo back to. Inside a [group] it ends the group's step too; what the
+  /// group changes afterwards is a new step.
+  void checkpoint() {
+    if (_disposedCall('checkpoint')) return;
+    _close();
+  }
+
+  /// Runs [fn] without recording what it writes to the sources, and
+  /// returns what [fn] returns.
+  ///
+  /// For writes that are not the user's edits: a value that follows from
+  /// others (a total, a currency picked from the rows), or data that
+  /// arrived from the server while editing. Nothing becomes a step, and
+  /// the steps that can be redone stay. The history takes the written
+  /// values as the current ones; an [undo] of an earlier step still puts
+  /// back what that step changed.
+  ///
+  /// [onRestore] already runs inside it.
+  T untracked<T>(T Function() fn) {
+    if (_disposedCall('untracked')) return fn();
+    _untracked++;
+    try {
+      return fn();
+    } finally {
+      _untracked--;
+      // Writes whose listeners have not run yet (an outer batch still
+      // holds them) are taken as current now, so they are not recorded
+      // when the batch ends.
+      for (final track in _tracks) {
+        _adopt(track);
+      }
+    }
+  }
+
+  /// Takes what [track]'s source holds now as its current value, without
+  /// recording it.
+  void _adopt(_Track track) {
+    final rx = track.rx;
+    final version = rx.reactiveVersion;
+    if (version == track.version) return;
+    track.version = version;
+    // ignore: invalid_use_of_protected_member
+    track.value = rx.copyValue(rx.peek);
+  }
+
+  /// Tells [onRestore] that [tracks] were written back (once, at the end of
+  /// a [revert]).
+  void _restored(Iterable<_Track> tracks) {
+    final collecting = _revertRestored;
+    if (collecting != null) {
+      collecting.addAll(tracks);
+      return;
+    }
+    final hook = onRestore;
+    if (hook == null || isDisposed) return;
+    final changed = [for (final t in tracks) t.rx];
+    if (changed.isEmpty) return;
+    untracked(() => hook(changed));
   }
 
   /// Runs [action] and records what it changes, `await`s included, as one
@@ -249,6 +341,7 @@ class RxHistory extends ListNotifierSingle {
     _undo.removeLast();
     _restore(step.before);
     notifyChange();
+    _restored(step.before.keys);
   }
 
   /// Takes the current state as the clean one (after a save): [isDirty] is
@@ -272,11 +365,17 @@ class RxHistory extends ListNotifierSingle {
     final back = clean == _baseId || _undo.any((s) => s.id == clean);
     final forward = _redo.any((s) => s.id == clean);
     if (!back && !forward) return false;
-    Notifier.instance.batch(() {
-      while (_stateId != clean) {
-        back ? undo() : redo();
-      }
-    });
+    final restored = _revertRestored = <_Track>{};
+    try {
+      Notifier.instance.batch(() {
+        while (_stateId != clean) {
+          back ? undo() : redo();
+        }
+      });
+    } finally {
+      _revertRestored = null;
+    }
+    _restored(restored);
     return true;
   }
 
@@ -314,6 +413,10 @@ class RxHistory extends ListNotifierSingle {
     final version = rx.reactiveVersion;
     // Our own write (undo / redo), seen now or when its batch ended.
     if (version == track.version) return;
+    if (_untracked > 0) {
+      _adopt(track);
+      return;
+    }
     track.version = version;
     final previous = track.value;
     final current = rx.peek;

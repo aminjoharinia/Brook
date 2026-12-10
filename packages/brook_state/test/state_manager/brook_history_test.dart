@@ -562,6 +562,137 @@ void main() {
     });
   });
 
+  group('onRestore', () {
+    test('runs after undo and redo with the sources they changed', () async {
+      final a = 0.obs;
+      final b = ''.obs;
+      final seen = <List<Object?>>[];
+      final history = RxHistory([a, b],
+          onRestore: (changed) => seen.add([...changed]));
+      a.value = 1;
+      await endStep();
+      b.value = 'x';
+      await endStep();
+
+      history.undo();
+      history.undo();
+      history.redo();
+      expect(seen.length, 3);
+      expect(identical(seen[0].single, b), isTrue);
+      expect(identical(seen[1].single, a), isTrue);
+      expect(identical(seen[2].single, a), isTrue);
+    });
+
+    test('a source written from it is no new step; redo stays', () async {
+      final price = 10.obs;
+      final total = 10.obs; // follows price, kept in the history too
+      final history = RxHistory([price, total],
+          onRestore: (_) => total.value = price.value);
+      price.value = 20;
+      total.value = 20;
+      await endStep();
+
+      history.undo();
+      expect((price.value, total.value), (10, 10));
+      await endStep();
+      expect(history.undoCount, 0);
+      expect(history.redoCount, 1, reason: 'the hook did not drop redo');
+    });
+
+    test('a revert tells it once, with every source', () async {
+      final a = 0.obs;
+      final b = 0.obs;
+      var calls = 0;
+      List<Object?> last = const [];
+      final history = RxHistory([a, b], onRestore: (changed) {
+        calls++;
+        last = changed;
+      });
+      a.value = 1;
+      await endStep();
+      b.value = 1;
+      await endStep();
+      history.revert();
+      expect(calls, 1);
+      expect(last.length, 2);
+    });
+
+    test('an undoOnError rollback tells it', () async {
+      final lines = <String>['tea'].obs;
+      var calls = 0;
+      final history = RxHistory([lines], onRestore: (_) => calls++);
+      await expectLater(
+          history.group(() async {
+            lines.removeAt(0);
+            throw StateError('no');
+          }, undoOnError: true),
+          throwsStateError);
+      expect(lines, ['tea']);
+      expect(calls, 1);
+    });
+  });
+
+  group('untracked', () {
+    test('writes inside are no step and keep redo', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 1;
+      await endStep();
+      history.undo();
+
+      history.untracked(() => count.value = 5);
+      await endStep();
+      expect(history.undoCount, 0);
+      expect(history.redoCount, 1);
+    });
+
+    test('also when an outer batch holds the notifications', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      Brook.batch(() {
+        history.untracked(() => count.value = 3);
+      });
+      await endStep();
+      expect(history.canUndo, isFalse);
+      count.value = 4;
+      await endStep();
+      history.undo();
+      expect(count.value, 3, reason: 'the untracked value is the start');
+    });
+
+    test('returns what fn returns', () {
+      final history = 0.obs.withHistory();
+      expect(history.untracked(() => 'ok'), 'ok');
+    });
+  });
+
+  group('checkpoint', () {
+    test('ends a typing step', () {
+      fakeAsync((async) {
+        final rows = <String>['a'].obs;
+        final history = RxHistory([rows], coalesce: [rows]);
+        rows[0] = 'ab'; // typing in the row
+        async.elapse(const Duration(milliseconds: 100));
+        history.checkpoint();
+        rows.add('b'); // the row's + right after
+        async.elapse(const Duration(seconds: 1));
+        expect(history.undoCount, 2);
+        history.undo();
+        expect(rows, ['ab']);
+      });
+    });
+
+    test('splits one synchronous run', () async {
+      final count = 0.obs;
+      final history = count.withHistory();
+      count.value = 1;
+      history.checkpoint();
+      count.value = 2;
+      await endStep();
+      expect(history.undoCount, 2);
+    });
+  });
+
   group('clean state', () {
     test('isDirty follows undo back to the saved point', () async {
       final count = 0.obs;

@@ -101,6 +101,7 @@ A Brook Rx notifies only when it is given a new value. GetX's `refresh()` and `t
 | `RxSet.update((s) => ...)` | `set.add` / `set.remove`, or `set.value = {...set, x}` |
 | `change(sameList, status: RxStatus.success())` / `setSuccess(sameList)` after editing it | pass a new list: `setSuccess([...list, x])` |
 | a third-party object that changed inside, then `refresh()` | a version Rx read with it: `mapVersion.value++` |
+| `list.refresh()` (or storing a copy of the list back) only to redraw something derived from it, such as a warning badge | give the derived data its own Rx (`final warnings = <int, String>{}.obs;`) and write that; a copy of the list is a new value, so it rebuilds everything that reads the list and becomes an undo step |
 | `rx.trigger(sameValue)` to fire an event again | a new value each time: a counter (`scrollToTop.value++`) or a new event object |
 
 ## Names and behaviour
