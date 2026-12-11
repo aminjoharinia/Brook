@@ -583,6 +583,27 @@ void main() {
       expect(identical(seen[2].single, a), isTrue);
     });
 
+    test('changed.contains finds a list, map or set source', () async {
+      final lines = <String>['tea'].obs;
+      final prices = <String, int>{}.obs;
+      final tags = <String>{}.obs;
+      final note = ''.obs;
+      final seen = <List<BrookListenable<Object?>>>[];
+      final history =
+          RxHistory([lines, prices, tags, note], onRestore: seen.add);
+      lines.add('milk');
+      prices['tea'] = 3;
+      tags.add('hot');
+      await endStep();
+
+      history.undo();
+      final changed = seen.single;
+      expect(changed.contains(lines), isTrue);
+      expect(changed.contains(prices), isTrue);
+      expect(changed.contains(tags), isTrue);
+      expect(changed.contains(note), isFalse);
+    });
+
     test('a source written from it is no new step; redo stays', () async {
       final price = 10.obs;
       final total = 10.obs; // follows price, kept in the history too

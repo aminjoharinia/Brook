@@ -42,11 +42,16 @@ mixin RxObjectMixin<T> on BrookListenable<T> {
   /// Returns the json representation of `value`.
   dynamic toJson() => value;
 
-  /// This equality override works for _RxImpl instances and the internal
-  /// values.
+  /// An Rx equals itself, another Rx holding an equal value, and an equal
+  /// plain value (`count == 3`).
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object o) {
+    // First: an RxList is itself a List (an RxMap a Map, an RxSet a Set), so
+    // `o is T` below matches it and would compare its value with the Rx,
+    // which is false: `items == items` was false, and so was
+    // `[items].contains(items)`.
+    if (identical(this, o)) return true;
     // Todo, find a common implementation for the hashCode of different Types.
     if (o is T) return value == o;
     if (o is RxObjectMixin<T>) return value == o.value;

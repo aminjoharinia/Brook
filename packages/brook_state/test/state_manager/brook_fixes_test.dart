@@ -230,4 +230,30 @@ void main() {
       expect(c.ready, 1);
     });
   });
+
+  group('an Rx equals itself', () {
+    test('collections too: an RxList is a List, compared with itself', () {
+      final list = <int>[1].obs;
+      final map = <String, int>{'a': 1}.obs;
+      final set = <int>{1}.obs;
+      final count = 0.obs;
+      final maybe = Rxn<String>();
+      for (final rx in <Object>[list, map, set, count, maybe]) {
+        // ignore: unrelated_type_equality_checks
+        expect(rx == rx, isTrue, reason: '${rx.runtimeType}');
+        expect([rx].contains(rx), isTrue, reason: '${rx.runtimeType}');
+        expect({rx}.contains(rx), isTrue, reason: '${rx.runtimeType}');
+      }
+    });
+
+    test('value equality is unchanged', () {
+      final count = 3.obs;
+      expect(count == 3.obs, isTrue);
+      // ignore: unrelated_type_equality_checks
+      expect(count == 3, isTrue);
+      expect(count == 4.obs, isFalse);
+      expect(<int>[1].obs == <int>[1].obs, isFalse,
+          reason: 'two lists compare by identity, as before');
+    });
+  });
 }
