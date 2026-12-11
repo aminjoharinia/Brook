@@ -92,14 +92,26 @@ class RxHistory extends ListNotifierSingle {
   ///
   /// ```dart
   /// late final history = RxHistory([lines, customer],
-  ///     onRestore: (changed) {
-  ///       if (changed.contains(lines)) reconcileStock();
+  ///     onRestore: (changed) async {
+  ///       if (!changed.contains(lines)) return;
+  ///       final restore = history.restoreCount;
+  ///       final stock = await db.reconcileStock(lines.peek);
+  ///       if (restore != history.restoreCount) return; // undone again
+  ///       warnings.value = stock.warnings;
   ///     });
   /// ```
   ///
+  /// It may be async: [isRestoring] is true and [restoring] waits until
+  /// the work of every restore is done. Only the part before the first
+  /// `await` is untracked; a source written after it is a step, unless
+  /// that write is in [untracked] too. An error it throws after an `await`
+  /// is reported with `FlutterError.reportError` (one thrown before it
+  /// comes out of [undo]).
+  ///
   /// Use it rather than wrapping [undo] in a method of your own: then
   /// `onPressed: history.undo` (and a keyboard shortcut) still does it all.
-  final void Function(List<BrookListenable<Object?>> changed)? onRestore;
+  final FutureOr<void> Function(List<BrookListenable<Object?>> changed)?
+      onRestore;
 
   /// The pause that ends a step of a coalesced source (see [coalesce]).
   ///
@@ -150,6 +162,36 @@ class RxHistory extends ListNotifierSingle {
 
   /// The id of the state the sources are in now.
   int get _stateId => _undo.isEmpty ? _baseId : _undo.last.id;
+
+  /// How many restores ([undo], [redo], [revert], an `undoOnError`
+  /// rollback) ran so far. Not reactive. Async work started before one
+  /// compares it afterwards to tell that its result is out of date:
+  ///
+  /// ```dart
+  /// final restore = history.restoreCount;
+  /// final result = await check(lines.peek);
+  /// if (restore != history.restoreCount) return; // undone meanwhile
+  /// ```
+  int get restoreCount => _restoreCount;
+  int _restoreCount = 0;
+
+  /// Whether async work started by [onRestore] is still running.
+  bool get isRestoring {
+    reportRead();
+    return _pendingRestores > 0;
+  }
+
+  /// Completes once no async work started by [onRestore] runs (at once
+  /// when none does). For a test, or an action that must wait for the
+  /// state an undo leads to:
+  ///
+  /// ```dart
+  /// history.undo();
+  /// await history.restoring;
+  /// ```
+  Future<void> get restoring => _settled?.future ?? Future<void>.value();
+  int _pendingRestores = 0;
+  Completer<void>? _settled;
 
   /// Whether [undo] would do something.
   bool get canUndo {
@@ -267,11 +309,35 @@ class RxHistory extends ListNotifierSingle {
       collecting.addAll(tracks);
       return;
     }
-    final hook = onRestore;
-    if (hook == null || isDisposed) return;
     final changed = [for (final t in tracks) t.rx];
-    if (changed.isEmpty) return;
-    untracked(() => hook(changed));
+    if (changed.isEmpty || isDisposed) return;
+    _restoreCount++;
+    final hook = onRestore;
+    if (hook == null) return;
+    final result = untracked(() => hook(changed));
+    if (result is Future<void>) _awaitRestore(result);
+  }
+
+  /// Keeps [isRestoring] true and [restoring] open until [work] is done.
+  void _awaitRestore(Future<void> work) {
+    if (_pendingRestores++ == 0) {
+      _settled = Completer<void>();
+      notifyChange();
+    }
+    work.then<void>((_) {}, onError: (Object error, StackTrace stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'brook_state',
+        context: ErrorDescription('in RxHistory.onRestore'),
+      ));
+    }).whenComplete(() {
+      if (--_pendingRestores > 0) return;
+      final settled = _settled;
+      _settled = null;
+      if (!isDisposed) notifyChange();
+      settled?.complete();
+    });
   }
 
   /// Runs [action] and records what it changes, `await`s included, as one

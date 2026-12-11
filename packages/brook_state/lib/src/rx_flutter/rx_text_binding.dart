@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../simple/list_notifier.dart';
 import '../simple/reactive_owner.dart';
+import '../rx/rx_types/rx_types.dart';
 import 'rx_computed.dart';
 import 'rx_notifier.dart';
 
@@ -9,21 +10,25 @@ import 'rx_notifier.dart';
 /// user types is written to the value, and a change of the value made
 /// elsewhere (an undo, a reset, data from the server) shows in the field.
 ///
-/// Most fields bind an Rx with [RxTextBindingExt.bindText]. [TextBinding]
-/// itself takes any [read] / [write] pair, for a field of a list row:
+/// Most fields bind an Rx with [RxTextBindingExt.bindText]; a field of a
+/// list row binds with [RxListRowTextBindingExt.bindRowText], which finds
+/// the row by its key. [TextBinding] itself takes any [read] / [write]
+/// pair:
 ///
 /// ```dart
 /// TextBinding<num>(
 ///   qtyController,
-///   read: () => items[i].qty,
-///   write: (qty) => items[i] = items.peek[i].copyWith(qty: qty),
+///   read: () => order.value.qty,
+///   write: (qty) => order.value = order.peek.copyWith(qty: qty),
 ///   format: formatAmount, // 1000 → "1,000"
 ///   parse: parseAmount,   // "1,000" → 1000; throws while not a number
 /// );
 /// ```
 ///
 /// - [read] is tracked like an `Obx`: a change of any Rx it reads updates
-///   the field.
+///   the field, when the value it gives is not the one last shown or
+///   typed. So a field is not rewritten when something else changed (text
+///   the user is still typing, "1,0", stays).
 /// - The field is left alone while its text already means the value
 ///   (`parse(text) == value`), so "1,000" is not rewritten to "1000" while
 ///   the user types, and the cursor stays where it is. Otherwise the text
@@ -35,9 +40,19 @@ import 'rx_notifier.dart';
 /// elsewhere (a `State`), call [dispose] before disposing the controller.
 class TextBinding<T> {
   TextBinding(
+    TextEditingController controller, {
+    required T Function() read,
+    required void Function(T value) write,
+    String Function(T value)? format,
+    T Function(String text)? parse,
+  }) : this._(controller,
+            read: read, write: write, format: format, parse: parse);
+
+  TextBinding._(
     this.controller, {
     required this.read,
-    required this.write,
+    this._write,
+    this._present,
     String Function(T value)? format,
     T Function(String text)? parse,
   })  : assert(parse != null || '' is T,
@@ -45,6 +60,12 @@ class TextBinding<T> {
         _format = format ?? _toText,
         _parse = parse ?? _fromText {
     _effect = Effect(() {
+      // A row binding whose row is gone leaves the field as it is; back in
+      // the list, the row's value is shown again whatever was typed.
+      if (_present != null && !_present()) {
+        _hasSynced = false;
+        return;
+      }
       final value = read();
       Notifier.instance.untrack(() => _show(value));
     });
@@ -57,13 +78,25 @@ class TextBinding<T> {
   /// Gives the value to show; tracked like an `Obx`.
   final T Function() read;
 
-  /// Stores a value the user typed.
-  final void Function(T value) write;
+  /// Stores a value the user typed. Null for a field that only shows the
+  /// value.
+  final void Function(T value)? _write;
+  final bool Function()? _present;
   final String Function(T value) _format;
   final T Function(String text) _parse;
   late final Effect _effect;
   bool _showing = false;
   bool _disposed = false;
+
+  /// The value the field last showed or the user last typed: the field is
+  /// only rewritten for another one.
+  T? _synced;
+  bool _hasSynced = false;
+
+  void _sync(T value) {
+    _synced = value;
+    _hasSynced = true;
+  }
 
   static String _toText(Object? value) => value?.toString() ?? '';
   static T _fromText<T>(String text) => text as T;
@@ -79,7 +112,10 @@ class TextBinding<T> {
   }
 
   void _show(T value) {
-    if (_disposed || _means(controller.text, value)) return;
+    if (_disposed) return;
+    if (_hasSynced && _synced == value) return;
+    _sync(value);
+    if (_means(controller.text, value)) return;
     final text = _format(value);
     _showing = true;
     try {
@@ -93,13 +129,17 @@ class TextBinding<T> {
   }
 
   void _onText() {
-    if (_showing || _disposed) return;
+    final write = _write;
+    if (_showing || _disposed || write == null) return;
+    final present = _present;
+    if (present != null && !Notifier.instance.untrack(present)) return;
     final T value;
     try {
       value = _parse(controller.text);
     } catch (_) {
       return; // not a value yet ("1,0", "-"): keep the last good one
     }
+    _sync(value);
     if (Notifier.instance.untrack(read) == value) return;
     write(value);
   }
@@ -139,4 +179,87 @@ extension RxTextBindingExt<T> on BrookListenable<T> {
         format: format,
         parse: parse,
       );
+}
+
+/// `rows.bindRowText(controller, key: ..., keyOf: ..., read: ...)`.
+extension RxListRowTextBindingExt<R> on RxList<R> {
+  /// Binds [controller] to a field of the row whose `keyOf(row) == key`,
+  /// wherever that row is now: rows added, removed or moved above it (by
+  /// the user or by an undo) do not move the binding to another row, as
+  /// `read: () => rows[i].qty` would.
+  ///
+  /// ```dart
+  /// final qtyBinding = lines.bindRowText<String, num>(
+  ///   line.qtyField,
+  ///   key: line.id,
+  ///   keyOf: (l) => l.id,
+  ///   read: (l) => l.qty,
+  ///   update: (l, qty) => l.copyWith(qty: qty), // stored in its place
+  ///   format: formatAmount,
+  ///   parse: parseAmount,
+  /// );
+  /// ```
+  ///
+  /// - [update] gives the new row for a typed value, and it is stored where
+  ///   the row is now. Give [write] instead to store it yourself (to
+  ///   recalculate totals too), or neither for a field that only shows the
+  ///   row (the field keeps its own `onChanged`).
+  /// - The field changes only when this row's value does: an edit of
+  ///   another row, or of another field of this one, leaves its text (and
+  ///   a search half typed in it) alone.
+  /// - While the row is not in the list (removed; an undo may bring it
+  ///   back) the field is left alone and typing in it writes nothing. Back
+  ///   in the list, it shows the row's value again.
+  ///
+  /// Lifetime as for [TextBinding]: one made per row can live as long as
+  /// the controller, since a removed row's binding does nothing.
+  TextBinding<T> bindRowText<K, T>(
+    TextEditingController controller, {
+    required K key,
+    required K Function(R row) keyOf,
+    required T Function(R row) read,
+    R Function(R row, T value)? update,
+    void Function(R row, T value)? write,
+    String Function(T value)? format,
+    T Function(String text)? parse,
+  }) {
+    assert(update == null || write == null,
+        'bindRowText takes update: or write:, not both');
+    var index = -1;
+    late R row;
+    // Finds the row (tracked: a change of the list runs the binding
+    // again). The last index is tried first, so a row that did not move
+    // is found at once.
+    bool present() {
+      final list = value;
+      if (index >= 0 && index < list.length && keyOf(list[index]) == key) {
+        row = list[index];
+        return true;
+      }
+      index = list.indexWhere((r) => keyOf(r) == key);
+      if (index < 0) return false;
+      row = list[index];
+      return true;
+    }
+
+    void Function(T value)? store;
+    if (update != null) {
+      store = (v) {
+        if (!present()) return;
+        this[index] = update(row, v);
+      };
+    } else if (write != null) {
+      store = (v) {
+        if (present()) write(row, v);
+      };
+    }
+    return TextBinding<T>._(
+      controller,
+      present: present,
+      read: () => read(row),
+      write: store,
+      format: format,
+      parse: parse,
+    );
+  }
 }

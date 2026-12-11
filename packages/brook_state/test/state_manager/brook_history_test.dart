@@ -653,6 +653,113 @@ void main() {
     });
   });
 
+  group('async onRestore', () {
+    test('isRestoring and restoring follow the work it started', () async {
+      final qty = 1.obs;
+      final stock = 0.obs; // what a database would hold
+      final gate = Completer<void>();
+      late final RxHistory history;
+      history = RxHistory([qty], onRestore: (_) async {
+        await gate.future;
+        stock.value = qty.value;
+      });
+      qty.value = 2;
+      await endStep();
+
+      expect(history.isRestoring, isFalse);
+      var settled = false;
+      history.undo();
+      unawaited(history.restoring.then((_) => settled = true));
+      expect(history.isRestoring, isTrue);
+      await endStep();
+      expect(settled, isFalse);
+
+      gate.complete();
+      await history.restoring;
+      expect(settled, isTrue);
+      expect(history.isRestoring, isFalse);
+      expect(stock.value, 1);
+    });
+
+    test('restoring waits for every restore still running', () async {
+      final qty = 1.obs;
+      final gates = <Completer<void>>[];
+      final history = RxHistory([qty], onRestore: (_) {
+        final gate = Completer<void>();
+        gates.add(gate);
+        return gate.future;
+      });
+      qty.value = 2;
+      await endStep();
+      qty.value = 3;
+      await endStep();
+      history.undo();
+      history.undo();
+      var settled = false;
+      unawaited(history.restoring.then((_) => settled = true));
+      gates[1].complete();
+      await endStep();
+      expect(settled, isFalse, reason: 'the first one still runs');
+      gates[0].complete();
+      await history.restoring;
+      expect(settled, isTrue);
+    });
+
+    test('restoreCount tells async work that an undo came after it', () async {
+      final qty = 1.obs;
+      final history = qty.withHistory();
+      expect(history.restoreCount, 0);
+      qty.value = 2;
+      await endStep();
+      final before = history.restoreCount;
+      history.undo();
+      expect(history.restoreCount, before + 1);
+      history.redo();
+      expect(history.restoreCount, before + 2);
+      history.revert();
+      expect(history.restoreCount, before + 3, reason: 'a revert is one');
+    });
+
+    test('an error after an await is reported, and restoring completes',
+        () async {
+      final qty = 1.obs;
+      final history = RxHistory([qty], onRestore: (_) async {
+        await Future<void>.delayed(Duration.zero);
+        throw StateError('db down');
+      });
+      final reported = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previous);
+      qty.value = 2;
+      await endStep();
+      expect(history.undo(), isTrue);
+      await history.restoring;
+      expect(reported.single.exception, isStateError);
+      expect(history.isRestoring, isFalse);
+    });
+
+    test('a source written after its await is a step; in untracked it is not',
+        () async {
+      final price = 10.obs;
+      final total = 10.obs;
+      late final RxHistory history;
+      history = RxHistory([price, total], onRestore: (_) async {
+        await Future<void>.delayed(Duration.zero);
+        history.untracked(() => total.value = price.value);
+      });
+      price.value = 20;
+      total.value = 20;
+      await endStep();
+      history.undo();
+      await history.restoring;
+      await endStep();
+      expect(total.value, 10);
+      expect(history.undoCount, 0);
+      expect(history.redoCount, 1);
+    });
+  });
+
   group('untracked', () {
     test('writes inside are no step and keep redo', () async {
       final count = 0.obs;
