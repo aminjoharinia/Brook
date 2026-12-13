@@ -4,6 +4,13 @@ Reactive state, dependency injection, typed navigation and translations for Flut
 
 Brook keeps the short API that made [GetX](https://github.com/jonataslaw/getx) popular (`.obs`, `Obx`, `Brook.to`), but almost everything underneath has been re-engineered: a glitch-free reactive core, dependency injection that follows the widget tree, a new router with typed routes, a new translation layer, and an analyzer plugin that catches mistakes the compiler can't. In release benchmarks it is the fastest of five libraries in 10 of 12 scenarios, against GetX 5, Riverpod, BLoC and Signals, and as correct as Riverpod and Signals.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aminjoharinia/Brook/main/benchmark/results/chart-dark.svg">
+  <img alt="Benchmark: Brook is the fastest in 10 of 12 scenarios against GetX 5, Riverpod, BLoC and Signals" src="https://raw.githubusercontent.com/aminjoharinia/Brook/main/benchmark/results/chart-light.svg">
+</picture>
+
+Each panel is scaled to its fastest library; shorter is faster. [How it is measured](#benchmark).
+
 ## Why Brook
 
 | | Brook | Riverpod | BLoC | Signals | GetX 5 |
@@ -194,11 +201,6 @@ cd packages/brook/example && flutter run -d macos
 
 ## Benchmark
 
-Release (AOT) builds of the same scenarios in Brook, upstream GetX 5, Riverpod, BLoC and Signals. Each panel is scaled to its fastest library; shorter is faster.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aminjoharinia/Brook/main/benchmark/results/chart-dark.svg">
-  <img alt="Benchmark: Brook is the fastest in 10 of 12 scenarios against GetX 5, Riverpod, BLoC and Signals" src="https://raw.githubusercontent.com/aminjoharinia/Brook/main/benchmark/results/chart-light.svg">
-</picture>
+The chart at the [top](#brook) compares release (AOT) builds of the same scenarios in Brook, upstream GetX 5, Riverpod, BLoC and Signals.
 
 Every number, the correctness checks (glitches, notifications per batch) and memory per value: [benchmark/results/RESULTS.md](https://github.com/aminjoharinia/Brook/blob/main/benchmark/results/RESULTS.md). Method and how to run it: [benchmark/README.md](https://github.com/aminjoharinia/Brook/blob/main/benchmark/README.md).
