@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter/widgets.dart';
 
 import '../simple/list_notifier.dart';
@@ -53,6 +55,7 @@ class TextBinding<T> {
     required this.read,
     this._write,
     this._present,
+    this._onDispose,
     String Function(T value)? format,
     T Function(String text)? parse,
   })  : assert(parse != null || '' is T,
@@ -82,6 +85,7 @@ class TextBinding<T> {
   /// value.
   final void Function(T value)? _write;
   final bool Function()? _present;
+  final VoidCallback? _onDispose;
   final String Function(T value) _format;
   final T Function(String text) _parse;
   late final Effect _effect;
@@ -132,7 +136,10 @@ class TextBinding<T> {
     final write = _write;
     if (_showing || _disposed || write == null) return;
     final present = _present;
-    if (present != null && !Notifier.instance.untrack(present)) return;
+    if (present != null && !Notifier.instance.untrack(present)) {
+      _hasSynced = false; // back in the list, the row's value is shown
+      return;
+    }
     final T value;
     try {
       value = _parse(controller.text);
@@ -150,6 +157,7 @@ class TextBinding<T> {
     _disposed = true;
     _effect.dispose();
     controller.removeListener(_onText);
+    _onDispose?.call();
   }
 }
 
@@ -225,41 +233,164 @@ extension RxListRowTextBindingExt<R> on RxList<R> {
   }) {
     assert(update == null || write == null,
         'bindRowText takes update: or write:, not both');
-    var index = -1;
-    late R row;
-    // Finds the row (tracked: a change of the list runs the binding
-    // again). The last index is tried first, so a row that did not move
-    // is found at once.
-    bool present() {
-      final list = value;
-      if (index >= 0 && index < list.length && keyOf(list[index]) == key) {
-        row = list[index];
-        return true;
-      }
-      index = list.indexWhere((r) => keyOf(r) == key);
-      if (index < 0) return false;
-      row = list[index];
-      return true;
-    }
-
+    final index = _RowIndex.of(this);
+    final slot = _RowSlot<R, K>(index, this, key, keyOf);
+    index.add(slot);
     void Function(T value)? store;
     if (update != null) {
       store = (v) {
-        if (!present()) return;
-        this[index] = update(row, v);
+        if (slot.locate()) this[slot.index] = update(slot.row, v);
       };
     } else if (write != null) {
       store = (v) {
-        if (present()) write(row, v);
+        if (slot.locate()) write(slot.row, v);
       };
     }
     return TextBinding<T>._(
       controller,
-      present: present,
-      read: () => read(row),
+      present: slot.present,
+      read: () => read(slot.row),
       write: store,
+      onDispose: () => index.remove(slot),
       format: format,
       parse: parse,
     );
+  }
+}
+
+/// One row binding's view of its row: where it is now, and a notifier its
+/// binding's effect reads, which [_RowIndex] notifies only when this row
+/// changed (was replaced, removed or came back).
+class _RowSlot<R, K> extends ListNotifierSingle {
+  _RowSlot(this._index, this.list, this.key, this.keyOf);
+
+  final _RowIndex _index;
+  final RxList<R> list;
+  final K key;
+  final K Function(R row) keyOf;
+  int index = -1;
+  late R row;
+
+  /// Where [_RowIndex] filed this slot: under the row object [filedRow], or
+  /// (not [filed]) with the absent ones. Only the index sets them; [row]
+  /// may be ahead of them inside a batch, before the index hears of it.
+  bool filed = false;
+  Object? filedRow;
+
+  /// Finds the row as it is now (untracked); the last index is tried first.
+  bool locate() {
+    final rows = list.peek;
+    if (index < 0 || index >= rows.length || keyOf(rows[index]) != key) {
+      index = rows.indexWhere((r) => keyOf(r) == key);
+    }
+    if (index < 0) return false;
+    row = rows[index];
+    return true;
+  }
+
+  /// [locate] for the binding; its effect is tracked on this slot, not on
+  /// the list.
+  bool present() {
+    reportRead();
+    if (locate()) return true;
+    if (filed) _index.missed(this);
+    return false;
+  }
+
+  void changed() => notifyChange();
+}
+
+/// The row bindings of one list. It listens to the list once and, on a
+/// change, wakes only the bindings whose row object is no longer in it (it
+/// was replaced by a copy, or removed), and the bindings of removed rows
+/// when rows were added (an undo may have brought theirs back). An edit of
+/// one row of a long list then runs that row's bindings, not every one.
+class _RowIndex {
+  _RowIndex._(this.list) {
+    _seen.addAll(list.peek);
+    _stop = list.addListener(_changed);
+  }
+
+  static final _indexes = Expando<_RowIndex>('bindRowText');
+
+  static _RowIndex of(RxList<Object?> list) =>
+      _indexes[list] ??= _RowIndex._(list);
+
+  final RxList<Object?> list;
+  late final VoidCallback _stop;
+
+  /// The row objects the list held at the last change.
+  final _seen = HashSet<Object?>.identity();
+
+  /// The slots by the row object they found.
+  final _byRow = HashMap<Object?, List<_RowSlot>>.identity();
+
+  /// The slots whose row is not in the list.
+  final _absent = <_RowSlot>[];
+
+  /// Filed slots that did not find their row before the list told of its
+  /// change (typed in a batch that removed it). They are woken even when the
+  /// batch put the same row object back.
+  final _missed = HashSet<_RowSlot>.identity();
+  int _slots = 0;
+
+  void add(_RowSlot slot) {
+    _slots++;
+    _file(slot);
+  }
+
+  void remove(_RowSlot slot) {
+    _unfile(slot);
+    _missed.remove(slot);
+    if (--_slots > 0) return;
+    _stop();
+    _indexes[list] = null;
+  }
+
+  void missed(_RowSlot slot) => _missed.add(slot);
+
+  void _file(_RowSlot slot) {
+    slot.filed = slot.locate();
+    if (slot.filed) {
+      (_byRow[slot.filedRow = slot.row] ??= []).add(slot);
+    } else {
+      slot.filedRow = null;
+      _absent.add(slot);
+    }
+  }
+
+  void _unfile(_RowSlot slot) {
+    if (!slot.filed) {
+      _absent.remove(slot);
+      return;
+    }
+    final slots = _byRow[slot.filedRow]!..remove(slot);
+    if (slots.isEmpty) _byRow.remove(slot.filedRow);
+  }
+
+  void _changed() {
+    final rows = list.peek;
+    final now = HashSet<Object?>.identity()..addAll(rows);
+    final added = rows.any((r) => !_seen.contains(r));
+    _seen
+      ..clear()
+      ..addAll(now);
+    final woken = <_RowSlot>[..._missed];
+    _missed
+      ..forEach(_unfile)
+      ..clear();
+    _byRow.removeWhere((row, slots) {
+      if (now.contains(row)) return false;
+      woken.addAll(slots);
+      return true;
+    });
+    if (added && _absent.isNotEmpty) {
+      woken.addAll(_absent);
+      _absent.clear();
+    }
+    woken.forEach(_file);
+    for (final slot in woken) {
+      slot.changed();
+    }
   }
 }

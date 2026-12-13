@@ -217,6 +217,114 @@ void main() {
       binding.dispose();
     });
 
+    test('an edit of one row runs that row\'s bindings only', () {
+      final rows = <_Row>[for (var i = 0; i < 50; i++) _Row(i, id: 'r$i')].obs;
+      var reads = 0;
+      final bindings = [
+        for (var i = 0; i < 50; i++)
+          rows.bindRowText<String, num>(TextEditingController(),
+              key: 'r$i',
+              keyOf: (r) => r.id,
+              read: (r) {
+                reads++;
+                return r.qty;
+              },
+              parse: num.parse),
+      ];
+      reads = 0;
+      rows[20] = rows.peek[20].copyWith(qty: 99);
+      expect(reads, 1);
+      rows.add(const _Row(7, id: 'new'));
+      expect(reads, 1, reason: 'no row changed, none removed');
+      for (final b in bindings) {
+        b.dispose();
+      }
+    });
+
+    test('a row that moved still follows its edits', () {
+      final rows = <_Row>[const _Row(1, id: 'a'), const _Row(2, id: 'b')].obs;
+      final field = TextEditingController();
+      final binding = qtyOf(rows, 'b', field);
+      rows.removeAt(0); // b moves to 0, the same object
+      rows[0] = rows.peek[0].copyWith(qty: 5);
+      expect(field.text, '5');
+      field.text = '6';
+      expect(rows[0].qty, 6);
+      binding.dispose();
+    });
+
+    test('the list is listened to while a row binding lives', () {
+      final rows = <_Row>[const _Row(1, id: 'a')].obs;
+      final before = rows.listenersLength;
+      final one = qtyOf(rows, 'a', TextEditingController());
+      final two = qtyOf(rows, 'a', TextEditingController());
+      expect(rows.listenersLength, before + 1, reason: 'one listener for both');
+      one.dispose();
+      two.dispose();
+      expect(rows.listenersLength, before);
+    });
+
+    test('typed while its row is out, the same row put back in one batch', () {
+      final rows = <_Row>[const _Row(1, id: 'a'), const _Row(2, id: 'b')].obs;
+      final field = TextEditingController();
+      final binding = qtyOf(rows, 'a', field);
+      final a = rows.peek[0];
+      Brook.batch(() {
+        rows.removeAt(0);
+        field.text = '9';
+        rows.insert(0, a);
+      });
+      expect(field.text, '1', reason: 'the row\'s value, not the lost text');
+      field.text = '7';
+      expect(rows[0].qty, 7);
+      binding.dispose();
+    });
+
+    test('typing in a batch compares with the row as it is now', () {
+      final rows = <_Row>[const _Row(1, id: 'a')].obs;
+      final field = TextEditingController();
+      final binding = qtyOf(rows, 'a', field);
+      Brook.batch(() {
+        rows[0] = rows.peek[0].copyWith(qty: 3);
+        field.text = '1.0'; // what the row held before the batch
+      });
+      expect(rows[0].qty, 1);
+      binding.dispose();
+    });
+
+    test('a binding disposed in a batch leaves the others working', () {
+      final rows = <_Row>[const _Row(1, id: 'a')].obs;
+      final before = rows.listenersLength;
+      final f1 = TextEditingController(), f2 = TextEditingController();
+      final one = qtyOf(rows, 'a', f1), two = qtyOf(rows, 'a', f2);
+      Brook.batch(() {
+        rows[0] = rows.peek[0].copyWith(qty: 3);
+        f1.text = '4';
+        one.dispose();
+      });
+      expect(f2.text, '4');
+      rows[0] = rows.peek[0].copyWith(qty: 8);
+      expect(f2.text, '8');
+      two.dispose();
+      expect(rows.listenersLength, before);
+    });
+
+    test('bindings made through differently typed views of one list', () {
+      final rows = <_Row>[const _Row(1, id: 'a')].obs;
+      final RxList<Object> view = rows;
+      final shown = TextEditingController(), field = TextEditingController();
+      final one = view.bindRowText<String, num>(shown,
+          key: 'a',
+          keyOf: (r) => (r as _Row).id,
+          read: (r) => (r as _Row).qty,
+          parse: num.parse);
+      final two = qtyOf(rows, 'a', field);
+      field.text = '5';
+      expect(shown.text, '5');
+      one.dispose();
+      two.dispose();
+    });
+
     test('write: stores it yourself, with the row as it is now', () {
       final rows = <_Row>[const _Row(1, id: 'a')].obs;
       final field = TextEditingController();
