@@ -2,6 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.3.0
+
+- Released with brook_state 3.3.0 (an Rx notifies only for a new value, undo and redo); no change in this package.
+
 ## 3.1.0
 
 - Released with brook_state 3.1.0 (async data); no change in this package.
