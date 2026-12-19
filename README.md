@@ -1,4 +1,6 @@
-# <img src="https://raw.githubusercontent.com/aminjoharinia/Brook/main/assets/logo.svg" alt="" width="40" height="40"> Brook
+<img src="https://raw.githubusercontent.com/aminjoharinia/Brook/main/assets/logo/banner.svg" alt="Brook: state, dependencies, navigation and translations for Flutter" width="100%">
+
+# Brook
 
 Reactive state, dependency injection, typed navigation and translations for Flutter, in small packages: depend on the ones you use.
 
