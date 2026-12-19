@@ -12,10 +12,20 @@ class _Demo {
 }
 
 const _demos = [
-  _Demo(Routes.counter, Icons.exposure_plus_1, 'demo_counter', 'demo_counter_sub'),
+  _Demo(
+    Routes.counter,
+    Icons.exposure_plus_1,
+    'demo_counter',
+    'demo_counter_sub',
+  ),
   _Demo(Routes.todos, Icons.checklist, 'demo_todos', 'demo_todos_sub'),
   _Demo(Routes.shop, Icons.storefront, 'demo_shop', 'demo_shop_sub'),
-  _Demo(Routes.weather, Icons.cloud_outlined, 'demo_weather', 'demo_weather_sub'),
+  _Demo(
+    Routes.weather,
+    Icons.cloud_outlined,
+    'demo_weather',
+    'demo_weather_sub',
+  ),
   _Demo(Routes.account, Icons.lock_outline, 'demo_account', 'demo_account_sub'),
   _Demo(Routes.settings, Icons.translate, 'demo_settings', 'demo_settings_sub'),
 ];

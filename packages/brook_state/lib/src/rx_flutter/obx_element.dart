@@ -41,7 +41,10 @@ mixin StatelessObserverComponent on StatelessElement {
 
   /// Reused by every build.
   late final NotifyData _notifyData = NotifyData(
-      disposers: disposers!, subscriptions: subscriptions, updater: getUpdate);
+    disposers: disposers!,
+    subscriptions: subscriptions,
+    updater: getUpdate,
+  );
 
   bool _updateScheduled = false;
 

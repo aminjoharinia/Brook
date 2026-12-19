@@ -8,9 +8,18 @@ import 'package:material_ui/material_ui.dart';
 
 Widget app({ValueChanged<Routing?>? routingCallback}) => BrookApp(
   getPages: [
-    BrookPage(name: '/', page: () => const Scaffold(body: Text('root'))),
-    BrookPage(name: '/a', page: () => const Scaffold(body: Text('a'))),
-    BrookPage(name: '/b', page: () => const Scaffold(body: Text('b'))),
+    BrookPage(
+      name: '/',
+      page: () => const Scaffold(body: Text('root')),
+    ),
+    BrookPage(
+      name: '/a',
+      page: () => const Scaffold(body: Text('a')),
+    ),
+    BrookPage(
+      name: '/b',
+      page: () => const Scaffold(body: Text('b')),
+    ),
   ],
   routingCallback: routingCallback,
 );
@@ -115,9 +124,7 @@ void main() {
       first?.ignore();
     });
 
-    testWidgets('back past a page between two at the same address', (
-      t,
-    ) async {
+    testWidgets('back past a page between two at the same address', (t) async {
       final reports = recordReports(t);
       await t.pumpWidget(app());
       await t.pumpAndSettle();

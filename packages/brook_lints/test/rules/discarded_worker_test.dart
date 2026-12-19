@@ -34,7 +34,8 @@ final count = Rx<int>();
       lint(source.indexOf(snippet, _header.length), snippet.length);
 
   Future<void> test_topLevel() async {
-    final source = '''
+    final source =
+        '''
 $_header
 void start() {
   ever(count, (_) {});
@@ -62,7 +63,8 @@ void start() {
   }
 
   Future<void> test_controller() async {
-    final source = '''
+    final source =
+        '''
 $_header
 class C extends BrookController {
   @override
@@ -83,8 +85,10 @@ class C extends BrookController {
 ''';
     await assertDiagnostics(source, [
       at(source, 'count.listen((_) {})'),
-      lint(source.indexOf('ever(count, (_) {})', source.indexOf('Future(')),
-          'ever(count, (_) {})'.length),
+      lint(
+        source.indexOf('ever(count, (_) {})', source.indexOf('Future(')),
+        'ever(count, (_) {})'.length,
+      ),
       at(source, 'once(count, (_) {})'),
     ]);
   }

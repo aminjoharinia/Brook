@@ -32,8 +32,7 @@ void main() {
       expect('hello'.tr, 'Hello mate');
     });
 
-    test('then every dictionary of the same language, in the order added',
-        () {
+    test('then every dictionary of the same language, in the order added', () {
       Brook.locale = const Locale('en', 'AU');
       // en_US was added before en_GB; both are searched (before v1.7 only
       // the last one added was, so en_US-only keys were missed).

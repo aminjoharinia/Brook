@@ -89,8 +89,10 @@ void main() {
     test('a run reading different values throws at the read', () {
       final useB = false.obs;
       final a = 1.obs, b = 2.obs;
-      final c = Computed(() => useB.value ? b.value : a.value,
-          fixedSources: true);
+      final c = Computed(
+        () => useB.value ? b.value : a.value,
+        fixedSources: true,
+      );
       c.addListener(() {});
       expect(c.value, 1);
       a.value = 3;
@@ -103,8 +105,9 @@ void main() {
       final flip = false.obs;
       final a = 1.obs, b = 2.obs;
       final c = Computed(
-          () => flip.value ? b.value - a.value : -a.value + b.value,
-          fixedSources: true);
+        () => flip.value ? b.value - a.value : -a.value + b.value,
+        fixedSources: true,
+      );
       expect(c.value, 1);
       flip.value = true;
       expect(c.value, 1);

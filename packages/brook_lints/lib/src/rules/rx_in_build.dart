@@ -22,36 +22,38 @@ const creatingFunctions = {
 };
 
 /// Brook widgets whose builder closure runs on every build.
-const builderWidgets = {
-  'Obx', 'ObxValue',
-};
+const builderWidgets = {'Obx', 'ObxValue'};
 
 class RxInBuild extends AnalysisRule {
   static const LintCode code = LintCode(
     'brook_rx_in_build',
     "'{0}' creates a new {1} each time this {2} runs: {3}.",
-    correctionMessage: 'Try creating it once: in a controller, or a State '
+    correctionMessage:
+        'Try creating it once: in a controller, or a State '
         'field.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   RxInBuild()
-      : super(
-          name: 'brook_rx_in_build',
-          description: 'Reports .obs, Rx / Computed / Effect constructors, '
-              'effect() and workers (ever, debounce ...) called directly in '
-              'a build method or a builder closure (Obx, ObxValue, a closure '
-              'taking a BuildContext): they run again on every build. Code '
-              'in closures that run later (onPressed ...) is not reported, '
-              "nor `x ??= 0.obs`, nor ObxValue's initial data.",
-        );
+    : super(
+        name: 'brook_rx_in_build',
+        description:
+            'Reports .obs, Rx / Computed / Effect constructors, '
+            'effect() and workers (ever, debounce ...) called directly in '
+            'a build method or a builder closure (Obx, ObxValue, a closure '
+            'taking a BuildContext): they run again on every build. Code '
+            'in closures that run later (onPressed ...) is not reported, '
+            "nor `x ??= 0.obs`, nor ObxValue's initial data.",
+      );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(
-      RuleVisitorRegistry registry, RuleContext context) {
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     final visitor = _Visitor(this);
     registry
       ..addPrefixedIdentifier(this, visitor)

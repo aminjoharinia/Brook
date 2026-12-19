@@ -80,41 +80,50 @@ void main() {
   test('Parse Page without children', () {
     final pageTree = [
       BrookPage(
-          name: '/city',
-          page: () => Container(),
-          transition: Transition.cupertino),
+        name: '/city',
+        page: () => Container(),
+        transition: Transition.cupertino,
+      ),
       BrookPage(
-          name: '/city/home',
-          page: () => Container(),
-          transition: Transition.downToUp),
+        name: '/city/home',
+        page: () => Container(),
+        transition: Transition.downToUp,
+      ),
       BrookPage(
-          name: '/city/home/bed-room',
-          page: () => Container(),
-          transition: Transition.fade),
+        name: '/city/home/bed-room',
+        page: () => Container(),
+        transition: Transition.fade,
+      ),
       BrookPage(
-          name: '/city/home/living-room',
-          page: () => Container(),
-          transition: Transition.fadeIn),
+        name: '/city/home/living-room',
+        page: () => Container(),
+        transition: Transition.fadeIn,
+      ),
       BrookPage(
-          name: '/city/work',
-          page: () => Container(),
-          transition: Transition.leftToRight),
+        name: '/city/work',
+        page: () => Container(),
+        transition: Transition.leftToRight,
+      ),
       BrookPage(
-          name: '/city/work/office',
-          page: () => Container(),
-          transition: Transition.leftToRightWithFade),
+        name: '/city/work/office',
+        page: () => Container(),
+        transition: Transition.leftToRightWithFade,
+      ),
       BrookPage(
-          name: '/city/work/office/pen',
-          page: () => Container(),
-          transition: Transition.native),
+        name: '/city/work/office/pen',
+        page: () => Container(),
+        transition: Transition.native,
+      ),
       BrookPage(
-          name: '/city/work/office/paper',
-          page: () => Container(),
-          transition: Transition.noTransition),
+        name: '/city/work/office/paper',
+        page: () => Container(),
+        transition: Transition.noTransition,
+      ),
       BrookPage(
-          name: '/city/work/meeting-room',
-          page: () => Container(),
-          transition: Transition.rightToLeft),
+        name: '/city/work/meeting-room',
+        page: () => Container(),
+        transition: Transition.rightToLeft,
+      ),
     ];
 
     final tree = RouteTable(pageTree);
@@ -125,85 +134,83 @@ void main() {
     expect(match.page!.transition, Transition.native);
   });
 
-  testWidgets(
-    'test params from dynamic route',
-    (tester) async {
-      await tester.pumpWidget(BrookApp(
+  testWidgets('test params from dynamic route', (tester) async {
+    await tester.pumpWidget(
+      BrookApp(
         initialRoute: '/first/juan',
         getPages: [
           BrookPage(page: () => Container(), name: '/first/:name'),
           BrookPage(page: () => Container(), name: '/second/:id'),
           BrookPage(page: () => Container(), name: '/third'),
           BrookPage(page: () => Container(), name: '/last/:id/:name/profile'),
-          BrookPage(page: () => Container(), name: '/first/second/:token')
+          BrookPage(page: () => Container(), name: '/first/second/:token'),
         ],
-      ));
+      ),
+    );
 
-      expect(Brook.parameters['name'], 'juan');
+    expect(Brook.parameters['name'], 'juan');
 
-      Brook.toNamed('/second/1234');
+    Brook.toNamed('/second/1234');
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      expect(Brook.parameters['id'], '1234');
+    expect(Brook.parameters['id'], '1234');
 
-      Brook.toNamed('/third?name=jonny&job=dev');
+    Brook.toNamed('/third?name=jonny&job=dev');
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      expect(Brook.parameters['name'], 'jonny');
-      expect(Brook.parameters['job'], 'dev');
+    expect(Brook.parameters['name'], 'jonny');
+    expect(Brook.parameters['job'], 'dev');
 
-      Brook.toNamed('/last/1234/ana/profile');
+    Brook.toNamed('/last/1234/ana/profile');
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      expect(Brook.parameters['id'], '1234');
-      expect(Brook.parameters['name'], 'ana');
+    expect(Brook.parameters['id'], '1234');
+    expect(Brook.parameters['name'], 'ana');
 
-      Brook.toNamed('/last/1234/ana/profile?job=dev');
+    Brook.toNamed('/last/1234/ana/profile?job=dev');
 
-      await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
 
-      expect(Brook.parameters['id'], '1234');
-      expect(Brook.parameters['name'], 'ana');
-      expect(Brook.parameters['job'], 'dev');
+    expect(Brook.parameters['id'], '1234');
+    expect(Brook.parameters['name'], 'ana');
+    expect(Brook.parameters['job'], 'dev');
 
-      Brook.toNamed(
-        'https://www.example.com/first/second/fa9662f4-ec3f-11ee-a806-169a3915b383',
-      );
-      await tester.pumpAndSettle();
-      expect(Brook.parameters['token'], 'fa9662f4-ec3f-11ee-a806-169a3915b383');
-    },
-  );
+    Brook.toNamed(
+      'https://www.example.com/first/second/fa9662f4-ec3f-11ee-a806-169a3915b383',
+    );
+    await tester.pumpAndSettle();
+    expect(Brook.parameters['token'], 'fa9662f4-ec3f-11ee-a806-169a3915b383');
+  });
 
-  testWidgets(
-    'params in url by parameters',
-    (tester) async {
-      await tester.pumpWidget(BrookApp(
+  testWidgets('params in url by parameters', (tester) async {
+    await tester.pumpWidget(
+      BrookApp(
         initialRoute: '/first/juan',
         getPages: [
           BrookPage(page: () => Container(), name: '/first/:name'),
           BrookPage(page: () => Container(), name: '/italy'),
         ],
-      ));
+      ),
+    );
 
-      // Brook.parameters = ({"varginias": "varginia", "vinis": "viniiss"});
-      var parameters = <String, String>{
-        "varginias": "varginia",
-        "vinis": "viniiss"
-      };
-      // print("Brook.parameters: ${Brook.parameters}");
-      parameters.addAll({"a": "b", "c": "d"});
-      Brook.toNamed("/italy", parameters: parameters);
+    // Brook.parameters = ({"varginias": "varginia", "vinis": "viniiss"});
+    var parameters = <String, String>{
+      "varginias": "varginia",
+      "vinis": "viniiss",
+    };
+    // print("Brook.parameters: ${Brook.parameters}");
+    parameters.addAll({"a": "b", "c": "d"});
+    Brook.toNamed("/italy", parameters: parameters);
 
-      await tester.pumpAndSettle();
-      expect(Brook.parameters['varginias'], 'varginia');
-      expect(Brook.parameters['vinis'], 'viniiss');
-      expect(Brook.parameters['a'], 'b');
-      expect(Brook.parameters['c'], 'd');
-    },
-  );
+    await tester.pumpAndSettle();
+    expect(Brook.parameters['varginias'], 'varginia');
+    expect(Brook.parameters['vinis'], 'viniiss');
+    expect(Brook.parameters['a'], 'b');
+    expect(Brook.parameters['c'], 'd');
+  });
 
   test('copyWith with a new name matches the new pattern', () {
     final page = BrookPage(name: '/user/:id', page: () => Container());

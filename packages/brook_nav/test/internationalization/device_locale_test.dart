@@ -21,10 +21,9 @@ void main() {
   });
 
   testWidgets('an app that sets its own locale keeps it', (tester) async {
-    await tester.pumpWidget(BrookApp(
-      locale: const Locale('persian', 'US'),
-      home: const SizedBox(),
-    ));
+    await tester.pumpWidget(
+      BrookApp(locale: const Locale('persian', 'US'), home: const SizedBox()),
+    );
     await tester.pumpAndSettle();
     await _changeDeviceLocale(tester);
     expect(Brook.locale, const Locale('persian', 'US'));
@@ -37,23 +36,25 @@ void main() {
     expect(Brook.locale, const Locale('de'));
   });
 
-  testWidgets('followDeviceLocale: true follows even with a locale',
-      (tester) async {
-    await tester.pumpWidget(BrookApp(
-      locale: const Locale('persian', 'US'),
-      followDeviceLocale: true,
-      home: const SizedBox(),
-    ));
+  testWidgets('followDeviceLocale: true follows even with a locale', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BrookApp(
+        locale: const Locale('persian', 'US'),
+        followDeviceLocale: true,
+        home: const SizedBox(),
+      ),
+    );
     await tester.pumpAndSettle();
     await _changeDeviceLocale(tester);
     expect(Brook.locale, const Locale('de'));
   });
 
   testWidgets('followDeviceLocale: false never follows', (tester) async {
-    await tester.pumpWidget(const BrookApp(
-      followDeviceLocale: false,
-      home: SizedBox(),
-    ));
+    await tester.pumpWidget(
+      const BrookApp(followDeviceLocale: false, home: SizedBox()),
+    );
     await tester.pumpAndSettle();
     final before = Brook.locale;
     await _changeDeviceLocale(tester);

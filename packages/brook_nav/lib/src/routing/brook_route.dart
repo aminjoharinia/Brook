@@ -30,16 +30,22 @@ class BrookRoute<A> {
   /// missing from [path] throws an [ArgumentError].
   String location([Map<String, String> path = const {}]) {
     if (!name.contains(':')) return name;
-    return name.split('/').map((segment) {
-      if (!segment.startsWith(':')) return segment;
-      final key = segment.substring(1);
-      final value = path[key];
-      if (value == null) {
-        throw ArgumentError.value(
-            path, 'path', 'no value for :$key in route $name');
-      }
-      return Uri.encodeComponent(value);
-    }).join('/');
+    return name
+        .split('/')
+        .map((segment) {
+          if (!segment.startsWith(':')) return segment;
+          final key = segment.substring(1);
+          final value = path[key];
+          if (value == null) {
+            throw ArgumentError.value(
+              path,
+              'path',
+              'no value for :$key in route $name',
+            );
+          }
+          return Uri.encodeComponent(value);
+        })
+        .join('/');
   }
 
   /// `Brook.toNamed` to this route with [arguments]. [parameters] go in the
@@ -50,14 +56,13 @@ class BrookRoute<A> {
     Map<String, String>? parameters,
     String? id,
     bool preventDuplicates = true,
-  }) =>
-      Brook.toNamed<R>(
-        location(path),
-        arguments: arguments,
-        parameters: parameters,
-        id: id,
-        preventDuplicates: preventDuplicates,
-      );
+  }) => Brook.toNamed<R>(
+    location(path),
+    arguments: arguments,
+    parameters: parameters,
+    id: id,
+    preventDuplicates: preventDuplicates,
+  );
 
   /// `Brook.offNamed`: replaces the current page with this route.
   Future<R?>? off<R>(
@@ -65,13 +70,12 @@ class BrookRoute<A> {
     Map<String, String> path = const {},
     Map<String, String>? parameters,
     String? id,
-  }) =>
-      Brook.offNamed<R>(
-        location(path),
-        arguments: arguments,
-        parameters: parameters,
-        id: id,
-      );
+  }) => Brook.offNamed<R>(
+    location(path),
+    arguments: arguments,
+    parameters: parameters,
+    id: id,
+  );
 
   /// `Brook.offAllNamed`: this route becomes the only page.
   Future<R?>? offAll<R>(
@@ -79,13 +83,12 @@ class BrookRoute<A> {
     Map<String, String> path = const {},
     Map<String, String>? parameters,
     String? id,
-  }) =>
-      Brook.offAllNamed<R>(
-        location(path),
-        arguments: arguments,
-        parameters: parameters,
-        id: id,
-      );
+  }) => Brook.offAllNamed<R>(
+    location(path),
+    arguments: arguments,
+    parameters: parameters,
+    id: id,
+  );
 
   /// The arguments of the page [context] is in. Throws a
   /// [RouteArgumentError] when they are not an [A].
@@ -124,7 +127,7 @@ class RouteArgumentError extends Error {
   @override
   String toString() => actual == null
       ? 'RouteArgumentError: $route expects arguments of type $expected, '
-          'and the page has none.'
+            'and the page has none.'
       : 'RouteArgumentError: $route expects arguments of type $expected, '
-          'and the page has a ${actual.runtimeType}.';
+            'and the page has a ${actual.runtimeType}.';
 }

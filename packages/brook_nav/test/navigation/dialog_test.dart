@@ -7,14 +7,14 @@ import 'utils/wrapper.dart';
 
 void main() {
   testWidgets("Brook.defaultDialog smoke test", (tester) async {
-    await tester.pumpWidget(
-      Wrapper(child: Container()),
-    );
+    await tester.pumpWidget(Wrapper(child: Container()));
 
     await tester.pump();
 
     Brook.defaultDialog(
-        onConfirm: () {}, middleText: "Dialog made in 3 lines of code");
+      onConfirm: () {},
+      middleText: "Dialog made in 3 lines of code",
+    );
 
     await tester.pumpAndSettle();
 
@@ -22,9 +22,7 @@ void main() {
   });
 
   testWidgets("Brook.dialog smoke test", (tester) async {
-    await tester.pumpWidget(
-      Wrapper(child: Container()),
-    );
+    await tester.pumpWidget(Wrapper(child: Container()));
 
     await tester.pump();
 
@@ -71,9 +69,7 @@ void main() {
   group("Brook dialog close tests", () {
     /// Set up the test by opening a dialog and checking to ensure state is correct
     Future<void> setUpCloseTest(WidgetTester tester) async {
-      await tester.pumpWidget(
-        Wrapper(child: Container()),
-      );
+      await tester.pumpWidget(Wrapper(child: Container()));
 
       await tester.pump();
 
@@ -108,11 +104,10 @@ void main() {
   });
 
   group("Brook.closeDialog", () {
-    testWidgets("Brook.closeDialog - closes dialog and returns value",
-        (tester) async {
-      await tester.pumpWidget(
-        Wrapper(child: Container()),
-      );
+    testWidgets("Brook.closeDialog - closes dialog and returns value", (
+      tester,
+    ) async {
+      await tester.pumpWidget(Wrapper(child: Container()));
 
       await tester.pump();
 
@@ -135,11 +130,10 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets("Brook.closeDialog - does not close bottomsheets",
-        (tester) async {
-      await tester.pumpWidget(
-        Wrapper(child: Container()),
-      );
+    testWidgets("Brook.closeDialog - does not close bottomsheets", (
+      tester,
+    ) async {
+      await tester.pumpWidget(Wrapper(child: Container()));
 
       await tester.pump();
 

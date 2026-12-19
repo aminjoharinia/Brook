@@ -31,8 +31,9 @@ extension BrookStatusWhen<T> on BrookStatus<T> {
       LoadingStatus(hasData: true, :final data) when skipLoadingOnRefresh =>
         success(data as T),
       LoadingStatus() => loading(),
-      ErrorStatus(hasData: true, :final data) when skipError =>
-        success(data as T),
+      ErrorStatus(hasData: true, :final data) when skipError => success(
+        data as T,
+      ),
       ErrorStatus(error: final e) => error(e),
       EmptyStatus() => empty != null ? empty() : loading(),
     };
@@ -65,14 +66,25 @@ extension BrookStatusWhen<T> on BrookStatus<T> {
     try {
       return switch (this) {
         SuccessStatus(:final data) => SuccessStatus<R>(transform(data)),
-        LoadingStatus(hasData: true, :final data) =>
-          LoadingStatus<R>.withData(transform(data as T)),
+        LoadingStatus(hasData: true, :final data) => LoadingStatus<R>.withData(
+          transform(data as T),
+        ),
         LoadingStatus() => LoadingStatus<R>(),
-        ErrorStatus(hasData: true, :final data, :final error, :final stackTrace) =>
-          ErrorStatus<R>.withData(error, transform(data as T),
-              stackTrace: stackTrace),
-        ErrorStatus(:final error, :final stackTrace) =>
-          ErrorStatus<R>(error, stackTrace: stackTrace),
+        ErrorStatus(
+          hasData: true,
+          :final data,
+          :final error,
+          :final stackTrace,
+        ) =>
+          ErrorStatus<R>.withData(
+            error,
+            transform(data as T),
+            stackTrace: stackTrace,
+          ),
+        ErrorStatus(:final error, :final stackTrace) => ErrorStatus<R>(
+          error,
+          stackTrace: stackTrace,
+        ),
         EmptyStatus() => EmptyStatus<R>(),
       };
     } catch (e, st) {
@@ -139,12 +151,14 @@ final class AsyncRef {
       try {
         fn();
       } catch (exception, stack) {
-        FlutterError.reportError(FlutterErrorDetails(
-          exception: exception,
-          stack: stack,
-          library: 'brook_state',
-          context: ErrorDescription('while cancelling an async load'),
-        ));
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: exception,
+            stack: stack,
+            library: 'brook_state',
+            context: ErrorDescription('while cancelling an async load'),
+          ),
+        );
       }
     }
   }
@@ -198,8 +212,8 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
     this.retries = 0,
     this.retryDelay,
     this.keepPreviousData = false,
-  })  : assert(retries >= 0),
-        super(LoadingStatus<T>()) {
+  }) : assert(retries >= 0),
+       super(LoadingStatus<T>()) {
     ReactiveOwner.register(() {
       if (!isDisposed) close();
     });
@@ -647,14 +661,16 @@ class AsyncFamily<K, T> {
       return existing;
     }
     // Owned by the family, not by a controller being initialized.
-    final entry = ReactiveOwner.untracked(() => AsyncComputed<T>(
-          (ref) => _loader(key, ref),
-          debounce: debounce,
-          staleTime: staleTime,
-          retries: retries,
-          retryDelay: retryDelay,
-          keepPreviousData: keepPreviousData,
-        ));
+    final entry = ReactiveOwner.untracked(
+      () => AsyncComputed<T>(
+        (ref) => _loader(key, ref),
+        debounce: debounce,
+        staleTime: staleTime,
+        retries: retries,
+        retryDelay: retryDelay,
+        keepPreviousData: keepPreviousData,
+      ),
+    );
     entry._onUsed = () => _timers.remove(key)?.cancel();
     entry._onUnused = () => _scheduleEviction(key, entry);
     _entries[key] = entry;
@@ -676,8 +692,7 @@ class AsyncFamily<K, T> {
   int get length => _entries.length;
 
   /// Reloads the entry for [key] now (keeping its data), if there is one.
-  Future<void> reload(K key) =>
-      _entries[key]?.reload() ?? Future<void>.value();
+  Future<void> reload(K key) => _entries[key]?.reload() ?? Future<void>.value();
 
   /// See [AsyncComputed.invalidate]. No entry: nothing to do.
   void invalidate(K key) => _entries[key]?.invalidate();

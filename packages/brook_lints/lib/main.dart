@@ -28,7 +28,6 @@ class BrookLintsPlugin extends Plugin {
     registry.registerFixForRule(InPlaceEdit.code, WriteThroughRx.new);
     registry.registerWarningRule(RxInBuild());
     registry.registerWarningRule(WorkerNotDisposed());
-    registry.registerFixForRule(
-        WorkerNotDisposed.code, DisposeWorkerField.new);
+    registry.registerFixForRule(WorkerNotDisposed.code, DisposeWorkerField.new);
   }
 }

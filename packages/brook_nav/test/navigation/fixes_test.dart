@@ -19,7 +19,10 @@ class Box<T> extends StatelessWidget {
 
 Widget app() => BrookApp(
   getPages: [
-    BrookPage(name: '/', page: () => const Scaffold(body: Text('root'))),
+    BrookPage(
+      name: '/',
+      page: () => const Scaffold(body: Text('root')),
+    ),
     BrookPage(
       name: '/item/:id',
       page: () => const Scaffold(body: Text('item')),
@@ -126,7 +129,10 @@ void main() {
             page: () => const Scaffold(body: Text('nf')),
           ),
           getPages: [
-            BrookPage(name: '/', page: () => const Scaffold(body: Text('root'))),
+            BrookPage(
+              name: '/',
+              page: () => const Scaffold(body: Text('root')),
+            ),
           ],
         ),
       );
@@ -143,13 +149,14 @@ void main() {
       );
     });
 
-    testWidgets('an empty redirect address is reported and cancels', (
-      t,
-    ) async {
+    testWidgets('an empty redirect address is reported and cancels', (t) async {
       await t.pumpWidget(
         BrookApp(
           getPages: [
-            BrookPage(name: '/', page: () => const Scaffold(body: Text('root'))),
+            BrookPage(
+              name: '/',
+              page: () => const Scaffold(body: Text('root')),
+            ),
             BrookPage(
               name: '/a',
               page: () => const Scaffold(body: Text('a')),
@@ -172,10 +179,7 @@ void main() {
         BrookDelegate.directRouteName(() => const SizedBox()),
         '/SizedBox',
       );
-      expect(
-        BrookDelegate.directRouteName(() => const Box<int>()),
-        '/Box',
-      );
+      expect(BrookDelegate.directRouteName(() => const Box<int>()), '/Box');
     });
 
     testWidgets('the home page is /', (t) async {
@@ -277,9 +281,8 @@ void main() {
             BrookPage(
               name: '/shell',
               participatesInRootNavigator: true,
-              page: () => const Scaffold(
-                body: BrookRouterOutlet(parent: '/shell'),
-              ),
+              page: () =>
+                  const Scaffold(body: BrookRouterOutlet(parent: '/shell')),
               children: [
                 BrookPage(
                   name: '/tab',

@@ -58,9 +58,9 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
 
   @override
   void addAll(Map<K, V> other) {
-    peek.addAll(identical(other, this) || identical(other, peek)
-        ? Map.of(other)
-        : other);
+    peek.addAll(
+      identical(other, this) || identical(other, peek) ? Map.of(other) : other,
+    );
     notifyChange();
   }
 
@@ -140,7 +140,6 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
     notifyChange();
     return val;
   }
-
 }
 
 extension MapExtension<K, V> on Map<K, V> {

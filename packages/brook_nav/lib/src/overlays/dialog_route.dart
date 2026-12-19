@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-
 import 'overlay_tracker.dart';
 
 class BrookDialogRoute<T> extends PopupRoute<T> with CountedOverlay<T> {
@@ -22,7 +21,6 @@ class BrookDialogRoute<T> extends PopupRoute<T> with CountedOverlay<T> {
   @override
   bool get barrierDismissible => _barrierDismissible;
   final bool _barrierDismissible;
-
 
   @override
   String? get barrierLabel => _barrierLabel;
@@ -59,10 +57,7 @@ class BrookDialogRoute<T> extends PopupRoute<T> with CountedOverlay<T> {
     Widget child,
   ) {
     if (_transitionBuilder == null) {
-      return FadeTransition(
-        opacity: animation,
-        child: child,
-      );
+      return FadeTransition(opacity: animation, child: child);
     } // Some default transition
     return _transitionBuilder(context, animation, secondaryAnimation, child);
   }

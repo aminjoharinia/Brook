@@ -208,10 +208,7 @@ void main() {
     await tester.pumpWidget(
       BrookApp.router(
         getPages: [
-          BrookPage(
-            name: '/',
-            page: () => Obx(() => Text('items'.trCount(3))),
-          ),
+          BrookPage(name: '/', page: () => Obx(() => Text('items'.trCount(3)))),
         ],
         translationsKeys: const {
           'en_US': {'items.one': '1 item', 'items.other': '@count items'},

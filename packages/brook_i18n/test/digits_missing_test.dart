@@ -45,13 +45,16 @@ void main() {
       expect(identical(s.localDigits(const Locale('fa')), s), isTrue);
     });
 
-    testWidgets('an Obx showing localDigits follows the language',
-        (tester) async {
+    testWidgets('an Obx showing localDigits follows the language', (
+      tester,
+    ) async {
       Brook.locale = const Locale('en');
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() => Text('3'.localDigits())),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() => Text('3'.localDigits())),
+        ),
+      );
       expect(find.text('3'), findsOneWidget);
       Brook.locale = const Locale('fa');
       await tester.pump();
@@ -70,8 +73,8 @@ void main() {
   group('onMissingTranslation', () {
     test('called once per key until the locale or dictionaries change', () {
       final missed = <String>[];
-      Brook.onMissingTranslation =
-          (key, locale) => missed.add('$key@${locale?.languageCode}');
+      Brook.onMissingTranslation = (key, locale) =>
+          missed.add('$key@${locale?.languageCode}');
       Brook.addTranslations(const {
         'en_US': {'hi': 'Hi', 'n.other': '@count things'},
       });

@@ -53,27 +53,29 @@ void main() {
   });
 
   group('ListNotifier notify', () {
-    test('listeners added or removed during a notify apply from the next one',
-        () {
-      final n = 0.obs;
-      final calls = <String>[];
-      late void Function() removeB;
-      void c() => calls.add('c');
-      n.addListener(() {
-        calls.add('a');
-        removeB();
-        n.addListener(c);
-      });
-      removeB = n.addListener(() => calls.add('b'));
+    test(
+      'listeners added or removed during a notify apply from the next one',
+      () {
+        final n = 0.obs;
+        final calls = <String>[];
+        late void Function() removeB;
+        void c() => calls.add('c');
+        n.addListener(() {
+          calls.add('a');
+          removeB();
+          n.addListener(c);
+        });
+        removeB = n.addListener(() => calls.add('b'));
 
-      n.notify();
-      expect(calls, ['a', 'b'], reason: 'this round sees the old list');
+        n.notify();
+        expect(calls, ['a', 'b'], reason: 'this round sees the old list');
 
-      calls.clear();
-      n.notify();
-      // 'a' runs again and adds a second 'c', which waits for the next round.
-      expect(calls, ['a', 'c']);
-    });
+        calls.clear();
+        n.notify();
+        // 'a' runs again and adds a second 'c', which waits for the next round.
+        expect(calls, ['a', 'c']);
+      },
+    );
 
     test('a listener that notifies again re-enters safely', () {
       final n = 0.obs;
@@ -100,18 +102,21 @@ void main() {
     });
   });
 
-  testWidgets('Obx: several changes before the microtask give one rebuild',
-      (tester) async {
+  testWidgets('Obx: several changes before the microtask give one rebuild', (
+    tester,
+  ) async {
     final a = 0.obs;
     final b = 0.obs;
     var builds = 0;
-    await tester.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: Obx(() {
-        builds++;
-        return Text('${a.value} ${b.value}');
-      }),
-    ));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Obx(() {
+          builds++;
+          return Text('${a.value} ${b.value}');
+        }),
+      ),
+    );
     expect(builds, 1);
 
     a.value = 1;

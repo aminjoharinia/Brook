@@ -90,12 +90,11 @@ class BrookPage<T> extends Page<T> {
     super.canPop,
     super.onPopInvoked = _defaultPopInvokedHandler,
     super.restorationId,
-  })  : assert(name.startsWith('/'),
-            'It is necessary to start route name [$name] with a slash: /$name'),
-        super(
-          key: key ?? ValueKey(name),
-          name: name,
-        );
+  }) : assert(
+         name.startsWith('/'),
+         'It is necessary to start route name [$name] with a slash: /$name',
+       ),
+       super(key: key ?? ValueKey(name), name: name);
 
   BrookPage<T> copyWith({
     LocalKey? key,

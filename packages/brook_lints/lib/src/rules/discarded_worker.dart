@@ -29,28 +29,32 @@ class DiscardedWorker extends AnalysisRule {
     'brook_discarded_worker',
     "The {0} '{1}' returns is thrown away: nothing can stop it, so it runs "
         'for as long as {2} lives.',
-    correctionMessage: 'Try keeping it and disposing it, or own(...) it in a '
+    correctionMessage:
+        'Try keeping it and disposing it, or own(...) it in a '
         'controller.',
   );
 
   DiscardedWorker()
-      : super(
-          name: 'brook_discarded_worker',
-          description: 'Reports a statement that throws away the Worker / '
-              'Effect of ever, everAll, once, debounce, interval, effect or '
-              'watchRx, or the StreamSubscription of an Rx listen(). Workers '
-              "and effects made directly in a controller's onInit / onReady "
-              'are owned by the controller and not reported (subscriptions '
-              'are). Off by default: app-lifetime watchers are a valid '
-              'reason to discard one.',
-        );
+    : super(
+        name: 'brook_discarded_worker',
+        description:
+            'Reports a statement that throws away the Worker / '
+            'Effect of ever, everAll, once, debounce, interval, effect or '
+            'watchRx, or the StreamSubscription of an Rx listen(). Workers '
+            "and effects made directly in a controller's onInit / onReady "
+            'are owned by the controller and not reported (subscriptions '
+            'are). Off by default: app-lifetime watchers are a valid '
+            'reason to discard one.',
+      );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(
-      RuleVisitorRegistry registry, RuleContext context) {
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }
@@ -117,11 +121,14 @@ class _Visitor extends SimpleAstVisitor<void> {
     if (what == null || !isDiscarded(node)) return;
     if (what != 'subscription' && _inOnInitOrOnReady(node)) return;
     final controller = controllerAround(node);
-    rule.reportAtNode(node, arguments: [
-      what,
-      node.methodName.name,
-      controller != null ? 'the controller' : 'the app',
-    ]);
+    rule.reportAtNode(
+      node,
+      arguments: [
+        what,
+        node.methodName.name,
+        controller != null ? 'the controller' : 'the app',
+      ],
+    );
   }
 }
 

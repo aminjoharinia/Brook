@@ -11,33 +11,31 @@ import 'utils/wrapper.dart';
 void main() {
   tearDown(Brook.reset);
 
-  testWidgets('an app-wide handle first read in a build lives as long as the app', (
-    tester,
-  ) async {
-    await tester.pumpWidget(Wrapper(child: Container()));
-    Brook.to(() => const First());
-    await tester.pumpAndSettle();
-    Brook.to(() => const Second());
-    await tester.pumpAndSettle();
-    expect(c1.isRegistered, true);
-    expect(c2Dep.isRegistered, true);
+  testWidgets(
+    'an app-wide handle first read in a build lives as long as the app',
+    (tester) async {
+      await tester.pumpWidget(Wrapper(child: Container()));
+      Brook.to(() => const First());
+      await tester.pumpAndSettle();
+      Brook.to(() => const Second());
+      await tester.pumpAndSettle();
+      expect(c1.isRegistered, true);
+      expect(c2Dep.isRegistered, true);
 
-    Brook.back();
-    await tester.pumpAndSettle();
-    Brook.back();
-    await tester.pumpAndSettle();
-    expect(c1.isRegistered, true);
-    expect(c2Dep.isRegistered, true);
-  });
+      Brook.back();
+      await tester.pumpAndSettle();
+      Brook.back();
+      await tester.pumpAndSettle();
+      expect(c1.isRegistered, true);
+      expect(c2Dep.isRegistered, true);
+    },
+  );
 
   testWidgets('dependencies in a page binding go with the page', (
     tester,
   ) async {
     await tester.pumpWidget(Wrapper(child: Container()));
-    Brook.to(
-      () => const Bound(),
-      bindings: [_Binding(c1.register)],
-    );
+    Brook.to(() => const Bound(), bindings: [_Binding(c1.register)]);
     await tester.pumpAndSettle();
     Brook.to(
       () => const Bound2(),

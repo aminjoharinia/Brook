@@ -47,8 +47,7 @@ void main() {
       expect(calls, greaterThan(0));
     });
 
-    test('a few sources, a duplicate read in the middle of the same order',
-        () {
+    test('a few sources, a duplicate read in the middle of the same order', () {
       final a = 1.obs, b = 2.obs, c = 3.obs;
       var runs = 0;
       final v = Computed(() {
@@ -88,18 +87,21 @@ void main() {
   });
 
   group('Obx', () {
-    testWidgets('stops rebuilding for a value its build no longer reads',
-        (tester) async {
+    testWidgets('stops rebuilding for a value its build no longer reads', (
+      tester,
+    ) async {
       final show = true.obs;
       final a = 0.obs, b = 0.obs;
       var builds = 0;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() {
-          builds++;
-          return Text(show.value ? '${a.value}' : '${b.value}');
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() {
+            builds++;
+            return Text(show.value ? '${a.value}' : '${b.value}');
+          }),
+        ),
+      );
       expect(builds, 1);
       show.value = false;
       await tester.rebuild();
@@ -113,22 +115,25 @@ void main() {
       expect(find.text('1'), findsOneWidget);
     });
 
-    testWidgets('a build that threw still rebuilds on every value it read',
-        (tester) async {
+    testWidgets('a build that threw still rebuilds on every value it read', (
+      tester,
+    ) async {
       final a = 0.obs, b = 0.obs, broken = false.obs;
       var builds = 0;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() {
-          builds++;
-          final s = '${a.value}';
-          if (broken.value) {
-            b.value; // read out of the last order, then throw
-            throw StateError('boom');
-          }
-          return Text(s);
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() {
+            builds++;
+            final s = '${a.value}';
+            if (broken.value) {
+              b.value; // read out of the last order, then throw
+              throw StateError('boom');
+            }
+            return Text(s);
+          }),
+        ),
+      );
       broken.value = true;
       await tester.rebuild();
       expect(tester.takeException(), isA<StateError>());
@@ -251,10 +256,12 @@ void main() {
       final chain = <Computed<int>>[];
       for (var i = 0; i < 200; i++) {
         final prev = i == 0 ? null : chain[i - 1];
-        chain.add(Computed(() {
-          runs++;
-          return (prev == null ? root.value : prev.value) + 1;
-        }));
+        chain.add(
+          Computed(() {
+            runs++;
+            return (prev == null ? root.value : prev.value) + 1;
+          }),
+        );
       }
       var calls = 0;
       chain.last.addListener(() => calls++);

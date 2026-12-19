@@ -4,7 +4,11 @@ import 'package:material_ui/material_ui.dart';
 /// The app's dictionaries. Plural keys (`.zero`, `.one`, `.other`) are
 /// picked by `trCount` with each language's CLDR rules.
 class AppTranslations extends Translations {
-  static const locales = [Locale('en', 'US'), Locale('de', 'DE'), Locale('fa', 'IR')];
+  static const locales = [
+    Locale('en', 'US'),
+    Locale('de', 'DE'),
+    Locale('fa', 'IR'),
+  ];
   static const names = {'en': 'English', 'de': 'Deutsch', 'fa': 'فارسی'};
 
   @override
@@ -14,15 +18,18 @@ class AppTranslations extends Translations {
       'demo_counter': 'Counter',
       'demo_counter_sub': '.obs values, Computed and Obx',
       'demo_todos': 'Todos',
-      'demo_todos_sub': 'A page-owned controller, list edits, a debounced search',
+      'demo_todos_sub':
+          'A page-owned controller, list edits, a debounced search',
       'demo_shop': 'Shop',
       'demo_shop_sub': 'Typed routes, an app-wide cart, checkout as a command',
       'demo_weather': 'Weather',
-      'demo_weather_sub': 'RxFuture: loading, success and error, newest load wins',
+      'demo_weather_sub':
+          'RxFuture: loading, success and error, newest load wins',
       'demo_account': 'Account',
       'demo_account_sub': 'A redirect that asks to sign in first',
       'demo_settings': 'Language and theme',
-      'demo_settings_sub': 'updateLocale, plurals, digits, right-to-left, dark mode',
+      'demo_settings_sub':
+          'updateLocale, plurals, digits, right-to-left, dark mode',
       'reset': 'Reset',
       'even': 'even',
       'odd': 'odd',
@@ -69,15 +76,19 @@ class AppTranslations extends Translations {
       'demo_counter': 'Zähler',
       'demo_counter_sub': '.obs-Werte, Computed und Obx',
       'demo_todos': 'Aufgaben',
-      'demo_todos_sub': 'Ein Controller pro Seite, Listen, eine verzögerte Suche',
+      'demo_todos_sub':
+          'Ein Controller pro Seite, Listen, eine verzögerte Suche',
       'demo_shop': 'Laden',
-      'demo_shop_sub': 'Typisierte Routen, ein Warenkorb für die App, Kasse als Befehl',
+      'demo_shop_sub':
+          'Typisierte Routen, ein Warenkorb für die App, Kasse als Befehl',
       'demo_weather': 'Wetter',
-      'demo_weather_sub': 'RxFuture: Laden, Erfolg und Fehler, die neueste Anfrage zählt',
+      'demo_weather_sub':
+          'RxFuture: Laden, Erfolg und Fehler, die neueste Anfrage zählt',
       'demo_account': 'Konto',
       'demo_account_sub': 'Eine Umleitung, die erst zur Anmeldung führt',
       'demo_settings': 'Sprache und Design',
-      'demo_settings_sub': 'updateLocale, Pluralformen, Ziffern, rechts nach links, dunkel',
+      'demo_settings_sub':
+          'updateLocale, Pluralformen, Ziffern, rechts nach links, dunkel',
       'reset': 'Zurücksetzen',
       'even': 'gerade',
       'odd': 'ungerade',
@@ -128,7 +139,8 @@ class AppTranslations extends Translations {
       'demo_shop': 'فروشگاه',
       'demo_shop_sub': 'مسیرهای نوع‌دار، سبد خرید سراسری، پرداخت به‌صورت فرمان',
       'demo_weather': 'آب‌وهوا',
-      'demo_weather_sub': 'RxFuture: بارگذاری، موفقیت و خطا؛ تازه‌ترین درخواست برنده است',
+      'demo_weather_sub':
+          'RxFuture: بارگذاری، موفقیت و خطا؛ تازه‌ترین درخواست برنده است',
       'demo_account': 'حساب',
       'demo_account_sub': 'هدایتی که اول ورود را می‌خواهد',
       'demo_settings': 'زبان و پوسته',

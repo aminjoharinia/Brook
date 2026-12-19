@@ -19,13 +19,13 @@ class _ParentState extends State<_Parent> {
 
   @override
   Widget build(BuildContext context) => ObxValue<RxBool>(
-        (data) {
-          lastSeen = data;
-          return Text('${data.value}', textDirection: TextDirection.ltr);
-        },
-        false.obs,
-        key: widget.childKey,
-      );
+    (data) {
+      lastSeen = data;
+      return Text('${data.value}', textDirection: TextDirection.ltr);
+    },
+    false.obs,
+    key: widget.childKey,
+  );
 }
 
 void main() {
@@ -58,13 +58,16 @@ void main() {
     expect(_ParentState.lastSeen, isNot(same(first)));
   });
 
-  testWidgets('an Rx passed from outside is used and not closed',
-      (tester) async {
+  testWidgets('an Rx passed from outside is used and not closed', (
+    tester,
+  ) async {
     final count = 0.obs;
-    await tester.pumpWidget(ObxValue<RxInt>(
-      (n) => Text('${n.value}', textDirection: TextDirection.ltr),
-      count,
-    ));
+    await tester.pumpWidget(
+      ObxValue<RxInt>(
+        (n) => Text('${n.value}', textDirection: TextDirection.ltr),
+        count,
+      ),
+    );
     count.value = 3;
     await tester.pump();
     expect(find.text('3'), findsOneWidget);

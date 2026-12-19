@@ -26,8 +26,11 @@ class RxList<E> extends BrookListenable<List<E>>
   }
 
   /// Generates a list of values.
-  factory RxList.generate(int length, E Function(int index) generator,
-      {bool growable = true}) {
+  factory RxList.generate(
+    int length,
+    E Function(int index) generator, {
+    bool growable = true,
+  }) {
     return RxList(List.generate(length, generator, growable: growable));
   }
 
@@ -82,8 +85,8 @@ class RxList<E> extends BrookListenable<List<E>>
   /// `list.addAll(list)` doesn't modify the list while iterating it.
   Iterable<E> _snapshot(Iterable<E> iterable) =>
       identical(iterable, this) || identical(iterable, peek)
-          ? iterable.toList(growable: false)
-          : iterable;
+      ? iterable.toList(growable: false)
+      : iterable;
 
   @override
   void addAll(Iterable<E> iterable) {
@@ -287,15 +290,13 @@ class RxList<E> extends BrookListenable<List<E>>
   Iterable<E> skip(int count) => value.skip(count);
 
   @override
-  Iterable<E> skipWhile(bool Function(E element) test) =>
-      value.skipWhile(test);
+  Iterable<E> skipWhile(bool Function(E element) test) => value.skipWhile(test);
 
   @override
   Iterable<E> take(int count) => value.take(count);
 
   @override
-  Iterable<E> takeWhile(bool Function(E element) test) =>
-      value.takeWhile(test);
+  Iterable<E> takeWhile(bool Function(E element) test) => value.takeWhile(test);
 
   @override
   Iterable<E> getRange(int start, int end) => value.getRange(start, end);
@@ -338,7 +339,6 @@ extension ListExtension<E> on List<E> {
 
   /// Replaces all existing items of this list with [item]
   void assign(E item) {
-
     if (this is RxList) {
       (this as RxList<E>).peek.clear();
     } else {

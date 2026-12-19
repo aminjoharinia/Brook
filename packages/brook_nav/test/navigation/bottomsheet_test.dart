@@ -7,21 +7,21 @@ import 'utils/wrapper.dart';
 
 void main() {
   testWidgets("Brook.bottomSheet smoke test", (tester) async {
-    await tester.pumpWidget(
-      Wrapper(child: Container()),
-    );
+    await tester.pumpWidget(Wrapper(child: Container()));
 
     await tester.pump();
 
-    Brook.bottomSheet(Wrap(
-      children: <Widget>[
-        ListTile(
-          leading: const Icon(Icons.music_note),
-          title: const Text('Music'),
-          onTap: () {},
-        ),
-      ],
-    ));
+    Brook.bottomSheet(
+      Wrap(
+        children: <Widget>[
+          ListTile(
+            leading: const Icon(Icons.music_note),
+            title: const Text('Music'),
+            onTap: () {},
+          ),
+        ],
+      ),
+    );
 
     await tester.pumpAndSettle();
 
@@ -29,21 +29,21 @@ void main() {
   });
 
   testWidgets("Brook.bottomSheet close test", (tester) async {
-    await tester.pumpWidget(
-      Wrapper(child: Container()),
-    );
+    await tester.pumpWidget(Wrapper(child: Container()));
 
     await tester.pump();
 
-    Brook.bottomSheet(Wrap(
-      children: <Widget>[
-        ListTile(
-          leading: const Icon(Icons.music_note),
-          title: const Text('Music'),
-          onTap: () {},
-        ),
-      ],
-    ));
+    Brook.bottomSheet(
+      Wrap(
+        children: <Widget>[
+          ListTile(
+            leading: const Icon(Icons.music_note),
+            title: const Text('Music'),
+            onTap: () {},
+          ),
+        ],
+      ),
+    );
 
     await tester.pumpAndSettle();
 

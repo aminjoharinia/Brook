@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
+
 import '../app/brook_root.dart';
 
 class SnackbarController {
@@ -94,7 +95,9 @@ class SnackbarController {
 
   void _configureOverlay() {
     _isTesting = Brook.overlayContext == null;
-    _overlayState = _isTesting ? OverlayState() : Brook.key.currentState?.overlay;
+    _overlayState = _isTesting
+        ? OverlayState()
+        : Brook.key.currentState?.overlay;
     _overlayEntries.clear();
     _overlayEntries.addAll(_createOverlayEntries(_getBodyWidget()));
     if (!_isTesting) {
@@ -105,8 +108,10 @@ class SnackbarController {
   }
 
   void _configureSnackBarDisplay() {
-    assert(!_transitionCompleter.isCompleted,
-        'Cannot configure a snackbar after disposing it.');
+    assert(
+      !_transitionCompleter.isCompleted,
+      'Cannot configure a snackbar after disposing it.',
+    );
     _controller = _createAnimationController();
     _configureAlignment(snackbar.snackPosition);
     _snackbarStatus = snackbar.snackbarStatus;
@@ -135,8 +140,10 @@ class SnackbarController {
   /// the transition controlled by the animation controller created by
   /// `createAnimationController()`.
   Animation<Alignment> _createAnimation() {
-    assert(!_transitionCompleter.isCompleted,
-        'Cannot create a animation from a disposed snackbar');
+    assert(
+      !_transitionCompleter.isCompleted,
+      'Cannot create a animation from a disposed snackbar',
+    );
     return AlignmentTween(begin: _initialAlignment, end: _endAlignment).animate(
       CurvedAnimation(
         parent: _controller,
@@ -150,8 +157,10 @@ class SnackbarController {
   /// to this route from the previous one, and back to the previous route
   /// from this one.
   AnimationController _createAnimationController() {
-    assert(!_transitionCompleter.isCompleted,
-        'Cannot create a animationController from a disposed snackbar');
+    assert(
+      !_transitionCompleter.isCompleted,
+      'Cannot create a animationController from a disposed snackbar',
+    );
     assert(snackbar.animationDuration >= Duration.zero);
     return AnimationController(
       duration: snackbar.animationDuration,
@@ -164,26 +173,19 @@ class SnackbarController {
     return Tween(begin: 0.0, end: snackbar.overlayBlur).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(
-          0.0,
-          0.35,
-          curve: Curves.easeInOutCirc,
-        ),
+        curve: const Interval(0.0, 0.35, curve: Curves.easeInOutCirc),
       ),
     );
   }
 
   Animation<Color?> _createColorOverlayColor() {
     return ColorTween(
-            begin: const Color(0x00000000), end: snackbar.overlayColor)
-        .animate(
+      begin: const Color(0x00000000),
+      end: snackbar.overlayColor,
+    ).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(
-          0.0,
-          0.35,
-          curve: Curves.easeInOutCirc,
-        ),
+        curve: const Interval(0.0, 0.35, curve: Curves.easeInOutCirc),
       ),
     );
   }
@@ -238,20 +240,23 @@ class SnackbarController {
   }
 
   Widget _getBodyWidget() {
-    return Builder(builder: (_) {
-      return MouseRegion(
-        onEnter: (_) =>
-            snackbar.onHover?.call(snackbar, SnackHoverState.entered),
-        onExit: (_) => snackbar.onHover?.call(snackbar, SnackHoverState.exited),
-        child: GestureDetector(
-          behavior: snackbar.hitTestBehavior ?? HitTestBehavior.deferToChild,
-          onTap: snackbar.onTap != null
-              ? () => snackbar.onTap?.call(snackbar)
-              : null,
-          child: snackbar,
-        ),
-      );
-    });
+    return Builder(
+      builder: (_) {
+        return MouseRegion(
+          onEnter: (_) =>
+              snackbar.onHover?.call(snackbar, SnackHoverState.entered),
+          onExit: (_) =>
+              snackbar.onHover?.call(snackbar, SnackHoverState.exited),
+          child: GestureDetector(
+            behavior: snackbar.hitTestBehavior ?? HitTestBehavior.deferToChild,
+            onTap: snackbar.onTap != null
+                ? () => snackbar.onTap?.call(snackbar)
+                : null,
+            child: snackbar,
+          ),
+        );
+      },
+    );
   }
 
   DismissDirection _getDefaultDismissDirection() {
@@ -283,10 +288,7 @@ class SnackbarController {
   }
 
   Widget _getSnackbarContainer(Widget child) {
-    return Container(
-      margin: snackbar.margin,
-      child: child,
-    );
+    return Container(margin: snackbar.margin, child: child);
   }
 
   void _handleStatusChanged(AnimationStatus status) {
@@ -338,8 +340,10 @@ class SnackbarController {
       }
     }
 
-    assert(!_transitionCompleter.isCompleted,
-        'Cannot remove overlay from a disposed snackbar');
+    assert(
+      !_transitionCompleter.isCompleted,
+      'Cannot remove overlay from a disposed snackbar',
+    );
     _controller.dispose();
     _overlayEntries.clear();
     _transitionCompleter.complete();

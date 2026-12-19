@@ -77,7 +77,8 @@ class _BrookRouterOutletState extends State<BrookRouterOutlet> {
   }
 
   void _listen() {
-    final delegate = widget.delegate ??
+    final delegate =
+        widget.delegate ??
         (Router.maybeOf(context)?.routerDelegate as BrookDelegate?) ??
         Brook.rootController.rootDelegate;
     if (identical(delegate, _delegate)) {
@@ -103,8 +104,10 @@ class _BrookRouterOutletState extends State<BrookRouterOutlet> {
   @override
   Widget build(BuildContext context) {
     final delegate = _delegate!;
-    Iterable<BrookPage> pages =
-        delegate.outletPages(widget.parent, levels: widget.levels);
+    Iterable<BrookPage> pages = delegate.outletPages(
+      widget.parent,
+      levels: widget.levels,
+    );
     if (pages.isEmpty && widget.initialRoute != null) {
       final initial = delegate.routeTable.match(widget.initialRoute!).page;
       if (initial != null) pages = [initial];
@@ -153,7 +156,10 @@ extension NavKeyExt on BuildContext {
 }
 
 typedef NavigatorItemBuilderBuilder = Widget Function(
-    BuildContext context, List<String> routes, int index);
+  BuildContext context,
+  List<String> routes,
+  int index,
+);
 
 class IndexedRouteBuilder<T> extends StatelessWidget {
   const IndexedRouteBuilder({
@@ -164,7 +170,7 @@ class IndexedRouteBuilder<T> extends StatelessWidget {
   final List<String> routes;
   final NavigatorItemBuilderBuilder builder;
 
-// Method to get the current index based on the route
+  // Method to get the current index based on the route
   int _getCurrentIndex(String currentLocation) {
     for (int i = 0; i < routes.length; i++) {
       if (currentLocation.startsWith(routes[i])) {
@@ -211,10 +217,7 @@ mixin RouterListenerMixin<T extends StatefulWidget> on State<T> {
 }
 
 class RouterListenerInherited extends InheritedWidget {
-  const RouterListenerInherited({
-    super.key,
-    required super.child,
-  });
+  const RouterListenerInherited({super.key, required super.child});
 
   static RouterListenerInherited? of(BuildContext context) {
     return context
@@ -228,10 +231,7 @@ class RouterListenerInherited extends InheritedWidget {
 }
 
 class RouterListener extends StatefulWidget {
-  const RouterListener({
-    super.key,
-    required this.builder,
-  });
+  const RouterListener({super.key, required this.builder});
   final WidgetBuilder builder;
 
   @override
@@ -262,8 +262,8 @@ class RouterListenerState extends State<BackButtonCallback>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final router = Router.of(context);
-    backButtonDispatcher =
-        router.backButtonDispatcher!.createChildBackButtonDispatcher();
+    backButtonDispatcher = router.backButtonDispatcher!
+        .createChildBackButtonDispatcher();
   }
 
   @override

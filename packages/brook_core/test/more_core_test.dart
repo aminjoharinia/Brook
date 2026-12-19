@@ -43,7 +43,10 @@ void main() {
     });
 
     test('usable as Set members and Map keys', () {
-      final set = {Tagged('a', [1, 2]), Tagged('a', [1, 2])};
+      final set = {
+        Tagged('a', [1, 2]),
+        Tagged('a', [1, 2]),
+      };
       expect(set, hasLength(1));
       final map = {Tagged('k'): 1};
       expect(map[Tagged('k')], 1);
@@ -61,8 +64,27 @@ void main() {
 
     test('ListEquality with a deep element equality', () {
       const eq = ListEquality<Object?>(DeepCollectionEquality());
-      expect(eq.equals([[1], {'a': 1}], [[1], {'a': 1}]), isTrue);
-      expect(eq.hash([[1]]), eq.hash([[1]]));
+      expect(
+        eq.equals(
+          [
+            [1],
+            {'a': 1},
+          ],
+          [
+            [1],
+            {'a': 1},
+          ],
+        ),
+        isTrue,
+      );
+      expect(
+        eq.hash([
+          [1],
+        ]),
+        eq.hash([
+          [1],
+        ]),
+      );
       expect(eq.isValidKey([1]), isTrue);
       expect(eq.isValidKey({1}), isFalse);
     });
@@ -92,10 +114,14 @@ void main() {
       final a = {
         'list': [1, 2],
         'set': {3, 4},
-        'map': {'x': [5]},
+        'map': {
+          'x': [5],
+        },
       };
       final b = {
-        'map': {'x': [5]},
+        'map': {
+          'x': [5],
+        },
         'set': {4, 3},
         'list': [1, 2],
       };
@@ -156,10 +182,7 @@ void main() {
       q.cancelAllJobs();
       gate.complete();
       expect(await running, 'finished');
-      await expectLater(
-        waiting,
-        throwsA(isA<BrookQueueCancelledException>()),
-      );
+      await expectLater(waiting, throwsA(isA<BrookQueueCancelledException>()));
     });
 
     test('the queue keeps working after a cancel', () async {

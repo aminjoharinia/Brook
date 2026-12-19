@@ -143,7 +143,8 @@ class NavStack {
     // The same address under the same key would keep the old page on
     // screen, built with the old arguments.
     final top = isEmpty ? null : entries.last;
-    final stale = top != null &&
+    final stale =
+        top != null &&
         top.location == entry.location &&
         top.key == entry.key &&
         top.arguments != entry.arguments;
@@ -217,11 +218,11 @@ class NavStack {
       case PreventDuplicateHandlingMode.doNothing:
         return this;
       case PreventDuplicateHandlingMode.reorderRoutes:
-        final samePage = identical(existing.page.page, entry.page.page) &&
+        final samePage =
+            identical(existing.page.page, entry.page.page) &&
             existing.arguments == entry.arguments;
-        return remove(existing).push(
-          entry.withKey(samePage ? existing.key : UniqueKey()),
-        );
+        return remove(existing)
+            .push(entry.withKey(samePage ? existing.key : UniqueKey()));
       case PreventDuplicateHandlingMode.recreate:
         return remove(existing).push(entry.withKey(UniqueKey()));
       case PreventDuplicateHandlingMode.popUntilOriginalRoute:

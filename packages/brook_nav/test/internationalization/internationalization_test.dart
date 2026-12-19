@@ -8,9 +8,7 @@ import '../navigation/utils/wrapper.dart';
 
 void main() {
   testWidgets("Brook.defaultDialog smoke test", (tester) async {
-    await tester.pumpWidget(
-      Wrapper(child: Container()),
-    );
+    await tester.pumpWidget(Wrapper(child: Container()));
 
     await tester.pumpAndSettle();
 

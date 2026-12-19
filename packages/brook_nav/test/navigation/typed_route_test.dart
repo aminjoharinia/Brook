@@ -26,13 +26,15 @@ class ProductView extends StatelessWidget {
 
 Widget app() => BrookApp(
   getPages: [
-    BrookPage(name: '/', page: () => const Scaffold(body: Text('home'))),
+    BrookPage(
+      name: '/',
+      page: () => const Scaffold(body: Text('home')),
+    ),
     BrookPage(name: productRoute.name, page: () => const ProductView()),
     BrookPage(
       name: searchRoute.name,
-      page: () => Builder(
-        builder: (c) => Text('q=${searchRoute.of(c) ?? '-'}'),
-      ),
+      page: () =>
+          Builder(builder: (c) => Text('q=${searchRoute.of(c) ?? '-'}')),
     ),
     BrookPage(name: settingsRoute.name, page: () => const Text('settings')),
   ],
@@ -65,16 +67,19 @@ void main() {
     expect(current.title, 'Lamp');
   });
 
-  testWidgets('nullable arguments; off to the same address shows the new ones', (t) async {
-    await t.pumpWidget(app());
-    searchRoute.to(null);
-    await t.pumpAndSettle();
-    expect(find.text('q=-'), findsOneWidget);
+  testWidgets(
+    'nullable arguments; off to the same address shows the new ones',
+    (t) async {
+      await t.pumpWidget(app());
+      searchRoute.to(null);
+      await t.pumpAndSettle();
+      expect(find.text('q=-'), findsOneWidget);
 
-    searchRoute.off('shoes');
-    await t.pumpAndSettle();
-    expect(find.text('q=shoes'), findsOneWidget);
-  });
+      searchRoute.off('shoes');
+      await t.pumpAndSettle();
+      expect(find.text('q=shoes'), findsOneWidget);
+    },
+  );
 
   testWidgets('a page already on the stack, reordered, shows the new '
       'arguments', (t) async {
@@ -102,8 +107,10 @@ void main() {
         isA<RouteArgumentError>().having(
           (e) => e.toString(),
           'message',
-          contains('/settings expects arguments of type int, '
-              'and the page has a String'),
+          contains(
+            '/settings expects arguments of type int, '
+            'and the page has a String',
+          ),
         ),
       ),
     );

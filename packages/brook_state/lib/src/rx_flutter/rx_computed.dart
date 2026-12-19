@@ -223,9 +223,7 @@ class Computed<T> extends ListNotifierSingle
     final wasError = _error != null;
     _error = null;
     _stackTrace = null;
-    if (first ||
-        wasError ||
-        !(equals?.call(_value, next) ?? _value == next)) {
+    if (first || wasError || !(equals?.call(_value, next) ?? _value == next)) {
       _value = next;
       _bumpVersion();
     }
@@ -246,10 +244,11 @@ class Computed<T> extends ListNotifierSingle
     final same = before.length == after.length && seen.containsAll(after);
     if (!same) {
       throw StateError(
-          'A Computed(fixedSources: true) read different Rx values on a '
-          'later run (${before.length} before, ${after.length} now). In '
-          'release builds it would miss updates from the new ones: drop '
-          'fixedSources, or make it read the same values every time.');
+        'A Computed(fixedSources: true) read different Rx values on a '
+        'later run (${before.length} before, ${after.length} now). In '
+        'release builds it would miss updates from the new ones: drop '
+        'fixedSources, or make it read the same values every time.',
+      );
     }
     return result;
   }
@@ -438,12 +437,14 @@ class Effect implements ScheduledReaction {
     try {
       _run();
     } catch (e, st) {
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: e,
-        stack: st,
-        library: 'brook_state',
-        context: ErrorDescription('while running an effect'),
-      ));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: e,
+          stack: st,
+          library: 'brook_state',
+          context: ErrorDescription('while running an effect'),
+        ),
+      );
     }
   }
 

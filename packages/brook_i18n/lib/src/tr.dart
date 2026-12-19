@@ -1,4 +1,5 @@
 import 'args.dart';
+
 import 'package:brook_state/locales.dart';
 
 import 'locales.dart';

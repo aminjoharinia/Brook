@@ -101,8 +101,11 @@ mixin BrookLifeCycleMixin {
     if (resource is StreamSubscription) return () => resource.cancel();
     if (resource is StreamController) return () => resource.close();
     if (resource is Timer) return resource.cancel;
-    throw ArgumentError.value(resource, 'resource',
-        'own() does not know how to dispose a ${resource.runtimeType}; use onDispose(() => ...)');
+    throw ArgumentError.value(
+      resource,
+      'resource',
+      'own() does not know how to dispose a ${resource.runtimeType}; use onDispose(() => ...)',
+    );
   }
 
   bool _isClosed = false;

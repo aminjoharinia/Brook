@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/brook_state.dart';
+
 import 'list_notifier.dart';
 
 /// A base controller class that provides state management functionality.

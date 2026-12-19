@@ -21,7 +21,8 @@ Future<int> valueNotifier() {
     if (times == value.value) {
       timer.stop();
       printValue(
-          """${value.value} listeners notified | [VALUE_NOTIFIER] time: ${timer.elapsedMicroseconds}ms""");
+        """${value.value} listeners notified | [VALUE_NOTIFIER] time: ${timer.elapsedMicroseconds}ms""",
+      );
       c.complete(timer.elapsedMicroseconds);
     }
   });
@@ -43,7 +44,8 @@ Future<int> getValue() {
     if (times == value.value) {
       timer.stop();
       printValue(
-          """${value.value} listeners notified | [GETX_VALUE] time: ${timer.elapsedMicroseconds}ms""");
+        """${value.value} listeners notified | [GETX_VALUE] time: ${timer.elapsedMicroseconds}ms""",
+      );
       c.complete(timer.elapsedMicroseconds);
     }
   });
@@ -87,8 +89,10 @@ void main() {
     const referenceValue = 200;
     const requestedValue = 100;
 
-    printValue('''
-referenceValue is ${calculePercentage(referenceValue, requestedValue)}% more than requestedValue''');
+    printValue(
+      '''
+referenceValue is ${calculePercentage(referenceValue, requestedValue)}% more than requestedValue''',
+    );
     expect(calculePercentage(referenceValue, requestedValue), 100);
   });
   test('run benchmarks from ValueNotifier', () async {
@@ -108,8 +112,10 @@ referenceValue is ${calculePercentage(referenceValue, requestedValue)}% more tha
     printValue('ValueNotifier delay $dart ms to made $times requests');
     printValue('GetValue delay $getx ms to made $times requests');
     printValue('-----------');
-    printValue('''
-GetValue is ${calculePercentage(dart, getx).round()}% faster than Default ValueNotifier with $times requests''');
+    printValue(
+      '''
+GetValue is ${calculePercentage(dart, getx).round()}% faster than Default ValueNotifier with $times requests''',
+    );
   });
 }
 

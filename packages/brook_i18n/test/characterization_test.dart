@@ -62,8 +62,7 @@ void main() {
       expect('only_en'.tr, 'only_en'); // not in persian: the key
     });
 
-    test('Persian text as the key comes back unchanged in Persian',
-        () {
+    test('Persian text as the key comes back unchanged in Persian', () {
       Brook.addTranslations(const {
         'en_US': {'مانده': 'Balance'},
         'persian_US': {'legacy': 'قدیمی'},
@@ -84,7 +83,10 @@ void main() {
       Brook.locale = _persian;
       expect('grace'.trParams({'days': '۳'}), '۳ روز مانده');
       Brook.locale = _english;
-      expect('until'.trParams({'date': '2026/11/19'}), 'Valid until 2026/11/19');
+      expect(
+        'until'.trParams({'date': '2026/11/19'}),
+        'Valid until 2026/11/19',
+      );
     });
 
     test('dictionaries and locale set in main() before any app', () {
@@ -128,7 +130,10 @@ void main() {
         'zh_Hans': {'k': 'Simplified'},
       });
       Brook.locale = const Locale.fromSubtags(
-          languageCode: 'zh', scriptCode: 'Hant', countryCode: 'TW');
+        languageCode: 'zh',
+        scriptCode: 'Hant',
+        countryCode: 'TW',
+      );
       expect('k'.tr, 'Traditional');
     });
 
@@ -169,10 +174,12 @@ void main() {
     });
 
     testWidgets('B9: an Obx that reads Brook.locale rebuilds', (tester) async {
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() => Text('${Brook.locale}')),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() => Text('${Brook.locale}')),
+        ),
+      );
       Brook.locale = const Locale('de');
       await tester.pump();
       expect(find.text('de'), findsOneWidget);

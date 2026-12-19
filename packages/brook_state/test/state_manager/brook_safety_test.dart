@@ -14,8 +14,7 @@ List<Object> _captureReported() {
 
 void main() {
   group('a throwing listener', () {
-    test('is reported; the other listeners still run; the write succeeds',
-        () {
+    test('is reported; the other listeners still run; the write succeeds', () {
       final reported = _captureReported();
       final n = 0.obs;
       final seen = <String>[];

@@ -187,7 +187,10 @@ void main() {
       final a = 1.obs.named('a');
       await tester.pumpWidget(_app(Obx(() => Text('${a.value}'))));
       await tester.pumpWidget(_app(Obx(() => Text('${a.value}'))));
-      expect(log.single, endsWith('rebuilt with its parent (no Rx it read changed)'));
+      expect(
+        log.single,
+        endsWith('rebuilt with its parent (no Rx it read changed)'),
+      );
 
       log.clear();
       a.value++;
@@ -206,7 +209,10 @@ void main() {
       await tester.pumpWidget(
         Directionality(textDirection: TextDirection.rtl, child: child),
       );
-      expect(log.single, contains('rebuilt: no Rx it read changed, but an inherited'));
+      expect(
+        log.single,
+        contains('rebuilt: no Rx it read changed, but an inherited'),
+      );
     });
   });
 
@@ -273,7 +279,9 @@ void main() {
   testWidgets('a controller that calls update()', (tester) async {
     await traced((log) async {
       final c = _Status();
-      await tester.pumpWidget(_app(Observer(builder: (_) => Text('${c.status}'))));
+      await tester.pumpWidget(
+        _app(Observer(builder: (_) => Text('${c.status}'))),
+      );
       c.load();
       await tester.pump();
       expect(log.single, contains('_Status: changed'));
@@ -392,7 +400,10 @@ void main() {
         expect(log, hasLength(3));
         log.clear();
         RebuildTracer.flushRepeats();
-        expect(log.single, contains('rebuilt 57 more times in the last second'));
+        expect(
+          log.single,
+          contains('rebuilt 57 more times in the last second'),
+        );
         expect(log.single, contains('    a: now 60\n      written by main'));
 
         // Still going: only counted.

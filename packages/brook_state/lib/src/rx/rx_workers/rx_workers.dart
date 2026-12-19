@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:brook_core/brook_core.dart';
+
 import '../../rx_flutter/rx_notifier.dart';
 import '../../simple/reactive_owner.dart';
 import '../rx_types/rx_types.dart';
@@ -120,15 +121,17 @@ Worker everAll(
 }) {
   final evers = <Future<void> Function()>[];
   for (var i in listeners) {
-    evers.add(_subscribe<dynamic>(
-      i,
-      (event) {
-        if (_conditional(condition)) callback(event);
-      },
-      onError: onError,
-      onDone: onDone,
-      cancelOnError: cancelOnError,
-    ));
+    evers.add(
+      _subscribe<dynamic>(
+        i,
+        (event) {
+          if (_conditional(condition)) callback(event);
+        },
+        onError: onError,
+        onDone: onDone,
+        cancelOnError: cancelOnError,
+      ),
+    );
   }
 
   Future<void> cancel() async {
@@ -263,8 +266,9 @@ Worker debounce<T>(
   void Function()? onDone,
   bool? cancelOnError,
 }) {
-  final newDebouncer =
-      Debouncer(delay: time ?? const Duration(milliseconds: 800));
+  final newDebouncer = Debouncer(
+    delay: time ?? const Duration(milliseconds: 800),
+  );
   final cancel = _subscribe<T>(
     listener,
     (event) {

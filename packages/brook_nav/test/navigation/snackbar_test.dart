@@ -4,8 +4,9 @@ import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
 
 void main() {
-  testWidgets("test if Brook.isSnackbarOpen works with Brook.snackbar",
-      (tester) async {
+  testWidgets("test if Brook.isSnackbarOpen works with Brook.snackbar", (
+    tester,
+  ) async {
     await tester.pumpWidget(
       BrookApp(
         popGesture: true,
@@ -16,8 +17,10 @@ void main() {
               'title',
               "message",
               duration: const Duration(seconds: 1),
-              mainButton:
-                  TextButton(onPressed: () {}, child: const Text('button')),
+              mainButton: TextButton(
+                onPressed: () {},
+                child: const Text('button'),
+              ),
               isDismissible: false,
             );
           },
@@ -62,9 +65,7 @@ void main() {
     await tester.pump();
 
     expect(Brook.isSnackbarOpen, false);
-    await tester.tap(
-      find.text('Open Snackbar'),
-    );
+    await tester.tap(find.text('Open Snackbar'));
 
     expect(Brook.isSnackbarOpen, true);
     await tester.pump(const Duration(seconds: 1));
@@ -83,9 +84,13 @@ void main() {
           child: const Text('Open Snackbar'),
           onPressed: () {
             Brook.rawSnackbar(
-                messageText: messageOne, duration: const Duration(seconds: 1));
+              messageText: messageOne,
+              duration: const Duration(seconds: 1),
+            );
             Brook.rawSnackbar(
-                messageText: messageTwo, duration: const Duration(seconds: 1));
+              messageText: messageTwo,
+              duration: const Duration(seconds: 1),
+            );
           },
         ),
       ),
@@ -120,29 +125,28 @@ void main() {
       dismissDirection: dismissDirection,
     );
 
-    await tester.pumpWidget(BrookApp(
-      home: Scaffold(
-        body: Builder(
-          builder: (context) {
-            return Column(
-              children: <Widget>[
-                GestureDetector(
-                  key: snackBarTapTarget,
-                  onTap: () {
-                    Brook.showSnackbar(getBar);
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: const SizedBox(
-                    height: 100.0,
-                    width: 100.0,
+    await tester.pumpWidget(
+      BrookApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Column(
+                children: <Widget>[
+                  GestureDetector(
+                    key: snackBarTapTarget,
+                    onTap: () {
+                      Brook.showSnackbar(getBar);
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: const SizedBox(height: 100.0, width: 100.0),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
-    ));
+    );
 
     await tester.pump();
 
@@ -171,38 +175,37 @@ void main() {
 
     late final SnackbarController getBarController;
 
-    await tester.pumpWidget(BrookApp(
-      home: Scaffold(
-        body: Builder(
-          builder: (context) {
-            return Column(
-              children: <Widget>[
-                GestureDetector(
-                  key: snackBarTapTarget,
-                  onTap: () {
-                    getBar = BrookSnackBar(
-                      message: 'bar1',
-                      onTap: (_) {
-                        counter++;
-                      },
-                      duration: const Duration(seconds: 2),
-                      isDismissible: true,
-                      dismissDirection: dismissDirection,
-                    );
-                    getBarController = Brook.showSnackbar(getBar);
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: const SizedBox(
-                    height: 100.0,
-                    width: 100.0,
+    await tester.pumpWidget(
+      BrookApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              return Column(
+                children: <Widget>[
+                  GestureDetector(
+                    key: snackBarTapTarget,
+                    onTap: () {
+                      getBar = BrookSnackBar(
+                        message: 'bar1',
+                        onTap: (_) {
+                          counter++;
+                        },
+                        duration: const Duration(seconds: 2),
+                        isDismissible: true,
+                        dismissDirection: dismissDirection,
+                      );
+                      getBarController = Brook.showSnackbar(getBar);
+                    },
+                    behavior: HitTestBehavior.opaque,
+                    child: const SizedBox(height: 100.0, width: 100.0),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
-    ));
+    );
 
     await tester.pumpAndSettle();
 

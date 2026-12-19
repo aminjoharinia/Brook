@@ -28,27 +28,32 @@ Map<String, dynamic> mapWith(Object? source, Map<String, dynamic> changes) =>
     };
 
 /// A copy of [source] (a List, or nothing) with [value] appended.
-List<dynamic> listWith(Object? source, Object? value) =>
-    [if (source is List) ...source, value];
+List<dynamic> listWith(Object? source, Object? value) => [
+  if (source is List) ...source,
+  value,
+];
 
 /// A copy of [source] without the item at [index].
 List<dynamic> listWithout(Object? source, int index) => [
-      if (source is List)
-        for (var i = 0; i < source.length; i++)
-          if (i != index) source[i],
-    ];
+  if (source is List)
+    for (var i = 0; i < source.length; i++)
+      if (i != index) source[i],
+];
 
 /// A copy of [source] with the item at [index] replaced by [value].
 List<dynamic> listReplaced(Object? source, int index, Object? value) => [
-      if (source is List)
-        for (var i = 0; i < source.length; i++) i == index ? value : source[i],
-    ];
+  if (source is List)
+    for (var i = 0; i < source.length; i++) i == index ? value : source[i],
+];
 
 /// A copy of [root] with the value at [path] replaced by [update] (given the
 /// old value). [path] steps are String keys (maps) and int positions (lists).
 /// Only the maps / lists on the way down are copied.
 Object? updatedIn(
-    Object? root, List<Object> path, Object? Function(Object? old) update) {
+  Object? root,
+  List<Object> path,
+  Object? Function(Object? old) update,
+) {
   if (path.isEmpty) return update(root);
   final step = path.first;
   final rest = path.sublist(1);
@@ -177,8 +182,8 @@ Worker watchRx<T>(BrookListenable<T> rx, void Function(T value) callback) {
 /// screen.
 class RxSlice<T> {
   RxSlice(List<BrookListenable<Object?>> sources, T Function() select)
-      : _select = select,
-        _rx = Rx<T>(select()) {
+    : _select = select,
+      _rx = Rx<T>(select()) {
     for (final source in sources) {
       _stop.add(source.addListener(update));
     }

@@ -199,7 +199,8 @@ class ConfigData {
           defaultTransitionCurve ?? this.defaultTransitionCurve,
       defaultDialogTransitionCurve:
           defaultDialogTransitionCurve ?? this.defaultDialogTransitionCurve,
-      defaultDialogTransitionDuration: defaultDialogTransitionDuration ??
+      defaultDialogTransitionDuration:
+          defaultDialogTransitionDuration ??
           this.defaultDialogTransitionDuration,
       parameters: parameters ?? this.parameters,
     );
@@ -303,11 +304,7 @@ class ConfigData {
 }
 
 class BrookRoot extends StatefulWidget {
-  const BrookRoot({
-    super.key,
-    required this.config,
-    required this.child,
-  });
+  const BrookRoot({super.key, required this.config, required this.child});
   final ConfigData config;
   final Widget child;
   @override
@@ -494,7 +491,8 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
 
     if (config.routerDelegate == null) {
       final newDelegate = BrookDelegate.createDelegate(
-        pages: config.getPages ??
+        pages:
+            config.getPages ??
             [
               BrookPage(
                 // The home page is the root of the app.
@@ -528,14 +526,17 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     if (config.routeInformationParser == null) {
       final newRouteInformationParser =
           BrookInformationParser.createInformationParser(
-        initialRoute: config.initialRoute ?? config.getPages?.first.name ?? '/',
-        // An initialRoute the app asked for wins, even when '/' is a page.
-        redirectRootToInitialRoute: config.initialRoute != null ||
-            !rootDelegate.routeTable.contains('/'),
-      );
+            initialRoute:
+                config.initialRoute ?? config.getPages?.first.name ?? '/',
+            // An initialRoute the app asked for wins, even when '/' is a page.
+            redirectRootToInitialRoute:
+                config.initialRoute != null ||
+                !rootDelegate.routeTable.contains('/'),
+          );
 
-      config =
-          config.copyWith(routeInformationParser: newRouteInformationParser);
+      config = config.copyWith(
+        routeInformationParser: newRouteInformationParser,
+      );
     }
 
     final parser = config.routeInformationParser;
@@ -620,9 +621,9 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   bool get _followsDevice => config.followDeviceLocale ?? config.locale == null;
 
   void _applyDirectionRule() => Brook.setTextDirectionRule(
-        fixed: config.textDirection,
-        directionFor: config.directionFor,
-      );
+    fixed: config.textDirection,
+    directionFor: config.directionFor,
+  );
 
   @override
   void didChangeLocales(List<Locale>? locales) {
@@ -756,8 +757,8 @@ class BrookRootDirection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(
-        () => Directionality(textDirection: Brook.textDirection, child: child),
-      );
+    () => Directionality(textDirection: Brook.textDirection, child: child),
+  );
 }
 
 /// The locale handed to `MaterialApp` / `CupertinoApp`: `Brook.locale`
@@ -777,8 +778,7 @@ Locale? brookAppLocale(
     if (locale != null &&
         !appResolves &&
         !_warnedLocales.contains(locale) &&
-        !supportedLocales
-            .any((l) => l.languageCode == locale.languageCode)) {
+        !supportedLocales.any((l) => l.languageCode == locale.languageCode)) {
       _warnedLocales.add(locale);
       Brook.log(
         'Locale $locale is not in supportedLocales ($supportedLocales): '

@@ -4,15 +4,18 @@ import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
 
 void main() {
-  testWidgets('closeAllSnackbars does not show the next queued snackbar',
-      (t) async {
+  testWidgets('closeAllSnackbars does not show the next queued snackbar', (
+    t,
+  ) async {
     await t.pumpWidget(BrookApp(home: const Text('home')));
     await t.pumpAndSettle();
     var secondDone = false;
     Brook.snackbar('first', 'm', duration: const Duration(seconds: 5));
-    Brook.snackbar('second', 'm', duration: const Duration(seconds: 5))
-        .future
-        .then((_) => secondDone = true);
+    Brook.snackbar(
+      'second',
+      'm',
+      duration: const Duration(seconds: 5),
+    ).future.then((_) => secondDone = true);
     await t.pumpAndSettle();
     expect(find.text('first'), findsOneWidget);
 

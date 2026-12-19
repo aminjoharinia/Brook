@@ -21,10 +21,7 @@ void main() {
 
     expect(find.text('زبان و پوسته'), findsOneWidget);
     expect(find.text('۲۱ پرونده'), findsOneWidget);
-    expect(
-      Directionality.of(t.element(find.text('زبان'))),
-      TextDirection.rtl,
-    );
+    expect(Directionality.of(t.element(find.text('زبان'))), TextDirection.rtl);
   });
 
   testWidgets('dark mode', (t) async {
@@ -32,10 +29,7 @@ void main() {
     await open(t, 'Language and theme');
     await t.tap(find.text('Dark'));
     await t.pumpAndSettle();
-    expect(
-      Theme.of(t.element(find.text('Theme'))).brightness,
-      Brightness.dark,
-    );
+    expect(Theme.of(t.element(find.text('Theme'))).brightness, Brightness.dark);
     expect(Brook.isDarkMode, isTrue);
   });
 }

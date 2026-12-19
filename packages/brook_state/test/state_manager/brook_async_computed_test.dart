@@ -11,56 +11,74 @@ void Function() listen(AsyncComputed<Object?> rx) => rx.addListener(() {});
 void main() {
   group('BrookStatus helpers', () {
     test('when: refresh keeps data by default, skipError, empty', () {
-      String build(BrookStatus<int> s,
-              {bool skipLoadingOnRefresh = true, bool skipError = false}) =>
-          s.when(
-            loading: () => 'loading',
-            success: (d) => 'data $d',
-            error: (e) => 'error $e',
-            skipLoadingOnRefresh: skipLoadingOnRefresh,
-            skipError: skipError,
-          );
+      String build(
+        BrookStatus<int> s, {
+        bool skipLoadingOnRefresh = true,
+        bool skipError = false,
+      }) => s.when(
+        loading: () => 'loading',
+        success: (d) => 'data $d',
+        error: (e) => 'error $e',
+        skipLoadingOnRefresh: skipLoadingOnRefresh,
+        skipError: skipError,
+      );
       expect(build(const LoadingStatus()), 'loading');
       expect(build(const LoadingStatus.withData(1)), 'data 1');
-      expect(build(const LoadingStatus.withData(1), skipLoadingOnRefresh: false),
-          'loading');
+      expect(
+        build(const LoadingStatus.withData(1), skipLoadingOnRefresh: false),
+        'loading',
+      );
       expect(build(const ErrorStatus.withData('x', 1)), 'error x');
-      expect(build(const ErrorStatus.withData('x', 1), skipError: true),
-          'data 1');
+      expect(
+        build(const ErrorStatus.withData('x', 1), skipError: true),
+        'data 1',
+      );
       expect(build(const ErrorStatus('x'), skipError: true), 'error x');
       expect(build(const EmptyStatus()), 'loading');
       expect(
-          const EmptyStatus<int>().when(
-              loading: () => 'l',
-              success: (_) => 's',
-              error: (_) => 'e',
-              empty: () => 'none'),
-          'none');
+        const EmptyStatus<int>().when(
+          loading: () => 'l',
+          success: (_) => 's',
+          error: (_) => 'e',
+          empty: () => 'none',
+        ),
+        'none',
+      );
     });
 
     test('maybeWhen, whenData, requireData, guard', () async {
       expect(
-          const SuccessStatus(2)
-              .maybeWhen(success: (d) => 'd$d', orElse: () => 'other'),
-          'd2');
-      expect(const LoadingStatus<int>().maybeWhen(orElse: () => 'other'),
-          'other');
+        const SuccessStatus(2)
+            .maybeWhen(success: (d) => 'd$d', orElse: () => 'other'),
+        'd2',
+      );
+      expect(
+        const LoadingStatus<int>().maybeWhen(orElse: () => 'other'),
+        'other',
+      );
 
-      expect(const LoadingStatus.withData(2).whenData((d) => '$d!'),
-          const LoadingStatus.withData('2!'));
-      expect(const ErrorStatus.withData('x', 2).whenData((d) => d * 10),
-          const ErrorStatus.withData('x', 20));
-      expect(const SuccessStatus(1).whenData<int>((_) => throw 'bad').isError,
-          isTrue);
+      expect(
+        const LoadingStatus.withData(2).whenData((d) => '$d!'),
+        const LoadingStatus.withData('2!'),
+      );
+      expect(
+        const ErrorStatus.withData('x', 2).whenData((d) => d * 10),
+        const ErrorStatus.withData('x', 20),
+      );
+      expect(
+        const SuccessStatus(1).whenData<int>((_) => throw 'bad').isError,
+        isTrue,
+      );
 
       expect(const ErrorStatus.withData('x', 3).requireData, 3);
-      expect(() => const ErrorStatus<int>('boom').requireData,
-          throwsA('boom'));
+      expect(() => const ErrorStatus<int>('boom').requireData, throwsA('boom'));
       expect(() => const LoadingStatus<int>().requireData, throwsStateError);
 
       expect(await BrookStatus.guard(() async => 4), const SuccessStatus(4));
-      expect((await BrookStatus.guard<int>(() async => throw 'no')).error,
-          'no');
+      expect(
+        (await BrookStatus.guard<int>(() async => throw 'no')).error,
+        'no',
+      );
     });
   });
 
@@ -77,8 +95,7 @@ void main() {
       user.close();
     });
 
-    test('reloads when a source read before the first await changes',
-        () async {
+    test('reloads when a source read before the first await changes', () async {
       final id = 1.obs;
       final user = AsyncComputed((_) async => 'user ${id.value}');
       final stop = listen(user);
@@ -92,19 +109,23 @@ void main() {
       user.close();
     });
 
-    test('keepPreviousData keeps showing the old data on a source change',
-        () async {
-      final query = 'a'.obs;
-      final results =
-          AsyncComputed((_) async => [query.value], keepPreviousData: true);
-      final stop = listen(results);
-      await results.future;
-      query.value = 'ab';
-      expect(results.value, const LoadingStatus.withData(['a']));
-      expect(await results.future, ['ab']);
-      stop();
-      results.close();
-    });
+    test(
+      'keepPreviousData keeps showing the old data on a source change',
+      () async {
+        final query = 'a'.obs;
+        final results = AsyncComputed(
+          (_) async => [query.value],
+          keepPreviousData: true,
+        );
+        final stop = listen(results);
+        await results.future;
+        query.value = 'ab';
+        expect(results.value, const LoadingStatus.withData(['a']));
+        expect(await results.future, ['ab']);
+        stop();
+        results.close();
+      },
+    );
 
     test('newest load wins; the replaced one is cancelled', () async {
       final id = 1.obs;
@@ -146,51 +167,55 @@ void main() {
       c.close();
     });
 
-    test('sleeping: holds the data, reloads on wake only if a source changed',
-        () async {
-      final id = 1.obs;
-      var calls = 0;
-      final user = AsyncComputed((_) async {
-        calls++;
-        return id.value;
-      });
-      var stop = listen(user);
-      await user.future;
-      stop();
-      expect(user.isSleeping, isTrue);
+    test(
+      'sleeping: holds the data, reloads on wake only if a source changed',
+      () async {
+        final id = 1.obs;
+        var calls = 0;
+        final user = AsyncComputed((_) async {
+          calls++;
+          return id.value;
+        });
+        var stop = listen(user);
+        await user.future;
+        stop();
+        expect(user.isSleeping, isTrue);
 
-      stop = listen(user);
-      await Future<void>.delayed(Duration.zero);
-      expect(calls, 1, reason: 'nothing changed');
-      stop();
+        stop = listen(user);
+        await Future<void>.delayed(Duration.zero);
+        expect(calls, 1, reason: 'nothing changed');
+        stop();
 
-      id.value = 5; // nobody listens: no load yet
-      expect(calls, 1);
-      stop = listen(user);
-      expect(calls, 2);
-      expect(await user.future, 5);
-      stop();
-      user.close();
-    });
+        id.value = 5; // nobody listens: no load yet
+        expect(calls, 1);
+        stop = listen(user);
+        expect(calls, 2);
+        expect(await user.future, 5);
+        stop();
+        user.close();
+      },
+    );
 
-    test('invalidate: reloads now when listened, on next read when not',
-        () async {
-      var calls = 0;
-      final c = AsyncComputed((_) async => ++calls);
-      await c.future;
-      c.invalidate();
-      expect(calls, 1, reason: 'sleeping');
-      expect(c.value, const LoadingStatus.withData(1));
-      expect(calls, 2);
-      await c.future;
+    test(
+      'invalidate: reloads now when listened, on next read when not',
+      () async {
+        var calls = 0;
+        final c = AsyncComputed((_) async => ++calls);
+        await c.future;
+        c.invalidate();
+        expect(calls, 1, reason: 'sleeping');
+        expect(c.value, const LoadingStatus.withData(1));
+        expect(calls, 2);
+        await c.future;
 
-      final stop = listen(c);
-      c.invalidate();
-      expect(calls, 3);
-      expect(await c.future, 3);
-      stop();
-      c.close();
-    });
+        final stop = listen(c);
+        c.invalidate();
+        expect(calls, 3);
+        expect(await c.future, 3);
+        stop();
+        c.close();
+      },
+    );
 
     test('setData: optimistic value, completes waiters, no load', () async {
       var calls = 0;
@@ -251,10 +276,14 @@ void main() {
     test('retries before showing the error', () {
       fakeAsync((async) {
         var calls = 0;
-        final c = AsyncComputed((_) async {
-          if (++calls < 3) throw 'flaky';
-          return calls;
-        }, retries: 2, retryDelay: (_) => const Duration(seconds: 1));
+        final c = AsyncComputed(
+          (_) async {
+            if (++calls < 3) throw 'flaky';
+            return calls;
+          },
+          retries: 2,
+          retryDelay: (_) => const Duration(seconds: 1),
+        );
         c.value;
         async.flushMicrotasks();
         expect(c.value.isLoading, isTrue);
@@ -263,8 +292,11 @@ void main() {
         expect(c.value, const SuccessStatus(3));
 
         var always = 0;
-        final d = AsyncComputed<int>((_) async => throw 'down ${++always}',
-            retries: 1, retryDelay: (_) => Duration.zero);
+        final d = AsyncComputed<int>(
+          (_) async => throw 'down ${++always}',
+          retries: 1,
+          retryDelay: (_) => Duration.zero,
+        );
         d.value;
         async.elapse(Duration.zero);
         expect(always, 2);
@@ -277,8 +309,10 @@ void main() {
     test('staleTime: stale data reloads on the next wake', () {
       fakeAsync((async) {
         var calls = 0;
-        final c = AsyncComputed((_) async => ++calls,
-            staleTime: const Duration(seconds: 30));
+        final c = AsyncComputed(
+          (_) async => ++calls,
+          staleTime: const Duration(seconds: 30),
+        );
         var stop = listen(c);
         async.flushMicrotasks();
         stop();
@@ -308,17 +342,22 @@ void main() {
       await Future<void>.delayed(Duration.zero);
     });
 
-    testWidgets('Obx shows loading, then data; first read notifies no one',
-        (tester) async {
+    testWidgets('Obx shows loading, then data; first read notifies no one', (
+      tester,
+    ) async {
       final gate = Completer<String>();
       final c = AsyncComputed((_) => gate.future);
-      await tester.pumpWidget(MaterialApp(
-        home: Obx(() => c.when(
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Obx(
+            () => c.when(
               loading: () => const Text('spinner'),
               success: Text.new,
               error: (e) => Text('$e'),
-            )),
-      ));
+            ),
+          ),
+        ),
+      );
       expect(find.text('spinner'), findsOneWidget);
       gate.complete('hello');
       await tester.pump();
@@ -330,8 +369,13 @@ void main() {
     test('a Computed reading it wakes it and follows it', () async {
       final id = 1.obs;
       final user = AsyncComputed((_) async => id.value * 10);
-      final label = Computed(() => user.value.when(
-          loading: () => 'loading', success: (d) => '$d', error: (_) => 'e'));
+      final label = Computed(
+        () => user.value.when(
+          loading: () => 'loading',
+          success: (d) => '$d',
+          error: (_) => 'e',
+        ),
+      );
       final seen = <String>[];
       final stop = label.addListener(() => seen.add(label.value));
       expect(label.value, 'loading');
@@ -348,17 +392,22 @@ void main() {
       user.close();
     });
 
-    testWidgets('Obx follows a source change: loading, then the new data',
-        (tester) async {
+    testWidgets('Obx follows a source change: loading, then the new data', (
+      tester,
+    ) async {
       final id = 1.obs;
       final user = AsyncComputed((_) async => 'user ${id.value}');
-      await tester.pumpWidget(MaterialApp(
-        home: Obx(() => user.when(
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Obx(
+            () => user.when(
               loading: () => const Text('spinner'),
               success: Text.new,
               error: (e) => Text('$e'),
-            )),
-      ));
+            ),
+          ),
+        ),
+      );
       await tester.pump();
       expect(find.text('user 1'), findsOneWidget);
       id.value = 2;
@@ -381,7 +430,8 @@ void main() {
 
     test('record keys', () async {
       final pages = AsyncFamily<(String, int), String>(
-          (key, _) async => '${key.$1} p${key.$2}');
+        (key, _) async => '${key.$1} p${key.$2}',
+      );
       expect(await pages(('news', 2)).future, 'news p2');
       expect(identical(pages(('news', 2)), pages(('news', 2))), isTrue);
       pages.dispose();
@@ -389,8 +439,10 @@ void main() {
 
     test('unused entries are evicted after cacheTime, used ones kept', () {
       fakeAsync((async) {
-        final users = AsyncFamily<int, int>((id, _) async => id,
-            cacheTime: const Duration(minutes: 1));
+        final users = AsyncFamily<int, int>(
+          (id, _) async => id,
+          cacheTime: const Duration(minutes: 1),
+        );
         final stop = listen(users(1));
         users(2).value;
         async.flushMicrotasks();
@@ -416,8 +468,10 @@ void main() {
     test('an entry is not evicted while it loads', () {
       fakeAsync((async) {
         final gate = Completer<int>();
-        final f = AsyncFamily<int, int>((_, _) => gate.future,
-            cacheTime: Duration.zero);
+        final f = AsyncFamily<int, int>(
+          (_, _) => gate.future,
+          cacheTime: Duration.zero,
+        );
         final pending = f(1).future;
         async.elapse(const Duration(seconds: 1));
         expect(f.containsKey(1), isTrue);

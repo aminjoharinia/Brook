@@ -13,10 +13,10 @@ const _english = Locale('en', 'US');
 class _Messages extends Translations {
   @override
   Map<String, Map<String, String>> get keys => const {
-        'en_US': {'hello': 'Hello', 'page': 'Second page'},
-        'persian_US': {'hello': 'سلام', 'page': 'صفحه دوم'},
-        'fa_IR': {'hello': 'سلام'},
-      };
+    'en_US': {'hello': 'Hello', 'page': 'Second page'},
+    'persian_US': {'hello': 'سلام', 'page': 'صفحه دوم'},
+    'fa_IR': {'hello': 'سلام'},
+  };
 }
 
 class _PlainTr extends StatelessWidget {
@@ -28,10 +28,12 @@ class _PlainTr extends StatelessWidget {
 
 TextDirection? _rootDirection;
 
-Widget _directionProbe() => Builder(builder: (context) {
-      _rootDirection = Directionality.of(context);
-      return const SizedBox();
-    });
+Widget _directionProbe() => Builder(
+  builder: (context) {
+    _rootDirection = Directionality.of(context);
+    return const SizedBox();
+  },
+);
 
 void main() {
   tearDown(() {
@@ -45,20 +47,25 @@ void main() {
   });
 
   group('what the apps rely on', () {
-    testWidgets('updateLocale reaches Obx, plain and const widgets',
-        (tester) async {
-      await tester.pumpWidget(BrookApp(
-        translations: _Messages(),
-        locale: _english,
-        fallbackLocale: _persian,
-        home: Scaffold(
-          body: Column(children: [
-            Obx(() => Text('obx:${'hello'.tr}')),
-            Builder(builder: (_) => Text('plain:${'hello'.tr}')),
-            const _PlainTr('page'),
-          ]),
+    testWidgets('updateLocale reaches Obx, plain and const widgets', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        BrookApp(
+          translations: _Messages(),
+          locale: _english,
+          fallbackLocale: _persian,
+          home: Scaffold(
+            body: Column(
+              children: [
+                Obx(() => Text('obx:${'hello'.tr}')),
+                Builder(builder: (_) => Text('plain:${'hello'.tr}')),
+                const _PlainTr('page'),
+              ],
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(find.text('obx:Hello'), findsOneWidget);
       expect(find.text('plain:Hello'), findsOneWidget);
@@ -71,13 +78,16 @@ void main() {
       expect(find.text('صفحه دوم'), findsOneWidget);
     });
 
-    testWidgets('updateLocale reaches a page under the top one',
-        (tester) async {
-      await tester.pumpWidget(BrookApp(
-        translations: _Messages(),
-        locale: _english,
-        home: const Scaffold(body: _PlainTr('hello')),
-      ));
+    testWidgets('updateLocale reaches a page under the top one', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        BrookApp(
+          translations: _Messages(),
+          locale: _english,
+          home: const Scaffold(body: _PlainTr('hello')),
+        ),
+      );
       await tester.pumpAndSettle();
       Brook.to(() => const Scaffold(body: _PlainTr('page')));
       await tester.pumpAndSettle();
@@ -89,15 +99,20 @@ void main() {
       expect(find.text('سلام'), findsOneWidget);
     });
 
-    testWidgets('the whole app in an Obx, passing a new locale',
-        (tester) async {
+    testWidgets('the whole app in an Obx, passing a new locale', (
+      tester,
+    ) async {
       final persian = false.obs;
-      await tester.pumpWidget(Obx(() => BrookApp(
+      await tester.pumpWidget(
+        Obx(
+          () => BrookApp(
             translations: _Messages(),
             locale: persian.value ? _persian : _english,
             fallbackLocale: _persian,
             home: const Scaffold(body: _PlainTr('hello')),
-          )));
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Hello'), findsOneWidget);
       persian.value = true;
@@ -105,53 +120,62 @@ void main() {
       expect(find.text('سلام'), findsOneWidget);
     });
 
-    testWidgets('translations and locale set before runApp',
-        (tester) async {
+    testWidgets('translations and locale set before runApp', (tester) async {
       Brook.addTranslations(_Messages().keys);
       Brook.fallbackLocale = _persian;
       Brook.locale = _persian;
-      await tester.pumpWidget(BrookApp(
-        translations: _Messages(),
-        locale: _persian,
-        fallbackLocale: _persian,
-        home: const Scaffold(body: _PlainTr('hello')),
-      ));
+      await tester.pumpWidget(
+        BrookApp(
+          translations: _Messages(),
+          locale: _persian,
+          fallbackLocale: _persian,
+          home: const Scaffold(body: _PlainTr('hello')),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('سلام'), findsOneWidget);
     });
 
-    testWidgets('the persian_US locale leaves the root left-to-right',
-        (tester) async {
-      await tester.pumpWidget(BrookApp(
-        translations: _Messages(),
-        locale: _persian,
-        home: _directionProbe(),
-      ));
+    testWidgets('the persian_US locale leaves the root left-to-right', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        BrookApp(
+          translations: _Messages(),
+          locale: _persian,
+          home: _directionProbe(),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(_rootDirection, TextDirection.ltr);
     });
 
     testWidgets('textDirection: given by the app wins', (tester) async {
-      await tester.pumpWidget(BrookApp(
-        locale: _english,
-        textDirection: TextDirection.rtl,
-        home: _directionProbe(),
-      ));
+      await tester.pumpWidget(
+        BrookApp(
+          locale: _english,
+          textDirection: TextDirection.rtl,
+          home: _directionProbe(),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(_rootDirection, TextDirection.rtl);
     });
   });
 
   group('bugs and decisions', () {
-    testWidgets('B3: an app without a locale starts in the device language',
-        (tester) async {
+    testWidgets('B3: an app without a locale starts in the device language', (
+      tester,
+    ) async {
       tester.binding.platformDispatcher
         ..localeTestValue = const Locale('en', 'US')
         ..localesTestValue = const [Locale('en', 'US')];
-      await tester.pumpWidget(BrookApp(
-        translations: _Messages(),
-        home: const Scaffold(body: _PlainTr('hello')),
-      ));
+      await tester.pumpWidget(
+        BrookApp(
+          translations: _Messages(),
+          home: const Scaffold(body: _PlainTr('hello')),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(Brook.locale, const Locale('en', 'US'));
       expect(find.text('Hello'), findsOneWidget);
@@ -165,13 +189,16 @@ void main() {
       expect(Brook.fallbackLocale, isNull);
     });
 
-    testWidgets('updateLocale completes once the frame is pumped',
-        (tester) async {
-      await tester.pumpWidget(BrookApp(
-        translations: _Messages(),
-        locale: _english,
-        home: const Scaffold(body: _PlainTr('hello')),
-      ));
+    testWidgets('updateLocale completes once the frame is pumped', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        BrookApp(
+          translations: _Messages(),
+          locale: _english,
+          home: const Scaffold(body: _PlainTr('hello')),
+        ),
+      );
       await tester.pumpAndSettle();
       var done = false;
       Brook.updateLocale(_persian).then((_) => done = true);
@@ -182,11 +209,13 @@ void main() {
 
     testWidgets('D2 / B12: a Persian locale (fa_IR) leaves the root '
         'left-to-right', (tester) async {
-      await tester.pumpWidget(BrookApp(
-        translations: _Messages(),
-        locale: const Locale('fa', 'IR'),
-        home: _directionProbe(),
-      ));
+      await tester.pumpWidget(
+        BrookApp(
+          translations: _Messages(),
+          locale: const Locale('fa', 'IR'),
+          home: _directionProbe(),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(_rootDirection, TextDirection.ltr);
     });

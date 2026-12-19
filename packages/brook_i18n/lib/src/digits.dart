@@ -42,9 +42,10 @@ int? nativeZeroFor(Locale? locale) {
   final key = LocaleKey.of(locale);
   return switch (key.language) {
     'fa' || 'persian' || 'farsi' || 'ps' => _extendedArabicIndic,
-    'ar' => const {'MA', 'DZ', 'TN', 'LY', 'EH'}.contains(key.country)
-        ? null
-        : _arabicIndic,
+    'ar' =>
+      const {'MA', 'DZ', 'TN', 'LY', 'EH'}.contains(key.country)
+          ? null
+          : _arabicIndic,
     'ckb' => _arabicIndic,
     'mr' || 'ne' => _devanagari,
     'bn' => _bengali,
@@ -76,18 +77,20 @@ extension LocalDigits on String {
     final zero = nativeZeroFor(locale ?? BrookLocales.instance.locale);
     if (zero == null) return this;
     return _mapDigits(
-        this, (c) => c >= 0x30 && c <= 0x39 ? zero + (c - 0x30) : c);
+      this,
+      (c) => c >= 0x30 && c <= 0x39 ? zero + (c - 0x30) : c,
+    );
   }
 
   /// This text with every native digit (Persian, Arabic, Devanagari,
   /// Bengali, Thai, fullwidth…) turned into Western 0-9, for parsing what
   /// people type: `int.parse('۱۲۳'.westernDigits)`.
   String get westernDigits => _mapDigits(this, (c) {
-        for (final zero in _nativeZeros) {
-          if (c >= zero && c <= zero + 9) return 0x30 + (c - zero);
-        }
-        return c;
-      });
+    for (final zero in _nativeZeros) {
+      if (c >= zero && c <= zero + 9) return 0x30 + (c - zero);
+    }
+    return c;
+  });
 }
 
 extension LocalDigitsNum on num {

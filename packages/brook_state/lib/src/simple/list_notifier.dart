@@ -292,13 +292,16 @@ mixin ListNotifierSingleMixin on Listenable {
         try {
           entry.fn();
         } catch (exception, stack) {
-          FlutterError.reportError(FlutterErrorDetails(
-            exception: exception,
-            stack: stack,
-            library: 'brook_state',
-            context: ErrorDescription(
-                'while notifying the listeners of a $runtimeType'),
-          ));
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: exception,
+              stack: stack,
+              library: 'brook_state',
+              context: ErrorDescription(
+                'while notifying the listeners of a $runtimeType',
+              ),
+            ),
+          );
         }
       }
     } finally {
@@ -314,8 +317,10 @@ mixin ListNotifierSingleMixin on Listenable {
   bool _debugAssertNotDisposed() {
     assert(() {
       if (isDisposed) {
-        throw FlutterError('''A $runtimeType was used after being disposed.\n
-'Once you have called dispose() on a $runtimeType, it can no longer be used.''');
+        throw FlutterError(
+          '''A $runtimeType was used after being disposed.\n
+'Once you have called dispose() on a $runtimeType, it can no longer be used.''',
+        );
       }
       return true;
     }());
@@ -463,8 +468,9 @@ class Notifier {
           _reactions.clear();
           _queue.clear();
           throw StateError(
-              'Effects kept triggering each other for $maxReactionRounds '
-              'rounds. An effect probably writes a value it reads.');
+            'Effects kept triggering each other for $maxReactionRounds '
+            'rounds. An effect probably writes a value it reads.',
+          );
         }
         final queue = _queue;
         if (queue.isNotEmpty) {
@@ -605,11 +611,12 @@ class Notifier {
 }
 
 class NotifyData {
-  NotifyData(
-      {required this.updater,
-      required this.disposers,
-      this.subscriptions,
-      this.throwException = true});
+  NotifyData({
+    required this.updater,
+    required this.disposers,
+    this.subscriptions,
+    this.throwException = true,
+  });
   final BrookStateUpdate updater;
 
   /// Cleanup callbacks owned by the observer (for example `bindStream`
@@ -722,7 +729,7 @@ abstract interface class DerivedValue {
 
 class _Source {
   _Source(this.notifier)
-      : derivedValue = notifier is DerivedValue ? notifier as DerivedValue : null;
+    : derivedValue = notifier is DerivedValue ? notifier as DerivedValue : null;
   final ListNotifierSingleMixin notifier;
 
   /// The source as a derived value (`Computed`), or null: kept here so a
@@ -1027,8 +1034,9 @@ class TrackedSources extends ReadTracker {
   }
 
   /// The sources recorded on the last run, in read order (a copy).
-  List<ListNotifierSingleMixin> get sourceNotifiers =>
-      [for (final source in _list) source.notifier];
+  List<ListNotifierSingleMixin> get sourceNotifiers => [
+    for (final source in _list) source.notifier,
+  ];
 
   /// Everything subscribed right now, in the middle of a run too: the last
   /// run's sources and the new ones of this run (for
@@ -1105,7 +1113,8 @@ class TrackedSources extends ReadTracker {
   void _read(ListNotifierSingleMixin notifier, BrookStateUpdate updater) {
     if (!_tracking) return;
     var next = _next;
-    if (next != null && next.isNotEmpty &&
+    if (next != null &&
+        next.isNotEmpty &&
         identical(next[next.length - 1].notifier, notifier)) {
       return; // the source just read, read again
     }

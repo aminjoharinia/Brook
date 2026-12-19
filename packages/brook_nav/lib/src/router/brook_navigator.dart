@@ -28,15 +28,11 @@ class BrookNavigator extends Navigator {
     super.initialRoute,
     super.restorationScopeId,
   }) : super(
-          onDidRemovePage: onPopPage != null
-              ? null
-              : onDidRemovePage ?? (_) {},
-          observers: [
-            ...?observers,
-          ],
-          transitionDelegate:
-              transitionDelegate ?? const DefaultTransitionDelegate<dynamic>(),
-        );
+         onDidRemovePage: onPopPage != null ? null : onDidRemovePage ?? (_) {},
+         observers: [...?observers],
+         transitionDelegate:
+             transitionDelegate ?? const DefaultTransitionDelegate<dynamic>(),
+       );
 }
 
 /// Gives [child]'s navigator a [HeroController] that is created once and kept

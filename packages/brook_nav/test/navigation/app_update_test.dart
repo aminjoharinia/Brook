@@ -27,8 +27,9 @@ void main() {
     expect(find.text('first'), findsNothing);
   });
 
-  testWidgets('a BrookApp replaced by a new one (new key) leaves it working',
-      (tester) async {
+  testWidgets('a BrookApp replaced by a new one (new key) leaves it working', (
+    tester,
+  ) async {
     // The old app is disposed after the new one has mounted; it must not
     // clear the root the new one registered.
     await tester.pumpWidget(BrookApp(key: UniqueKey(), home: const Text('a')));
@@ -41,8 +42,9 @@ void main() {
     expect(find.text('next'), findsOneWidget);
   });
 
-  testWidgets('a home of the same type is updated in place (state kept)',
-      (tester) async {
+  testWidgets('a home of the same type is updated in place (state kept)', (
+    tester,
+  ) async {
     await tester.pumpWidget(BrookApp(home: const _Counter('a')));
     expect(find.text('a 1'), findsOneWidget);
     await tester.pumpWidget(BrookApp(home: const _Counter('b')));
@@ -52,12 +54,14 @@ void main() {
   testWidgets('a rebuilt BrookApp takes a new theme', (tester) async {
     late BuildContext ctx;
     Widget app(Brightness b) => BrookApp(
-          theme: ThemeData(brightness: b),
-          home: Builder(builder: (c) {
-            ctx = c;
-            return const SizedBox();
-          }),
-        );
+      theme: ThemeData(brightness: b),
+      home: Builder(
+        builder: (c) {
+          ctx = c;
+          return const SizedBox();
+        },
+      ),
+    );
     await tester.pumpWidget(app(Brightness.light));
     expect(Theme.of(ctx).brightness, Brightness.light);
     await tester.pumpWidget(app(Brightness.dark));
@@ -65,18 +69,21 @@ void main() {
     expect(Theme.of(ctx).brightness, Brightness.dark);
   });
 
-  testWidgets('changeThemeMode survives a rebuild that passes the same theme',
-      (tester) async {
+  testWidgets('changeThemeMode survives a rebuild that passes the same theme', (
+    tester,
+  ) async {
     late BuildContext ctx;
     Widget app() => BrookApp(
-          theme: ThemeData(brightness: Brightness.light),
-          darkTheme: ThemeData(brightness: Brightness.dark),
-          themeMode: ThemeMode.light,
-          home: Builder(builder: (c) {
-            ctx = c;
-            return const SizedBox();
-          }),
-        );
+      theme: ThemeData(brightness: Brightness.light),
+      darkTheme: ThemeData(brightness: Brightness.dark),
+      themeMode: ThemeMode.light,
+      home: Builder(
+        builder: (c) {
+          ctx = c;
+          return const SizedBox();
+        },
+      ),
+    );
     await tester.pumpWidget(app());
     Brook.changeThemeMode(ThemeMode.dark);
     await tester.pumpAndSettle();
@@ -93,14 +100,15 @@ void main() {
       'fa_IR': {'hi': 'Salam'},
     };
     Widget app(Locale locale, {Locale? fallback}) => BrookApp(
-          translationsKeys: tr,
-          locale: locale,
-          fallbackLocale: fallback,
-          home: const _Hi(),
-        );
+      translationsKeys: tr,
+      locale: locale,
+      fallbackLocale: fallback,
+      home: const _Hi(),
+    );
 
-    testWidgets('const widgets reading .tr show the new language',
-        (tester) async {
+    testWidgets('const widgets reading .tr show the new language', (
+      tester,
+    ) async {
       await tester.pumpWidget(app(const Locale('en', 'US')));
       expect(find.text('Hello'), findsOneWidget);
       await tester.pumpWidget(app(const Locale('fa', 'IR')));
@@ -110,8 +118,9 @@ void main() {
       expect(find.text('Hello'), findsNothing);
     });
 
-    testWidgets('updateLocale survives a rebuild that passes the same locale',
-        (tester) async {
+    testWidgets('updateLocale survives a rebuild that passes the same locale', (
+      tester,
+    ) async {
       await tester.pumpWidget(app(const Locale('en', 'US')));
       Brook.updateLocale(const Locale('fa', 'IR'));
       await tester.pumpAndSettle();
@@ -139,17 +148,20 @@ void main() {
     tearDown(Brook.reset);
     late BuildContext ctx;
     Widget app({ThemeMode mode = ThemeMode.light}) => BrookApp(
-          theme: ThemeData(brightness: Brightness.light),
-          darkTheme: ThemeData(brightness: Brightness.dark),
-          themeMode: mode,
-          home: Builder(builder: (c) {
-            ctx = c;
-            return const SizedBox();
-          }),
-        );
+      theme: ThemeData(brightness: Brightness.light),
+      darkTheme: ThemeData(brightness: Brightness.dark),
+      themeMode: mode,
+      home: Builder(
+        builder: (c) {
+          ctx = c;
+          return const SizedBox();
+        },
+      ),
+    );
 
-    testWidgets('changeThemeMode during boot is applied on mount',
-        (tester) async {
+    testWidgets('changeThemeMode during boot is applied on mount', (
+      tester,
+    ) async {
       Brook.changeThemeMode(ThemeMode.dark); // no app yet: kept, no throw
       await tester.pumpWidget(app());
       expect(Theme.of(ctx).brightness, Brightness.dark);
@@ -163,14 +175,19 @@ void main() {
     });
 
     testWidgets('changeTheme during boot is applied on mount', (tester) async {
-      Brook.changeTheme(ThemeData(
-          brightness: Brightness.light, primaryColor: const Color(0xFF123456)));
+      Brook.changeTheme(
+        ThemeData(
+          brightness: Brightness.light,
+          primaryColor: const Color(0xFF123456),
+        ),
+      );
       await tester.pumpWidget(app());
       expect(Theme.of(ctx).primaryColor, const Color(0xFF123456));
     });
 
-    testWidgets('a change between an unmount and a remount is kept',
-        (tester) async {
+    testWidgets('a change between an unmount and a remount is kept', (
+      tester,
+    ) async {
       await tester.pumpWidget(app());
       await tester.pumpWidget(const SizedBox());
       Brook.changeThemeMode(ThemeMode.dark);
@@ -186,7 +203,6 @@ void main() {
     });
   });
 }
-
 
 class _Hi extends StatelessWidget {
   const _Hi();

@@ -34,7 +34,8 @@ class Page extends StatefulWidget {}
 ''';
 
   /// A `State` whose class body is [body].
-  String state(String body) => '''
+  String state(String body) =>
+      '''
 $_imports
 class _PageState extends State<Page> {
 $body
@@ -42,7 +43,8 @@ $body
 ''';
 
   /// A controller whose class body is [body].
-  String controller(String body) => '''
+  String controller(String body) =>
+      '''
 $_imports
 class C extends BrookController {
 $body
@@ -68,7 +70,8 @@ $body
   }
 
   Future<void> test_state_disposed() async {
-    await assertNoDiagnostics(state('''
+    await assertNoDiagnostics(
+      state('''
   late final Worker _w;
   Worker? _maybe;
   Effect? _effect;
@@ -86,7 +89,8 @@ $body
     _effect?.dispose();
     super.dispose();
   }
-'''));
+'''),
+    );
   }
 
   Future<void> test_state_initializer() async {
@@ -124,14 +128,16 @@ $body
   }
 
   Future<void> test_state_neverFilled() async {
-    await assertNoDiagnostics(state('''
+    await assertNoDiagnostics(
+      state('''
   Worker? _w;
   final List<Worker> _ws = [];
   static Worker? shared;
   void start() {
     shared = ever(count, (_) {});
   }
-'''));
+'''),
+    );
   }
 
   Future<void> test_otherClass() async {
@@ -146,7 +152,8 @@ class Plain {
   // -------------------------------------------------------- controller
 
   Future<void> test_controller_onInitOwns() async {
-    await assertNoDiagnostics(controller('''
+    await assertNoDiagnostics(
+      controller('''
   late final Worker _w;
   final List<Worker> _ws = [];
   Worker? _r;
@@ -160,7 +167,8 @@ class Plain {
   void onReady() {
     if (true) _r = ever(count, (_) {});
   }
-'''));
+'''),
+    );
   }
 
   Future<void> test_controller_notOwned() async {
@@ -185,7 +193,8 @@ class Plain {
   }
 
   Future<void> test_controller_onClose() async {
-    await assertNoDiagnostics(controller('''
+    await assertNoDiagnostics(
+      controller('''
   Worker? _start;
   void start() {
     _start = ever(count, (_) {});
@@ -195,16 +204,19 @@ class Plain {
     _start?.dispose();
     super.onClose();
   }
-'''));
+'''),
+    );
   }
 
   Future<void> test_controller_ownedLater() async {
-    await assertNoDiagnostics(controller('''
+    await assertNoDiagnostics(
+      controller('''
   Worker? _start;
   void start() {
     _start = ever(count, (_) {});
     own(_start!);
   }
-'''));
+'''),
+    );
   }
 }

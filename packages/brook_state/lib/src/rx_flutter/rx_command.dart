@@ -44,7 +44,7 @@ enum CommandMode {
 /// - [cancel] ignores the results of runs in flight and skips queued ones.
 class RxCommand<T> extends Rx<BrookStatus<T>> {
   RxCommand(this._action, {this.mode = CommandMode.droppable})
-      : super(EmptyStatus<T>());
+    : super(EmptyStatus<T>());
 
   final Future<T> Function() _action;
 

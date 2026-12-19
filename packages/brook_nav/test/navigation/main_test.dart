@@ -16,15 +16,19 @@ void main() {
     expect(find.byType(FirstScreen), findsOneWidget);
   });
 
-  testWidgets("Brook.toNamed navigates to provided named route", (tester) async {
-    await tester.pumpWidget(BrookApp(
-      initialRoute: '/first',
-      getPages: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+  testWidgets("Brook.toNamed navigates to provided named route", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BrookApp(
+        initialRoute: '/first',
+        getPages: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     Brook.toNamed('/second');
 
@@ -34,23 +38,27 @@ void main() {
   });
 
   testWidgets("unknowroute", (tester) async {
-    await tester.pumpWidget(BrookApp(
-      initialRoute: '/first',
-      unknownRoute: BrookPage(name: '/404', page: () => const Scaffold()),
-      getPages: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+    await tester.pumpWidget(
+      BrookApp(
+        initialRoute: '/first',
+        unknownRoute: BrookPage(name: '/404', page: () => const Scaffold()),
+        getPages: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     Brook.toNamed('/secondd');
 
     await tester.pumpAndSettle();
 
     // The not-found page keeps the address that was asked for.
-    expect(Brook.rootController.rootDelegate.currentConfiguration?.path,
-        '/secondd');
+    expect(
+      Brook.rootController.rootDelegate.currentConfiguration?.path,
+      '/secondd',
+    );
     expect(Brook.currentRoute, '/secondd');
   });
 
@@ -77,15 +85,19 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Brook.offNamed navigates to provided named route", (tester) async {
-    await tester.pumpWidget(BrookApp(
-      initialRoute: '/first',
-      getPages: [
-        BrookPage(name: '/first', page: () => const FirstScreen()),
-        BrookPage(name: '/second', page: () => const SecondScreen()),
-        BrookPage(name: '/third', page: () => const ThirdScreen()),
-      ],
-    ));
+  testWidgets("Brook.offNamed navigates to provided named route", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BrookApp(
+        initialRoute: '/first',
+        getPages: [
+          BrookPage(name: '/first', page: () => const FirstScreen()),
+          BrookPage(name: '/second', page: () => const SecondScreen()),
+          BrookPage(name: '/third', page: () => const ThirdScreen()),
+        ],
+      ),
+    );
 
     await tester.pump();
 
@@ -97,14 +109,16 @@ void main() {
   });
 
   testWidgets("Brook.offNamed removes current route", (tester) async {
-    await tester.pumpWidget(BrookApp(
-      initialRoute: '/first',
-      getPages: [
-        BrookPage(name: '/first', page: () => const FirstScreen()),
-        BrookPage(name: '/second', page: () => const SecondScreen()),
-        BrookPage(name: '/third', page: () => const ThirdScreen()),
-      ],
-    ));
+    await tester.pumpWidget(
+      BrookApp(
+        initialRoute: '/first',
+        getPages: [
+          BrookPage(name: '/first', page: () => const FirstScreen()),
+          BrookPage(name: '/second', page: () => const SecondScreen()),
+          BrookPage(name: '/third', page: () => const ThirdScreen()),
+        ],
+      ),
+    );
 
     await tester.pump();
 
@@ -118,14 +132,16 @@ void main() {
   });
 
   testWidgets("Brook.offNamed removes only current route", (tester) async {
-    await tester.pumpWidget(BrookApp(
-      initialRoute: '/first',
-      getPages: [
-        BrookPage(name: '/first', page: () => const FirstScreen()),
-        BrookPage(name: '/second', page: () => const SecondScreen()),
-        BrookPage(name: '/third', page: () => const ThirdScreen()),
-      ],
-    ));
+    await tester.pumpWidget(
+      BrookApp(
+        initialRoute: '/first',
+        getPages: [
+          BrookPage(name: '/first', page: () => const FirstScreen()),
+          BrookPage(name: '/second', page: () => const SecondScreen()),
+          BrookPage(name: '/third', page: () => const ThirdScreen()),
+        ],
+      ),
+    );
 
     // await tester.pump();
 
@@ -171,16 +187,19 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Brook.offAllNamed navigates to provided named route",
-      (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+  testWidgets("Brook.offAllNamed navigates to provided named route", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      WrapperNamed(
+        initialRoute: '/first',
+        namedRoutes: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     await tester.pump();
 
@@ -192,14 +211,16 @@ void main() {
   });
 
   testWidgets("Brook.offAllNamed removes all previous routes", (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+    await tester.pumpWidget(
+      WrapperNamed(
+        initialRoute: '/first',
+        namedRoutes: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     await tester.pump();
 
@@ -219,15 +240,19 @@ void main() {
     expect(find.byType(FirstScreen), findsNothing);
   });
 
-  testWidgets("Brook.offAndToNamed navigates to provided route", (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+  testWidgets("Brook.offAndToNamed navigates to provided route", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      WrapperNamed(
+        initialRoute: '/first',
+        namedRoutes: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     Brook.offAndToNamed('/second');
 
@@ -237,14 +262,16 @@ void main() {
   });
 
   testWidgets("Brook.offAndToNamed removes previous route", (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+    await tester.pumpWidget(
+      WrapperNamed(
+        initialRoute: '/first',
+        namedRoutes: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     Brook.offAndToNamed('/second');
 
@@ -264,23 +291,28 @@ void main() {
     await tester.pumpAndSettle();
 
     Brook.offUntil(
-        () => const ThirdScreen(), (route) => route.name == '/FirstScreen');
+      () => const ThirdScreen(),
+      (route) => route.name == '/FirstScreen',
+    );
 
     await tester.pumpAndSettle();
 
     expect(find.byType(ThirdScreen), findsOneWidget);
   });
 
-  testWidgets("Brook.until removes each route that meet the predicate",
-      (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+  testWidgets("Brook.until removes each route that meet the predicate", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      WrapperNamed(
+        initialRoute: '/first',
+        namedRoutes: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     Brook.toNamed('/second');
     await tester.pumpAndSettle();
@@ -298,53 +330,61 @@ void main() {
   });
 
   testWidgets(
-      "Get.offUntil removes previous routes if they don't match predicate",
-      (tester) async {
-    await tester.pumpWidget(Wrapper(child: Container()));
+    "Get.offUntil removes previous routes if they don't match predicate",
+    (tester) async {
+      await tester.pumpWidget(Wrapper(child: Container()));
 
-    Brook.to(() => const FirstScreen());
-    await tester.pumpAndSettle();
-    Brook.to(() => const SecondScreen());
-    await tester.pumpAndSettle();
-    Brook.offUntil(
-        () => const ThirdScreen(), (route) => route.name == '/FirstScreen');
-    await tester.pumpAndSettle();
-    Brook.back();
+      Brook.to(() => const FirstScreen());
+      await tester.pumpAndSettle();
+      Brook.to(() => const SecondScreen());
+      await tester.pumpAndSettle();
+      Brook.offUntil(
+        () => const ThirdScreen(),
+        (route) => route.name == '/FirstScreen',
+      );
+      await tester.pumpAndSettle();
+      Brook.back();
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.byType(SecondScreen), findsNothing);
-  });
+      expect(find.byType(SecondScreen), findsNothing);
+    },
+  );
 
   testWidgets(
-      "Brook.offUntil leaves previous routes that match provided predicate",
-      (tester) async {
-    await tester.pumpWidget(Wrapper(child: Container()));
+    "Brook.offUntil leaves previous routes that match provided predicate",
+    (tester) async {
+      await tester.pumpWidget(Wrapper(child: Container()));
 
-    Brook.to(() => const FirstScreen());
-    await tester.pumpAndSettle();
-    Brook.to(() => const SecondScreen());
-    await tester.pumpAndSettle();
-    Brook.offUntil(
-        () => const ThirdScreen(), (route) => route.name == '/FirstScreen');
-    await tester.pumpAndSettle();
-    Brook.back();
+      Brook.to(() => const FirstScreen());
+      await tester.pumpAndSettle();
+      Brook.to(() => const SecondScreen());
+      await tester.pumpAndSettle();
+      Brook.offUntil(
+        () => const ThirdScreen(),
+        (route) => route.name == '/FirstScreen',
+      );
+      await tester.pumpAndSettle();
+      Brook.back();
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.byType(FirstScreen), findsOneWidget);
-  });
+      expect(find.byType(FirstScreen), findsOneWidget);
+    },
+  );
 
   group('Brook.offNamedUntil Tests', () {
     testWidgets("Navigates to provided route", (tester) async {
-      await tester.pumpWidget(WrapperNamed(
-        initialRoute: '/first',
-        namedRoutes: [
-          BrookPage(page: () => const FirstScreen(), name: '/first'),
-          BrookPage(page: () => const SecondScreen(), name: '/second'),
-          BrookPage(page: () => const ThirdScreen(), name: '/third')
-        ],
-      ));
+      await tester.pumpWidget(
+        WrapperNamed(
+          initialRoute: '/first',
+          namedRoutes: [
+            BrookPage(page: () => const FirstScreen(), name: '/first'),
+            BrookPage(page: () => const SecondScreen(), name: '/second'),
+            BrookPage(page: () => const ThirdScreen(), name: '/third'),
+          ],
+        ),
+      );
 
       Brook.offNamedUntil('/second', (route) => route.name == '/first');
       await tester.pumpAndSettle();
@@ -354,14 +394,16 @@ void main() {
     });
 
     testWidgets("Removes routes that don't match predicate", (tester) async {
-      await tester.pumpWidget(WrapperNamed(
-        initialRoute: '/first',
-        namedRoutes: [
-          BrookPage(page: () => const FirstScreen(), name: '/first'),
-          BrookPage(page: () => const SecondScreen(), name: '/second'),
-          BrookPage(page: () => const ThirdScreen(), name: '/third')
-        ],
-      ));
+      await tester.pumpWidget(
+        WrapperNamed(
+          initialRoute: '/first',
+          namedRoutes: [
+            BrookPage(page: () => const FirstScreen(), name: '/first'),
+            BrookPage(page: () => const SecondScreen(), name: '/second'),
+            BrookPage(page: () => const ThirdScreen(), name: '/third'),
+          ],
+        ),
+      );
 
       Brook.toNamed('/second');
       await tester.pumpAndSettle();
@@ -374,14 +416,16 @@ void main() {
     });
 
     testWidgets("Keeps routes that match predicate", (tester) async {
-      await tester.pumpWidget(WrapperNamed(
-        initialRoute: '/first',
-        namedRoutes: [
-          BrookPage(page: () => const FirstScreen(), name: '/first'),
-          BrookPage(page: () => const SecondScreen(), name: '/second'),
-          BrookPage(page: () => const ThirdScreen(), name: '/third'),
-        ],
-      ));
+      await tester.pumpWidget(
+        WrapperNamed(
+          initialRoute: '/first',
+          namedRoutes: [
+            BrookPage(page: () => const FirstScreen(), name: '/first'),
+            BrookPage(page: () => const SecondScreen(), name: '/second'),
+            BrookPage(page: () => const ThirdScreen(), name: '/third'),
+          ],
+        ),
+      );
 
       Brook.toNamed('/second');
       await tester.pumpAndSettle();
@@ -395,15 +439,17 @@ void main() {
     });
 
     testWidgets("Handles predicate that never returns true", (tester) async {
-      await tester.pumpWidget(WrapperNamed(
-        initialRoute: '/first',
-        namedRoutes: [
-          BrookPage(page: () => const FirstScreen(), name: '/first'),
-          BrookPage(page: () => const SecondScreen(), name: '/second'),
-          BrookPage(page: () => const ThirdScreen(), name: '/third'),
-          BrookPage(page: () => const FourthScreen(), name: '/fourth'),
-        ],
-      ));
+      await tester.pumpWidget(
+        WrapperNamed(
+          initialRoute: '/first',
+          namedRoutes: [
+            BrookPage(page: () => const FirstScreen(), name: '/first'),
+            BrookPage(page: () => const SecondScreen(), name: '/second'),
+            BrookPage(page: () => const ThirdScreen(), name: '/third'),
+            BrookPage(page: () => const FourthScreen(), name: '/fourth'),
+          ],
+        ),
+      );
 
       Brook.toNamed('/second');
       await tester.pumpAndSettle();
@@ -420,15 +466,17 @@ void main() {
     });
 
     testWidgets("Handles complex navigation scenario", (tester) async {
-      await tester.pumpWidget(WrapperNamed(
-        initialRoute: '/first',
-        namedRoutes: [
-          BrookPage(page: () => const FirstScreen(), name: '/first'),
-          BrookPage(page: () => const SecondScreen(), name: '/second'),
-          BrookPage(page: () => const ThirdScreen(), name: '/third'),
-          BrookPage(page: () => const FourthScreen(), name: '/fourth'),
-        ],
-      ));
+      await tester.pumpWidget(
+        WrapperNamed(
+          initialRoute: '/first',
+          namedRoutes: [
+            BrookPage(page: () => const FirstScreen(), name: '/first'),
+            BrookPage(page: () => const SecondScreen(), name: '/second'),
+            BrookPage(page: () => const ThirdScreen(), name: '/third'),
+            BrookPage(page: () => const FourthScreen(), name: '/fourth'),
+          ],
+        ),
+      );
 
       Brook.toNamed('/second');
       await tester.pumpAndSettle();
@@ -449,15 +497,19 @@ void main() {
     });
   });
 
-  testWidgets("Brook.offNamedUntil navigates to provided route", (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+  testWidgets("Brook.offNamedUntil navigates to provided route", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      WrapperNamed(
+        initialRoute: '/first',
+        namedRoutes: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     Brook.offNamedUntil('/second', (route) => route.name == '/first');
 
@@ -467,55 +519,58 @@ void main() {
   });
 
   testWidgets(
-      "Get.offNamedUntil removes previous routes if they don't match predicate",
-      (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+    "Get.offNamedUntil removes previous routes if they don't match predicate",
+    (tester) async {
+      await tester.pumpWidget(
+        WrapperNamed(
+          initialRoute: '/first',
+          namedRoutes: [
+            BrookPage(page: () => const FirstScreen(), name: '/first'),
+            BrookPage(page: () => const SecondScreen(), name: '/second'),
+            BrookPage(page: () => const ThirdScreen(), name: '/third'),
+          ],
+        ),
+      );
 
-    Brook.toNamed('/second');
-    await tester.pumpAndSettle();
-    Brook.offNamedUntil('/third', (route) => route.name == '/first');
+      Brook.toNamed('/second');
+      await tester.pumpAndSettle();
+      Brook.offNamedUntil('/third', (route) => route.name == '/first');
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.byType(SecondScreen), findsNothing);
-  });
+      expect(find.byType(SecondScreen), findsNothing);
+    },
+  );
 
   testWidgets(
-      "Brook.offNamedUntil leaves previous routes that match provided predicate",
-      (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third'),
-      ],
-    ));
+    "Brook.offNamedUntil leaves previous routes that match provided predicate",
+    (tester) async {
+      await tester.pumpWidget(
+        WrapperNamed(
+          initialRoute: '/first',
+          namedRoutes: [
+            BrookPage(page: () => const FirstScreen(), name: '/first'),
+            BrookPage(page: () => const SecondScreen(), name: '/second'),
+            BrookPage(page: () => const ThirdScreen(), name: '/third'),
+          ],
+        ),
+      );
 
-    Brook.toNamed('/second');
-    await tester.pumpAndSettle();
-    Brook.offNamedUntil('/third', (route) => route.name == '/first');
-    await tester.pumpAndSettle();
-    Brook.back();
+      Brook.toNamed('/second');
+      await tester.pumpAndSettle();
+      Brook.offNamedUntil('/third', (route) => route.name == '/first');
+      await tester.pumpAndSettle();
+      Brook.back();
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.byType(FirstScreen), findsOneWidget);
-  });
+      expect(find.byType(FirstScreen), findsOneWidget);
+    },
+  );
 
   testWidgets("Brook.back navigates back", (tester) async {
     await tester.pumpWidget(
-      Wrapper(
-        defaultTransition: Transition.circularReveal,
-        child: Container(),
-      ),
+      Wrapper(defaultTransition: Transition.circularReveal, child: Container()),
     );
 
     // await tester.pump();
@@ -533,43 +588,46 @@ void main() {
   });
 
   testWidgets(
-      "closeAllOverlays then back pops both snackbar and current route",
-      (tester) async {
-    await tester.pumpWidget(
-      Wrapper(
-        defaultTransition: Transition.circularReveal,
-        child: Container(),
-      ),
-    );
+    "closeAllOverlays then back pops both snackbar and current route",
+    (tester) async {
+      await tester.pumpWidget(
+        Wrapper(
+          defaultTransition: Transition.circularReveal,
+          child: Container(),
+        ),
+      );
 
-    // await tester.pump();
+      // await tester.pump();
 
-    Brook.to(() => const FirstScreen());
-    await tester.pumpAndSettle();
-    Brook.to(() => const SecondScreen());
-    await tester.pumpAndSettle();
-    Brook.snackbar('title', "message");
-    await tester.pumpAndSettle();
-    Brook.closeAllOverlays();
-    await tester.pumpAndSettle();
-    Brook.back();
+      Brook.to(() => const FirstScreen());
+      await tester.pumpAndSettle();
+      Brook.to(() => const SecondScreen());
+      await tester.pumpAndSettle();
+      Brook.snackbar('title', "message");
+      await tester.pumpAndSettle();
+      Brook.closeAllOverlays();
+      await tester.pumpAndSettle();
+      Brook.back();
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(Brook.isSnackbarOpen, false);
+      expect(Brook.isSnackbarOpen, false);
 
-    expect(find.byType(FirstScreen), findsOneWidget);
-  });
+      expect(find.byType(FirstScreen), findsOneWidget);
+    },
+  );
 
   testWidgets("Brook.until", (tester) async {
-    await tester.pumpWidget(WrapperNamed(
-      initialRoute: '/first',
-      namedRoutes: [
-        BrookPage(page: () => const FirstScreen(), name: '/first'),
-        BrookPage(page: () => const SecondScreen(), name: '/second'),
-        BrookPage(page: () => const ThirdScreen(), name: '/third')
-      ],
-    ));
+    await tester.pumpWidget(
+      WrapperNamed(
+        initialRoute: '/first',
+        namedRoutes: [
+          BrookPage(page: () => const FirstScreen(), name: '/first'),
+          BrookPage(page: () => const SecondScreen(), name: '/second'),
+          BrookPage(page: () => const ThirdScreen(), name: '/third'),
+        ],
+      ),
+    );
 
     await tester.pump();
 
@@ -586,10 +644,7 @@ void main() {
   group("Brook.defaultTransition smoke test", () {
     testWidgets("fadeIn", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.fadeIn,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.fadeIn, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());
@@ -601,10 +656,7 @@ void main() {
 
     testWidgets("downToUp", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.downToUp,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.downToUp, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());
@@ -616,10 +668,7 @@ void main() {
 
     testWidgets("fade", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.fade,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.fade, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());
@@ -631,10 +680,7 @@ void main() {
 
     testWidgets("leftToRight", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.leftToRight,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.leftToRight, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());
@@ -661,10 +707,7 @@ void main() {
 
     testWidgets("leftToRightWithFade", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.rightToLeft,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.rightToLeft, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());
@@ -676,10 +719,7 @@ void main() {
 
     testWidgets("defaultTransition", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.rightToLeft,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.rightToLeft, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());
@@ -706,10 +746,7 @@ void main() {
 
     testWidgets("cupertino", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.cupertino,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.cupertino, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());
@@ -721,10 +758,7 @@ void main() {
 
     testWidgets("size", (tester) async {
       await tester.pumpWidget(
-        Wrapper(
-          defaultTransition: Transition.size,
-          child: Container(),
-        ),
+        Wrapper(defaultTransition: Transition.size, child: Container()),
       );
 
       Brook.to(() => const FirstScreen());

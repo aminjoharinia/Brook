@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/brook_state.dart';
 import 'package:brook_nav/brook_nav.dart';
+
 import 'brook_root.dart';
 
 class BrookCupertinoApp extends StatelessWidget {
@@ -23,6 +24,7 @@ class BrookCupertinoApp extends StatelessWidget {
   final Color? color;
   final Map<String, Map<String, String>>? translationsKeys;
   final Translations? translations;
+
   /// The app's text direction, fixed. Wins over [directionFor].
   ///
   /// The language never sets the direction by itself: without this and
@@ -143,14 +145,15 @@ class BrookCupertinoApp extends StatelessWidget {
     this.highContrastTheme,
     this.highContrastDarkTheme,
     this.actions,
-  })  : routeInformationProvider = null,
-        backButtonDispatcher = null,
-        routeInformationParser = null,
-        routerDelegate = null,
-        routerConfig = null;
+  }) : routeInformationProvider = null,
+       backButtonDispatcher = null,
+       routeInformationParser = null,
+       routerDelegate = null,
+       routerConfig = null;
 
   const BrookCupertinoApp.router({
     super.key,
+
     /// Where the app opens when started at `/`, even when `/` is a page.
     this.initialRoute,
     this.theme,
@@ -202,12 +205,12 @@ class BrookCupertinoApp extends StatelessWidget {
     this.navigatorObservers,
     this.unknownRoute,
     this.redirect,
-  })  : navigatorKey = null,
-        onGenerateRoute = null,
-        home = null,
-        onGenerateInitialRoutes = null,
-        onUnknownRoute = null,
-        routes = null;
+  }) : navigatorKey = null,
+       onGenerateRoute = null,
+       home = null,
+       onGenerateInitialRoutes = null,
+       onUnknownRoute = null,
+       routes = null;
 
   @override
   Widget build(BuildContext context) {
@@ -245,43 +248,48 @@ class BrookCupertinoApp extends StatelessWidget {
         redirect: redirect,
         defaultPopGesture: popGesture,
       ),
-      child: Builder(builder: (context) {
-        final controller = BrookRoot.of(context);
-        return Obx(() => CupertinoApp.router(
-          routerDelegate: controller.config.routerDelegate,
-          routeInformationParser: controller.config.routeInformationParser,
-          backButtonDispatcher: backButtonDispatcher,
-          routeInformationProvider: routeInformationProvider,
-          routerConfig: routerConfig,
-          key: controller.config.unikey,
-          builder: (context, child) => BrookRootDirection(
-            child: builder == null
-                ? (child ?? const Material())
-                : builder!(context, child ?? const Material()),
-          ),
-          title: title,
-          onGenerateTitle: onGenerateTitle,
-          color: color,
-          theme: theme,
-          locale: brookAppLocale(
-            locale,
-            supportedLocales,
-            appResolves: localeResolutionCallback != null ||
-                localeListResolutionCallback != null,
-          ),
-          localizationsDelegates: localizationsDelegates,
-          localeListResolutionCallback: localeListResolutionCallback,
-          localeResolutionCallback: localeResolutionCallback,
-          supportedLocales: supportedLocales,
-          showPerformanceOverlay: showPerformanceOverlay,
-          checkerboardRasterCacheImages: checkerboardRasterCacheImages,
-          checkerboardOffscreenLayers: checkerboardOffscreenLayers,
-          showSemanticsDebugger: showSemanticsDebugger,
-          debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-          shortcuts: shortcuts,
-          scrollBehavior: scrollBehavior,
-        ));
-      }),
+      child: Builder(
+        builder: (context) {
+          final controller = BrookRoot.of(context);
+          return Obx(
+            () => CupertinoApp.router(
+              routerDelegate: controller.config.routerDelegate,
+              routeInformationParser: controller.config.routeInformationParser,
+              backButtonDispatcher: backButtonDispatcher,
+              routeInformationProvider: routeInformationProvider,
+              routerConfig: routerConfig,
+              key: controller.config.unikey,
+              builder: (context, child) => BrookRootDirection(
+                child: builder == null
+                    ? (child ?? const Material())
+                    : builder!(context, child ?? const Material()),
+              ),
+              title: title,
+              onGenerateTitle: onGenerateTitle,
+              color: color,
+              theme: theme,
+              locale: brookAppLocale(
+                locale,
+                supportedLocales,
+                appResolves:
+                    localeResolutionCallback != null ||
+                    localeListResolutionCallback != null,
+              ),
+              localizationsDelegates: localizationsDelegates,
+              localeListResolutionCallback: localeListResolutionCallback,
+              localeResolutionCallback: localeResolutionCallback,
+              supportedLocales: supportedLocales,
+              showPerformanceOverlay: showPerformanceOverlay,
+              checkerboardRasterCacheImages: checkerboardRasterCacheImages,
+              checkerboardOffscreenLayers: checkerboardOffscreenLayers,
+              showSemanticsDebugger: showSemanticsDebugger,
+              debugShowCheckedModeBanner: debugShowCheckedModeBanner,
+              shortcuts: shortcuts,
+              scrollBehavior: scrollBehavior,
+            ),
+          );
+        },
+      ),
     );
   }
 }

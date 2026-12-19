@@ -17,16 +17,21 @@ extension on WidgetTester {
 
 void main() {
   group('Obx subscriptions follow what the last build read', () {
-    testWidgets('a branch that is no longer read stops rebuilding the Obx',
-        (tester) async {
+    testWidgets('a branch that is no longer read stops rebuilding the Obx', (
+      tester,
+    ) async {
       final showA = true.obs;
       final a = 0.obs;
       final b = 0.obs;
       var builds = 0;
-      await tester.pumpWidget(_host(Obx(() {
-        builds++;
-        return Text(showA.value ? 'a${a.value}' : 'b${b.value}');
-      })));
+      await tester.pumpWidget(
+        _host(
+          Obx(() {
+            builds++;
+            return Text(showA.value ? 'a${a.value}' : 'b${b.value}');
+          }),
+        ),
+      );
       expect(builds, 1);
       expect(a.listenersLength, 1);
       expect(b.listenersLength, 0);
@@ -47,8 +52,9 @@ void main() {
       expect(find.text('b1'), findsOneWidget);
     });
 
-    testWidgets('an Rx read on every build keeps exactly one subscription',
-        (tester) async {
+    testWidgets('an Rx read on every build keeps exactly one subscription', (
+      tester,
+    ) async {
       final a = 0.obs;
       await tester.pumpWidget(_host(Obx(() => Text('${a.value} ${a.value}'))));
       for (var i = 0; i < 5; i++) {
@@ -66,21 +72,25 @@ void main() {
       await tester.pumpWidget(_host(const SizedBox()));
       expect(a.listenersLength, 0);
     });
-
   });
 
   group('peek / untrack / writes do not subscribe', () {
-    testWidgets('peek and Brook.untrack read without subscribing',
-        (tester) async {
+    testWidgets('peek and Brook.untrack read without subscribing', (
+      tester,
+    ) async {
       final tracked = 0.obs;
       final peeked = 0.obs;
       final untracked = 0.obs;
       var builds = 0;
-      await tester.pumpWidget(_host(Obx(() {
-        builds++;
-        final u = Brook.untrack(() => untracked.value);
-        return Text('${tracked.value} ${peeked.peek} $u');
-      })));
+      await tester.pumpWidget(
+        _host(
+          Obx(() {
+            builds++;
+            final u = Brook.untrack(() => untracked.value);
+            return Text('${tracked.value} ${peeked.peek} $u');
+          }),
+        ),
+      );
       expect(peeked.listenersLength, 0);
       expect(untracked.listenersLength, 0);
 
@@ -90,20 +100,25 @@ void main() {
       expect(builds, 1);
     });
 
-    testWidgets('writing an Rx inside a build does not subscribe to it',
-        (tester) async {
+    testWidgets('writing an Rx inside a build does not subscribe to it', (
+      tester,
+    ) async {
       final source = 1.obs;
       final count = 0.obs;
       final flag = false.obs;
       final list = <int>[].obs;
-      await tester.pumpWidget(_host(Obx(() {
-        final v = source.value;
-        count.value = v; // setter compares with peek
-        count + 1; // RxInt + reads with peek
-        flag.toggle();
-        list.add(v);
-        return Text('$v');
-      })));
+      await tester.pumpWidget(
+        _host(
+          Obx(() {
+            final v = source.value;
+            count.value = v; // setter compares with peek
+            count + 1; // RxInt + reads with peek
+            flag.toggle();
+            list.add(v);
+            return Text('$v');
+          }),
+        ),
+      );
       expect(source.listenersLength, 1);
       expect(count.listenersLength, 0);
       expect(flag.listenersLength, 0);
@@ -148,11 +163,12 @@ void main() {
       var calls = 0;
       a.addListener(() => calls++);
       expect(
-          () => Brook.batch(() {
-                a.value = 1;
-                throw StateError('boom');
-              }),
-          throwsStateError);
+        () => Brook.batch(() {
+          a.value = 1;
+          throw StateError('boom');
+        }),
+        throwsStateError,
+      );
       expect(calls, 1);
       expect(Brook.isBatching, isFalse);
     });
@@ -242,4 +258,3 @@ void main() {
     expect(d.value, 7);
   });
 }
-

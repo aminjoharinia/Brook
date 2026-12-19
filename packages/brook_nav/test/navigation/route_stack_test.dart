@@ -11,23 +11,22 @@ class Detail extends StatelessWidget {
   Widget build(BuildContext context) => Text('detail $id');
 }
 
-List<String?> stack() => Brook.rootController.rootDelegate.stack.entries
-    .map((e) => e.name)
-    .toList();
+List<String?> stack() =>
+    Brook.rootController.rootDelegate.stack.entries.map((e) => e.name).toList();
 
 Widget app({PreventDuplicateHandlingMode? aMode}) => BrookApp(
-      initialRoute: '/',
-      getPages: [
-        BrookPage(name: '/', page: () => const Text('home')),
-        BrookPage(
-          name: '/a',
-          page: () => const Text('a'),
-          preventDuplicateHandlingMode:
-              aMode ?? PreventDuplicateHandlingMode.reorderRoutes,
-        ),
-        BrookPage(name: '/b', page: () => const Text('b')),
-      ],
-    );
+  initialRoute: '/',
+  getPages: [
+    BrookPage(name: '/', page: () => const Text('home')),
+    BrookPage(
+      name: '/a',
+      page: () => const Text('a'),
+      preventDuplicateHandlingMode:
+          aMode ?? PreventDuplicateHandlingMode.reorderRoutes,
+    ),
+    BrookPage(name: '/b', page: () => const Text('b')),
+  ],
+);
 
 void main() {
   testWidgets('Brook.to with preventDuplicates: false pushes a second page of '
@@ -45,8 +44,9 @@ void main() {
     expect(find.text('detail 1'), findsOneWidget);
   });
 
-  testWidgets('Brook.toNamed with preventDuplicates: false pushes again',
-      (t) async {
+  testWidgets('Brook.toNamed with preventDuplicates: false pushes again', (
+    t,
+  ) async {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     Brook.toNamed('/a');
@@ -56,8 +56,9 @@ void main() {
     expect(stack(), ['/', '/a', '/a']);
   });
 
-  testWidgets('offAllNamed completes the futures of the removed pages',
-      (t) async {
+  testWidgets('offAllNamed completes the futures of the removed pages', (
+    t,
+  ) async {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     var done = false;
@@ -69,8 +70,9 @@ void main() {
     expect(stack(), ['/b']);
   });
 
-  testWidgets('offNamedUntil completes the futures of the removed pages',
-      (t) async {
+  testWidgets('offNamedUntil completes the futures of the removed pages', (
+    t,
+  ) async {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     var done = false;
@@ -82,8 +84,7 @@ void main() {
     expect(stack(), ['/', '/b']);
   });
 
-  testWidgets('offNamed completes the future of the replaced page',
-      (t) async {
+  testWidgets('offNamed completes the future of the replaced page', (t) async {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     var done = false;
@@ -94,8 +95,9 @@ void main() {
     expect(done, true);
   });
 
-  testWidgets('reorderRoutes completes the future of the moved page',
-      (t) async {
+  testWidgets('reorderRoutes completes the future of the moved page', (
+    t,
+  ) async {
     await t.pumpWidget(app());
     await t.pumpAndSettle();
     var done = false;
@@ -109,10 +111,12 @@ void main() {
     expect(done, true);
   });
 
-  testWidgets('popUntilOriginalRoute goes back to the page on the stack',
-      (t) async {
+  testWidgets('popUntilOriginalRoute goes back to the page on the stack', (
+    t,
+  ) async {
     await t.pumpWidget(
-        app(aMode: PreventDuplicateHandlingMode.popUntilOriginalRoute));
+      app(aMode: PreventDuplicateHandlingMode.popUntilOriginalRoute),
+    );
     await t.pumpAndSettle();
     Brook.toNamed('/a');
     await t.pumpAndSettle();
@@ -139,16 +143,19 @@ void main() {
     expect(done, true);
   });
 
-  testWidgets('BrookPage.copyWith keeps preventDuplicateHandlingMode',
-      (t) async {
+  testWidgets('BrookPage.copyWith keeps preventDuplicateHandlingMode', (
+    t,
+  ) async {
     final page = BrookPage(
       name: '/x',
       page: () => const SizedBox(),
       preventDuplicateHandlingMode: PreventDuplicateHandlingMode.doNothing,
       restorationId: 'r',
     ).copyWith(name: '/y');
-    expect(page.preventDuplicateHandlingMode,
-        PreventDuplicateHandlingMode.doNothing);
+    expect(
+      page.preventDuplicateHandlingMode,
+      PreventDuplicateHandlingMode.doNothing,
+    );
     expect(page.restorationId, 'r');
   });
 }

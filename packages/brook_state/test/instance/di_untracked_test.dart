@@ -39,11 +39,15 @@ Widget _app(Widget child) =>
 void main() {
   tearDown(Brook.resetInstance);
 
-  for (final (name, read) in <(String, _Controller Function(Dep<_Controller>, BuildContext))>[
-    ('handle()', (dep, _) => dep()),
-    ('handle.of(context)', (dep, context) => dep.of(context)),
-    ('handle.put()', (dep, _) => dep.isRegistered ? dep() : dep.put(_Controller())),
-  ]) {
+  for (final (name, read)
+      in <(String, _Controller Function(Dep<_Controller>, BuildContext))>[
+        ('handle()', (dep, _) => dep()),
+        ('handle.of(context)', (dep, context) => dep.of(context)),
+        (
+          'handle.put()',
+          (dep, _) => dep.isRegistered ? dep() : dep.put(_Controller()),
+        ),
+      ]) {
     testWidgets('$name in an Obx subscribes it only to what it reads', (
       tester,
     ) async {

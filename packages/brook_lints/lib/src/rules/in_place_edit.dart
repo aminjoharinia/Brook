@@ -37,30 +37,34 @@ class InPlaceEdit extends AnalysisRule {
     'brook_in_place_edit',
     "This changes {0} in place: '{1}' is not told, so widgets reading it do "
         'not rebuild.',
-    correctionMessage: "Try writing a new value through '{1}': patch, setIn "
+    correctionMessage:
+        "Try writing a new value through '{1}': patch, setIn "
         '/ updateIn, replaceItem, or an assignment to an item.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   InPlaceEdit()
-      : super(
-          name: 'brook_in_place_edit',
-          description: 'Reports assignments, ++ / -- and List / Map / Set '
-              "edits on an object read out of an Rx (rows[i]['qty'] = 3, "
-              'rows[i].tags.add(t), list.value.add(x), map.peek[k] = v): '
-              'the Rx does not notify. Writes through the Rx itself '
-              '(rows[i] = v, rows.add(v), rx.value = v) and writes to an Rx '
-              'inside an item are fine. Storing the edited item back '
-              '(rows[i] = row) does not count: Brook does not notify for '
-              'the object already there. Not reported in test/.',
-        );
+    : super(
+        name: 'brook_in_place_edit',
+        description:
+            'Reports assignments, ++ / -- and List / Map / Set '
+            "edits on an object read out of an Rx (rows[i]['qty'] = 3, "
+            'rows[i].tags.add(t), list.value.add(x), map.peek[k] = v): '
+            'the Rx does not notify. Writes through the Rx itself '
+            '(rows[i] = v, rows.add(v), rx.value = v) and writes to an Rx '
+            'inside an item are fine. Storing the edited item back '
+            '(rows[i] = row) does not count: Brook does not notify for '
+            'the object already there. Not reported in test/.',
+      );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(
-      RuleVisitorRegistry registry, RuleContext context) {
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     // Tests poke at state in place on purpose (aliasing checks, fixtures).
     if (context.isInTestDirectory) return;
     final visitor = _Visitor(this);
@@ -82,9 +86,8 @@ class RxRoot {
   /// Through `.value` / `.peek` (the whole collection) rather than an item.
   final bool raw;
 
-  String get what => raw
-      ? "the value of '${rx.toSource()}'"
-      : "an item of '${rx.toSource()}'";
+  String get what =>
+      raw ? "the value of '${rx.toSource()}'" : "an item of '${rx.toSource()}'";
 }
 
 bool _isRx(DartType? type) =>
@@ -95,12 +98,12 @@ bool _isRxCollection(DartType? type) =>
     implementsAny(type, 'brook_state', {'RxList', 'RxMap', 'RxSet'});
 
 Expression _strip(Expression e) => switch (e) {
-      ParenthesizedExpression(:final expression) => _strip(expression),
-      PostfixExpression(:final operand, :final operator)
-          when operator.type == TokenType.BANG =>
-        _strip(operand),
-      _ => e,
-    };
+  ParenthesizedExpression(:final expression) => _strip(expression),
+  PostfixExpression(:final operand, :final operator)
+      when operator.type == TokenType.BANG =>
+    _strip(operand),
+  _ => e,
+};
 
 /// The Rx [e] reads an object out of, walking down its targets: `rows[i]`,
 /// `rows.first`, `rows.firstWhere(…)`, `rx.value`, `rx.peek`, with any
@@ -118,8 +121,12 @@ RxRoot? findRxRoot(Expression e) {
     case PrefixedIdentifier(:final prefix, :final identifier):
       return _property(prefix, identifier.name);
     case MethodInvocation(:final realTarget?, :final methodName)
-        when const {'elementAt', 'firstWhere', 'lastWhere', 'singleWhere'}
-                .contains(methodName.name) &&
+        when const {
+              'elementAt',
+              'firstWhere',
+              'lastWhere',
+              'singleWhere',
+            }.contains(methodName.name) &&
             _isRxCollection(_strip(realTarget).staticType):
       return RxRoot(_strip(realTarget), raw: false);
     default:
@@ -175,7 +182,8 @@ class _Visitor extends SimpleAstVisitor<void> {
     final type = receiver.staticType;
     if (type == null || _isRx(type)) return; // the Rx notifies itself
     final typed = implementsAny(type, 'dart:core', {'Iterable', 'Map'});
-    if (!typed && !(type is DynamicType && !_ambiguousOnDynamic.contains(name))) {
+    if (!typed &&
+        !(type is DynamicType && !_ambiguousOnDynamic.contains(name))) {
       return;
     }
     // `rows[i].add(x)`, `rows.value.add(x)` (the receiver is the raw value).
@@ -255,8 +263,7 @@ class WriteThroughRx extends ResolvedCorrectionProducer {
     final value = assignment.rightHandSide.toSource();
     final rxSource = rx.toSource();
 
-    bool isString(Expression s) =>
-        s.staticType?.isDartCoreString ?? false;
+    bool isString(Expression s) => s.staticType?.isDartCoreString ?? false;
     bool isStep(Expression s) =>
         isString(s) || (s.staticType?.isDartCoreInt ?? false);
 
@@ -265,13 +272,15 @@ class WriteThroughRx extends ResolvedCorrectionProducer {
         isString(steps[1]) &&
         implementsAny(rx.staticType!, 'brook_state', {'RxList', 'RxMap'})) {
       _helper = 'patch';
-      replacement = '$rxSource.patch(${steps[0].toSource()}, '
+      replacement =
+          '$rxSource.patch(${steps[0].toSource()}, '
           '{${steps[1].toSource()}: $value})';
     } else if (_isStringKeyedRxMap(rx.staticType!) &&
         isString(steps.first) &&
         steps.every(isStep)) {
       _helper = 'setIn';
-      replacement = '$rxSource.setIn('
+      replacement =
+          '$rxSource.setIn('
           '[${steps.map((s) => s.toSource()).join(', ')}], $value)';
     } else {
       return;

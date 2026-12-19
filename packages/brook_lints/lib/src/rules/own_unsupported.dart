@@ -46,19 +46,21 @@ class OwnUnsupported extends AnalysisRule {
   );
 
   OwnUnsupported()
-      : super(
-          name: 'brook_own_unsupported',
-          description:
-              "Reports own(x) on a Brook controller or service when the type "
-              "of x is not one own() knows how to dispose.",
-        );
+    : super(
+        name: 'brook_own_unsupported',
+        description:
+            "Reports own(x) on a Brook controller or service when the type "
+            "of x is not one own() knows how to dispose.",
+      );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(
-      RuleVisitorRegistry registry, RuleContext context) {
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addMethodInvocation(this, _Visitor(this));
   }
 }
@@ -77,8 +79,7 @@ class _Visitor extends SimpleAstVisitor<void> {
     final arg = args.first.argumentExpression;
     final type = arg.staticType;
     if (type == null || !_unsupported(type)) return;
-    rule.reportAtNode(arg,
-        arguments: [type.getDisplayString()]);
+    rule.reportAtNode(arg, arguments: [type.getDisplayString()]);
   }
 }
 
@@ -138,10 +139,11 @@ class OwnToOnDispose extends ResolvedCorrectionProducer {
     if (type is FunctionType) {
       replacement = arg.toSource();
     } else if (type is InterfaceType) {
-      final method = ['dispose', 'close', 'cancel'].firstWhere(
-        (m) => _callableWithoutArgs(type, m),
-        orElse: () => '',
-      );
+      final method = [
+        'dispose',
+        'close',
+        'cancel',
+      ].firstWhere((m) => _callableWithoutArgs(type, m), orElse: () => '');
       // Only a name or a chain of names: anything else (`own(Box())`)
       // would run again, later, inside the closure.
       if (method.isEmpty || !_isNameChain(arg)) return;
@@ -151,7 +153,9 @@ class OwnToOnDispose extends ResolvedCorrectionProducer {
     }
     await builder.addDartFileEdit(file, (builder) {
       builder.addSimpleReplacement(
-          range.node(invocation.methodName), 'onDispose');
+        range.node(invocation.methodName),
+        'onDispose',
+      );
       builder.addSimpleReplacement(range.node(arg), replacement);
     });
   }
@@ -159,12 +163,11 @@ class OwnToOnDispose extends ResolvedCorrectionProducer {
 
 /// `box`, `this.box`, `a.b.c`: reading it twice gives the same object.
 bool _isNameChain(Expression e) => switch (e) {
-      Identifier() => true,
-      ThisExpression() => true,
-      PropertyAccess(:final target?, isNullAware: false) =>
-        _isNameChain(target),
-      _ => false,
-    };
+  Identifier() => true,
+  ThisExpression() => true,
+  PropertyAccess(:final target?, isNullAware: false) => _isNameChain(target),
+  _ => false,
+};
 
 bool _callableWithoutArgs(InterfaceType type, String name) {
   final method = type.lookUpMethod(name, type.element.library);

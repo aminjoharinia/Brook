@@ -151,8 +151,7 @@ void main() {
   });
 
   group('watchRx and RxSlice', () {
-    test('watchRx runs in a microtask with the value at change time',
-        () async {
+    test('watchRx runs in a microtask with the value at change time', () async {
       final rx = 0.obs;
       final seen = <int>[];
       final w = watchRx(rx, seen.add);
@@ -203,7 +202,9 @@ void main() {
   });
   group('only a new object notifies', () {
     test('list[i] = the item already there changes nothing', () {
-      final rows = <Map<String, dynamic>>[{'qty': 1}].obs;
+      final rows = <Map<String, dynamic>>[
+        {'qty': 1},
+      ].obs;
       var calls = 0;
       rows.addListener(() => calls++);
       final row = rows[0];
@@ -216,7 +217,9 @@ void main() {
     });
 
     test('map[key] = the value already there changes nothing', () {
-      final map = <String, List<int>>{'a': [1]}.obs;
+      final map = <String, List<int>>{
+        'a': [1],
+      }.obs;
       var calls = 0;
       map.addListener(() => calls++);
       map['a'] = map['a']!;
@@ -239,7 +242,9 @@ void main() {
       final original = debugPrint;
       debugPrint = (m, {wrapWidth}) => logs.add(m ?? '');
       try {
-        final rows = <List<int>>[[1]].obs;
+        final rows = <List<int>>[
+          [1],
+        ].obs;
         rows[0] = rows[0];
         final count = 0.obs;
         count.update((v) => v); // a plain value: no warning

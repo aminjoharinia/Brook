@@ -36,7 +36,8 @@ final model = Rx<Model>();
 ''';
 
   /// A function whose body is [body].
-  String code(String body) => '''
+  String code(String body) =>
+      '''
 $_header
 void f(int i, String k, Object? v) {
 $body
@@ -83,7 +84,8 @@ $body
   }
 
   Future<void> test_writesThroughTheRx() async {
-    await assertNoDiagnostics(code('''
+    await assertNoDiagnostics(
+      code('''
   rows[i] = {'qty': 3};
   rows.add({});
   doc['a'] = v;
@@ -93,14 +95,17 @@ $body
   copy['qty'] = 4;
   final local = <String, int>{};
   local['a'] = 1;
-'''));
+'''),
+    );
   }
 
   Future<void> test_ambiguousOnDynamic() async {
-    await assertNoDiagnostics(code('''
+    await assertNoDiagnostics(
+      code('''
   untyped[i]['controller'].clear();
   untyped[i]['timer'].update();
-'''));
+'''),
+    );
   }
 
   Future<void> test_storedBackStillReported() async {

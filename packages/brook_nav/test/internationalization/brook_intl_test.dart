@@ -33,7 +33,10 @@ void main() {
       Brook.locale = const Locale('en', 'US');
       expect('hello'.tr, 'Hello'); // en_US
       Brook.locale = const Locale('en', 'AU');
-      expect('colour'.tr, 'colour'); // another dictionary of the language (en_GB)
+      expect(
+        'colour'.tr,
+        'colour',
+      ); // another dictionary of the language (en_GB)
       expect('only_de'.tr, 'nur de'); // fallback language
       expect('missing'.tr, 'missing'); // the key
     });
@@ -61,10 +64,11 @@ void main() {
   group('appendTranslations', () {
     test('works on dictionaries that were added as const maps', () {
       expect(
-          () => Brook.appendTranslations(const {
-                'en_US': {'new': 'New'},
-              }),
-          returnsNormally);
+        () => Brook.appendTranslations(const {
+          'en_US': {'new': 'New'},
+        }),
+        returnsNormally,
+      );
       expect('new'.tr, 'New');
       expect('hello'.tr, 'Hello');
       expect(_en.containsKey('new'), isFalse, reason: 'source map untouched');
@@ -77,8 +81,9 @@ void main() {
         'en_US': {'mail': '@admin <@admin_email>'},
       });
       expect(
-          'mail'.trParams({'admin': 'Ann', 'admin_email': 'ann@x.io'}),
-          'Ann <ann@x.io>');
+        'mail'.trParams({'admin': 'Ann', 'admin_email': 'ann@x.io'}),
+        'Ann <ann@x.io>',
+      );
       expect('mail'.trParams({'admin': 'Ann'}), 'Ann <@admin_email>');
     });
 
@@ -111,12 +116,15 @@ void main() {
   });
 
   group('reactive .tr', () {
-    testWidgets('an Obx that only reads .tr rebuilds on a locale change',
-        (tester) async {
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() => Text('hello'.tr)),
-      ));
+    testWidgets('an Obx that only reads .tr rebuilds on a locale change', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() => Text('hello'.tr)),
+        ),
+      );
       expect(find.text('Hello'), findsOneWidget);
       Brook.locale = const Locale('persian', 'US');
       await tester.pump();
@@ -124,12 +132,15 @@ void main() {
       expect(find.text('سلام'), findsOneWidget);
     });
 
-    testWidgets('updateLocale(rebuildAll: false) updates Obx text',
-        (tester) async {
-      await tester.pumpWidget(BrookApp(
-        locale: const Locale('en', 'US'),
-        home: Scaffold(body: Obx(() => Text('hello'.tr))),
-      ));
+    testWidgets('updateLocale(rebuildAll: false) updates Obx text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        BrookApp(
+          locale: const Locale('en', 'US'),
+          home: Scaffold(body: Obx(() => Text('hello'.tr))),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Hello'), findsOneWidget);
       Brook.updateLocale(const Locale('persian', 'US'), rebuildAll: false);
@@ -139,10 +150,12 @@ void main() {
     });
 
     testWidgets('updateLocale() still rebuilds plain widgets', (tester) async {
-      await tester.pumpWidget(BrookApp(
-        locale: const Locale('en', 'US'),
-        home: const Scaffold(body: _PlainTr()),
-      ));
+      await tester.pumpWidget(
+        BrookApp(
+          locale: const Locale('en', 'US'),
+          home: const Scaffold(body: _PlainTr()),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Hello'), findsOneWidget);
       Brook.updateLocale(const Locale('persian', 'US'));

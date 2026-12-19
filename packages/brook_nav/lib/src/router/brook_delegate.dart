@@ -19,10 +19,7 @@ import '../routing/nav_queue.dart';
 ///
 /// The router configuration is the address (`Uri`) of the top entry.
 class BrookDelegate extends RouterDelegate<Uri>
-    with
-        ChangeNotifier,
-        PopNavigatorRouterDelegateMixin<Uri>,
-        BrookNavigation {
+    with ChangeNotifier, PopNavigatorRouterDelegateMixin<Uri>, BrookNavigation {
   factory BrookDelegate.createDelegate({
     BrookPage<dynamic>? notFoundRoute,
     List<BrookPage> pages = const [],
@@ -105,8 +102,7 @@ class BrookDelegate extends RouterDelegate<Uri>
 
   /// Picks the root navigator's pages from the stack, instead of the
   /// default (see [BrookPage.participatesInRootNavigator]).
-  final Iterable<BrookPage> Function(NavStack stack)?
-  pickPagesForRootNavigator;
+  final Iterable<BrookPage> Function(NavStack stack)? pickPagesForRootNavigator;
 
   @override
   GlobalKey<NavigatorState> navigatorKey;
@@ -141,7 +137,6 @@ class BrookDelegate extends RouterDelegate<Uri>
     _pages.remove(getPage);
     _table = RouteTable(_pages);
   }
-
 
   // ---------------------------------------------------------------------
   // Stack
@@ -241,12 +236,16 @@ class BrookDelegate extends RouterDelegate<Uri>
     try {
       callback(entry.match);
     } catch (e, s) {
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: e,
-        stack: s,
-        library: 'brook_nav',
-        context: ErrorDescription('while calling onEnter / onLeave of ${entry.location}'),
-      ));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: e,
+          stack: s,
+          library: 'brook_nav',
+          context: ErrorDescription(
+            'while calling onEnter / onLeave of ${entry.location}',
+          ),
+        ),
+      );
     }
   }
 
@@ -434,7 +433,10 @@ class BrookDelegate extends RouterDelegate<Uri>
       if (to != null) return _redirectTo<T>(request, to, hops);
     }
     if (request.isUnknown) return _unknownEntry<T>(request.uri);
-    return NavEntry.create<T>(match: request.match, arguments: request.arguments);
+    return NavEntry.create<T>(
+      match: request.match,
+      arguments: request.arguments,
+    );
   }
 
   FutureOr<NavEntry?> _redirectTo<T>(
@@ -477,12 +479,14 @@ class BrookDelegate extends RouterDelegate<Uri>
   }
 
   void _redirectFailed(NavRequest request, Object error, StackTrace stack) {
-    FlutterError.reportError(FlutterErrorDetails(
-      exception: error,
-      stack: stack,
-      library: 'brook_nav',
-      context: ErrorDescription('while redirecting ${request.location}'),
-    ));
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'brook_nav',
+        context: ErrorDescription('while redirecting ${request.location}'),
+      ),
+    );
   }
 
   /// The [notFoundRoute] entry. For an address no page matched
@@ -1113,10 +1117,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     bool Function(BrookPage) predicate, [
     Object? arguments,
   ]) {
-    final getPage = _pageFor<T>(
-      page,
-      routeName: directRouteName(page),
-    );
+    final getPage = _pageFor<T>(page, routeName: directRouteName(page));
     return _result<T>(
       _navigate(
         () => _directEntry<T>(getPage, arguments),
@@ -1137,9 +1138,9 @@ class BrookDelegate extends RouterDelegate<Uri>
     return _result<R>(
       _navigate(
         () => _resolve<R>(withQuery(page, parameters), arguments: arguments),
-        (stack, entry) => NavStack(
-          stack.entries.take(stack.isEmpty ? 0 : stack.length - 1),
-        ).add(entry, mode: entry.page.preventDuplicateHandlingMode),
+        (stack, entry) =>
+            NavStack(stack.entries.take(stack.isEmpty ? 0 : stack.length - 1))
+                .add(entry, mode: entry.page.preventDuplicateHandlingMode),
         popsTop: true,
         popResult: result,
       ),
@@ -1151,9 +1152,9 @@ class BrookDelegate extends RouterDelegate<Uri>
   static String withQuery(String location, Map<String, String>? parameters) {
     if (parameters == null || parameters.isEmpty) return location;
     final uri = Uri.parse(location);
-    return uri.replace(
-      queryParameters: {...uri.queryParameters, ...parameters},
-    ).toString();
+    return uri
+        .replace(queryParameters: {...uri.queryParameters, ...parameters})
+        .toString();
   }
 
   /// The name a `Brook.to(() => Page())` page gets when no `routeName` is

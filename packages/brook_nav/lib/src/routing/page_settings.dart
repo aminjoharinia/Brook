@@ -49,12 +49,9 @@ extension PageArgExt on BuildContext {
 }
 
 class PageSettings extends RouteSettings {
-  PageSettings(
-    this.uri, [
-    Object? arguments,
-    Map<String, String>? params,
-  ])  : params = Map.unmodifiable(params ?? uri.queryParameters),
-        super(arguments: arguments);
+  PageSettings(this.uri, [Object? arguments, Map<String, String>? params])
+    : params = Map.unmodifiable(params ?? uri.queryParameters),
+      super(arguments: arguments);
 
   @override
   String get name => '$uri';
@@ -75,10 +72,7 @@ class PageSettings extends RouteSettings {
   @override
   String toString() => name;
 
-  PageSettings copy({
-    Uri? uri,
-    Object? arguments,
-  }) {
+  PageSettings copy({Uri? uri, Object? arguments}) {
     return PageSettings(
       uri ?? this.uri,
       arguments ?? this.arguments,

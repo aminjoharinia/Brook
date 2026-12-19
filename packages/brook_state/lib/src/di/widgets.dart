@@ -27,9 +27,8 @@ class DependencyScope extends StatefulWidget {
   /// The scope of the nearest [DependencyScope] (or a page with bindings)
   /// above [context], or null.
   static BrookScope? maybeOf(BuildContext context) {
-    final element = context.getElementForInheritedWidgetOfExactType<
-      ScopeProvider
-    >();
+    final element = context
+        .getElementForInheritedWidgetOfExactType<ScopeProvider>();
     return (element?.widget as ScopeProvider?)?.scope;
   }
 

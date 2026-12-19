@@ -39,9 +39,7 @@ class ProductController extends BrookController {
 final cart = Dep(() => CartController());
 
 // Page-owned: registered by the page's Binding, closed with the page.
-final productController = Dep(
-  () => ProductController(productRoute.current),
-);
+final productController = Dep(() => ProductController(productRoute.current));
 
 class ProductBinding extends Binding {
   @override
@@ -50,10 +48,7 @@ class ProductBinding extends Binding {
 
 // --- 4. Screens ------------------------------------------------------------
 
-const catalog = [
-  Product('1', 'Lamp', 20),
-  Product('2', 'Desk', 120),
-];
+const catalog = [Product('1', 'Lamp', 20), Product('2', 'Desk', 120)];
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -168,8 +163,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2 items'), findsOneWidget);
     expect(cart().total.value, 40);
-    expect(productController.isRegistered, isFalse,
-        reason: 'closed with its page');
+    expect(
+      productController.isRegistered,
+      isFalse,
+      reason: 'closed with its page',
+    );
   });
 
   testWidgets('a fake cart through overrideWith', (tester) async {

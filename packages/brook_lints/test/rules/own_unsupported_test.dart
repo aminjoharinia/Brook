@@ -23,7 +23,8 @@ class OwnUnsupportedTest extends AnalysisRuleTest {
   }
 
   /// A controller whose class body is [body], after the imports.
-  String controller(String body) => '''
+  String controller(String body) =>
+      '''
 // ignore_for_file: unused_import, unused_element, unused_local_variable
 import 'dart:async';
 import 'package:brook_state/brook_state.dart';
@@ -41,7 +42,8 @@ $body
       lint(source.indexOf(snippet), snippet.length);
 
   Future<void> test_ownedTypes() async {
-    await assertNoDiagnostics(controller('''
+    await assertNoDiagnostics(
+      controller('''
   final count = Rx<int>();
   late final rows = own(RxList<String>());
   late final total = own(Computed<int>());
@@ -57,11 +59,13 @@ $body
     own(Workers());
     own(Timer(Duration.zero, () {}));
   }
-'''));
+'''),
+    );
   }
 
   Future<void> test_mayBeOwnedAtRunTime() async {
-    await assertNoDiagnostics(controller('''
+    await assertNoDiagnostics(
+      controller('''
   void f(Object a, dynamic b, Listenable c, Sink<int> d, RxInterface<int> e,
       ScheduledReaction g) {
     own(a);
@@ -72,7 +76,8 @@ $body
     own(g);
   }
   T g<T extends Object>(T x) => own(x);
-'''));
+'''),
+    );
   }
 
   Future<void> test_unsupportedClass() async {
@@ -100,8 +105,7 @@ $body
     own('text');
   }
 ''');
-    await assertDiagnostics(
-        source, [
+    await assertDiagnostics(source, [
       lint(source.indexOf('own(job)') + 4, 3),
       at(source, "'text'"),
     ]);

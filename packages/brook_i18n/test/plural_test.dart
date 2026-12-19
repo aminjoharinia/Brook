@@ -12,8 +12,9 @@ const _z = PluralCategory.zero,
     _o = PluralCategory.other;
 
 void _expectRule(String lang, Map<num, PluralCategory> cases) {
-  cases.forEach((n, c) => expect(pluralCategory(lang, n), c,
-      reason: '$lang $n'));
+  cases.forEach(
+    (n, c) => expect(pluralCategory(lang, n), c, reason: '$lang $n'),
+  );
 }
 
 void main() {
@@ -38,8 +39,19 @@ void main() {
 
     test('Russian', () {
       _expectRule('ru', {
-        1: _one, 21: _one, 101: _one, 11: _m, 2: _f, 4: _f, 22: _f, 12: _m,
-        14: _m, 5: _m, 0: _m, 111: _m, 1.5: _o,
+        1: _one,
+        21: _one,
+        101: _one,
+        11: _m,
+        2: _f,
+        4: _f,
+        22: _f,
+        12: _m,
+        14: _m,
+        5: _m,
+        0: _m,
+        111: _m,
+        1.5: _o,
       });
     });
 
@@ -50,8 +62,16 @@ void main() {
 
     test('Arabic: all six', () {
       _expectRule('ar', {
-        0: _z, 1: _one, 2: _two, 3: _f, 10: _f, 103: _f, 11: _m, 99: _m,
-        100: _o, 102: _o,
+        0: _z,
+        1: _one,
+        2: _two,
+        3: _f,
+        10: _f,
+        103: _f,
+        11: _m,
+        99: _m,
+        100: _o,
+        102: _o,
       });
     });
 
@@ -85,9 +105,7 @@ void main() {
           'items.two': 'ملفان',
           'items.other': '@count ملفات',
         },
-        'persian_US': {
-          'items.other': '@count فایل',
-        },
+        'persian_US': {'items.other': '@count فایل'},
       });
     });
 
@@ -131,10 +149,12 @@ void main() {
 
     testWidgets('an Obx with trCount follows the locale', (tester) async {
       Brook.locale = const Locale('en', 'US');
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() => Text('items'.trCount(5))),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() => Text('items'.trCount(5))),
+        ),
+      );
       expect(find.text('5 items'), findsOneWidget);
       Brook.locale = const Locale('ru', 'RU');
       await tester.pump();

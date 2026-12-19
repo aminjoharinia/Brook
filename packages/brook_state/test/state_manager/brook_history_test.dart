@@ -241,27 +241,29 @@ void main() {
       expect((name.value, age.value), ('Bob', 40));
     });
 
-    test('an undo is one change: derived values never see half of it',
-        () async {
-      final price = 10.obs;
-      final qty = 1.obs;
-      final total = Computed(() => price.value * qty.value);
-      final seen = <int>[];
-      final logger = effect(() => seen.add(total.value));
-      final history = RxHistory([price, qty]);
+    test(
+      'an undo is one change: derived values never see half of it',
+      () async {
+        final price = 10.obs;
+        final qty = 1.obs;
+        final total = Computed(() => price.value * qty.value);
+        final seen = <int>[];
+        final logger = effect(() => seen.add(total.value));
+        final history = RxHistory([price, qty]);
 
-      Brook.batch(() {
-        price.value = 20;
-        qty.value = 3;
-      });
-      await endStep();
-      seen.clear();
+        Brook.batch(() {
+          price.value = 20;
+          qty.value = 3;
+        });
+        await endStep();
+        seen.clear();
 
-      history.undo();
-      expect(seen, [10], reason: 'not 30 or 20 on the way');
-      logger.dispose();
-      total.dispose();
-    });
+        history.undo();
+        expect(seen, [10], reason: 'not 30 or 20 on the way');
+        logger.dispose();
+        total.dispose();
+      },
+    );
 
     test('a source given twice is tracked once', () async {
       final count = 0.obs;
@@ -278,8 +280,7 @@ void main() {
     test('writes closer than the pause join one step', () {
       fakeAsync((async) {
         final text = ''.obs;
-        final history =
-            text.withHistory(coalesce: true);
+        final history = text.withHistory(coalesce: true);
 
         for (final word in ['H', 'He', 'Hel', 'Hell', 'Hello']) {
           text.value = word;
@@ -440,8 +441,7 @@ void main() {
     test('the group step ends even with coalesce', () {
       fakeAsync((async) {
         final text = ''.obs;
-        final history =
-            text.withHistory(coalesce: true);
+        final history = text.withHistory(coalesce: true);
         history.group(() async {
           text.value = 'a';
           await Future<void>.delayed(const Duration(seconds: 2));
@@ -549,8 +549,11 @@ void main() {
     test('the pause is coalesceWithin', () {
       fakeAsync((async) {
         final note = ''.obs;
-        final history = RxHistory([note],
-            coalesce: [note], coalesceWithin: const Duration(seconds: 2));
+        final history = RxHistory(
+          [note],
+          coalesce: [note],
+          coalesceWithin: const Duration(seconds: 2),
+        );
         note.value = 'a';
         async.elapse(const Duration(seconds: 1));
         note.value = 'ab';
@@ -567,8 +570,10 @@ void main() {
       final a = 0.obs;
       final b = ''.obs;
       final seen = <List<Object?>>[];
-      final history = RxHistory([a, b],
-          onRestore: (changed) => seen.add([...changed]));
+      final history = RxHistory([
+        a,
+        b,
+      ], onRestore: (changed) => seen.add([...changed]));
       a.value = 1;
       await endStep();
       b.value = 'x';
@@ -589,8 +594,12 @@ void main() {
       final tags = <String>{}.obs;
       final note = ''.obs;
       final seen = <List<BrookListenable<Object?>>>[];
-      final history =
-          RxHistory([lines, prices, tags, note], onRestore: seen.add);
+      final history = RxHistory([
+        lines,
+        prices,
+        tags,
+        note,
+      ], onRestore: seen.add);
       lines.add('milk');
       prices['tea'] = 3;
       tags.add('hot');
@@ -607,8 +616,10 @@ void main() {
     test('a source written from it is no new step; redo stays', () async {
       final price = 10.obs;
       final total = 10.obs; // follows price, kept in the history too
-      final history = RxHistory([price, total],
-          onRestore: (_) => total.value = price.value);
+      final history = RxHistory([
+        price,
+        total,
+      ], onRestore: (_) => total.value = price.value);
       price.value = 20;
       total.value = 20;
       await endStep();
@@ -625,10 +636,13 @@ void main() {
       final b = 0.obs;
       var calls = 0;
       List<Object?> last = const [];
-      final history = RxHistory([a, b], onRestore: (changed) {
-        calls++;
-        last = changed;
-      });
+      final history = RxHistory(
+        [a, b],
+        onRestore: (changed) {
+          calls++;
+          last = changed;
+        },
+      );
       a.value = 1;
       await endStep();
       b.value = 1;
@@ -643,11 +657,12 @@ void main() {
       var calls = 0;
       final history = RxHistory([lines], onRestore: (_) => calls++);
       await expectLater(
-          history.group(() async {
-            lines.removeAt(0);
-            throw StateError('no');
-          }, undoOnError: true),
-          throwsStateError);
+        history.group(() async {
+          lines.removeAt(0);
+          throw StateError('no');
+        }, undoOnError: true),
+        throwsStateError,
+      );
       expect(lines, ['tea']);
       expect(calls, 1);
     });
@@ -659,10 +674,13 @@ void main() {
       final stock = 0.obs; // what a database would hold
       final gate = Completer<void>();
       late final RxHistory history;
-      history = RxHistory([qty], onRestore: (_) async {
-        await gate.future;
-        stock.value = qty.value;
-      });
+      history = RxHistory(
+        [qty],
+        onRestore: (_) async {
+          await gate.future;
+          stock.value = qty.value;
+        },
+      );
       qty.value = 2;
       await endStep();
 
@@ -684,11 +702,14 @@ void main() {
     test('restoring waits for every restore still running', () async {
       final qty = 1.obs;
       final gates = <Completer<void>>[];
-      final history = RxHistory([qty], onRestore: (_) {
-        final gate = Completer<void>();
-        gates.add(gate);
-        return gate.future;
-      });
+      final history = RxHistory(
+        [qty],
+        onRestore: (_) {
+          final gate = Completer<void>();
+          gates.add(gate);
+          return gate.future;
+        },
+      );
       qty.value = 2;
       await endStep();
       qty.value = 3;
@@ -720,44 +741,54 @@ void main() {
       expect(history.restoreCount, before + 3, reason: 'a revert is one');
     });
 
-    test('an error after an await is reported, and restoring completes',
-        () async {
-      final qty = 1.obs;
-      final history = RxHistory([qty], onRestore: (_) async {
-        await Future<void>.delayed(Duration.zero);
-        throw StateError('db down');
-      });
-      final reported = <FlutterErrorDetails>[];
-      final previous = FlutterError.onError;
-      FlutterError.onError = reported.add;
-      addTearDown(() => FlutterError.onError = previous);
-      qty.value = 2;
-      await endStep();
-      expect(history.undo(), isTrue);
-      await history.restoring;
-      expect(reported.single.exception, isStateError);
-      expect(history.isRestoring, isFalse);
-    });
+    test(
+      'an error after an await is reported, and restoring completes',
+      () async {
+        final qty = 1.obs;
+        final history = RxHistory(
+          [qty],
+          onRestore: (_) async {
+            await Future<void>.delayed(Duration.zero);
+            throw StateError('db down');
+          },
+        );
+        final reported = <FlutterErrorDetails>[];
+        final previous = FlutterError.onError;
+        FlutterError.onError = reported.add;
+        addTearDown(() => FlutterError.onError = previous);
+        qty.value = 2;
+        await endStep();
+        expect(history.undo(), isTrue);
+        await history.restoring;
+        expect(reported.single.exception, isStateError);
+        expect(history.isRestoring, isFalse);
+      },
+    );
 
-    test('a source written after its await is a step; in untracked it is not',
-        () async {
-      final price = 10.obs;
-      final total = 10.obs;
-      late final RxHistory history;
-      history = RxHistory([price, total], onRestore: (_) async {
-        await Future<void>.delayed(Duration.zero);
-        history.untracked(() => total.value = price.value);
-      });
-      price.value = 20;
-      total.value = 20;
-      await endStep();
-      history.undo();
-      await history.restoring;
-      await endStep();
-      expect(total.value, 10);
-      expect(history.undoCount, 0);
-      expect(history.redoCount, 1);
-    });
+    test(
+      'a source written after its await is a step; in untracked it is not',
+      () async {
+        final price = 10.obs;
+        final total = 10.obs;
+        late final RxHistory history;
+        history = RxHistory(
+          [price, total],
+          onRestore: (_) async {
+            await Future<void>.delayed(Duration.zero);
+            history.untracked(() => total.value = price.value);
+          },
+        );
+        price.value = 20;
+        total.value = 20;
+        await endStep();
+        history.undo();
+        await history.restoring;
+        await endStep();
+        expect(total.value, 10);
+        expect(history.undoCount, 0);
+        expect(history.redoCount, 1);
+      },
+    );
   });
 
   group('untracked', () {
@@ -915,12 +946,14 @@ void main() {
     final history = count.withHistory();
     var builds = 0;
 
-    await tester.pumpWidget(MaterialApp(
-      home: Obx(() {
-        builds++;
-        return Text('undo ${history.canUndo} redo ${history.canRedo}');
-      }),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Obx(() {
+          builds++;
+          return Text('undo ${history.canUndo} redo ${history.canRedo}');
+        }),
+      ),
+    );
     expect(find.text('undo false redo false'), findsOneWidget);
 
     count.value = 1;

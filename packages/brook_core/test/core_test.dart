@@ -33,20 +33,29 @@ void main() {
     test('compares nested collections deeply', () {
       final a = Point(1, 2, [
         [1, 2],
-        {'k': {1, 2}},
+        {
+          'k': {1, 2},
+        },
       ]);
       final b = Point(1, 2, [
         [1, 2],
-        {'k': {2, 1}},
+        {
+          'k': {2, 1},
+        },
       ]);
       expect(a, b);
       expect(a.hashCode, b.hashCode);
       expect(
-          a,
-          isNot(Point(1, 2, [
+        a,
+        isNot(
+          Point(1, 2, [
             [2, 1],
-            {'k': {1, 2}},
-          ])));
+            {
+              'k': {1, 2},
+            },
+          ]),
+        ),
+      );
     });
 
     test('different runtime types are never equal', () {
@@ -100,12 +109,22 @@ void main() {
     test('DeepCollectionEquality handles mixed nesting', () {
       const eq = DeepCollectionEquality();
       expect(
-          eq.equals({
-            'a': [1, {2}]
-          }, {
-            'a': [1, {2}]
-          }),
-          isTrue);
+        eq.equals(
+          {
+            'a': [
+              1,
+              {2},
+            ],
+          },
+          {
+            'a': [
+              1,
+              {2},
+            ],
+          },
+        ),
+        isTrue,
+      );
       expect(eq.equals([1], {1}), isFalse);
       expect(eq.equals(1, 1), isTrue);
       expect(eq.isValidKey([1]), isTrue);

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
+
 import '../app/brook_root.dart';
 
 const double _kBackGestureWidth = 20.0;
@@ -46,7 +47,8 @@ class BrookBackGestureDetector<T> extends StatefulWidget {
       BrookBackGestureDetectorState<T>();
 }
 
-class BrookBackGestureDetectorState<T> extends State<BrookBackGestureDetector<T>> {
+class BrookBackGestureDetectorState<T>
+    extends State<BrookBackGestureDetector<T>> {
   BrookBackGestureController<T>? _backGestureController;
 
   void _handleDragStart(DragStartDetails details) {
@@ -66,9 +68,11 @@ class BrookBackGestureDetectorState<T> extends State<BrookBackGestureDetector<T>
   void _handleDragEnd(DragEndDetails details) {
     assert(mounted);
     assert(_backGestureController != null);
-    _backGestureController!.dragEnd(_convertToLogical(
-      details.velocity.pixelsPerSecond.dx / context.size!.width,
-    ));
+    _backGestureController!.dragEnd(
+      _convertToLogical(
+        details.velocity.pixelsPerSecond.dx / context.size!.width,
+      ),
+    );
     _backGestureController = null;
   }
 
@@ -98,23 +102,25 @@ class BrookBackGestureDetectorState<T> extends State<BrookBackGestureDetector<T>
       gestures: {
         _DirectionalityDragGestureRecognizer:
             GestureRecognizerFactoryWithHandlers<
-                _DirectionalityDragGestureRecognizer>(
-          () {
-            final directionality = Directionality.of(context);
-            return _DirectionalityDragGestureRecognizer(
-              debugOwner: this,
-              isRTL: directionality == TextDirection.rtl,
-              isLTR: directionality == TextDirection.ltr,
-              hasbackGestureController: () => _backGestureController != null,
-              popGestureEnable: widget.popGestureEnable,
-            );
-          },
-          (directionalityDragGesture) => directionalityDragGesture
-            ..onStart = _handleDragStart
-            ..onUpdate = _handleDragUpdate
-            ..onEnd = _handleDragEnd
-            ..onCancel = _handleDragCancel,
-        )
+              _DirectionalityDragGestureRecognizer
+            >(
+              () {
+                final directionality = Directionality.of(context);
+                return _DirectionalityDragGestureRecognizer(
+                  debugOwner: this,
+                  isRTL: directionality == TextDirection.rtl,
+                  isLTR: directionality == TextDirection.ltr,
+                  hasbackGestureController: () =>
+                      _backGestureController != null,
+                  popGestureEnable: widget.popGestureEnable,
+                );
+              },
+              (directionalityDragGesture) => directionalityDragGesture
+                ..onStart = _handleDragStart
+                ..onUpdate = _handleDragUpdate
+                ..onEnd = _handleDragEnd
+                ..onCancel = _handleDragCancel,
+            ),
       },
     );
 
@@ -189,13 +195,18 @@ class BrookBackGestureController<T> {
       // We want to cap the animation time, but we want to use a linear curve
       // to determine it.
       final droppedPageForwardAnimationTime = min(
-        lerpDouble(_kMaxMidSwipePageForwardAnimationTime, 0, controller.value)!
-            .floor(),
+        lerpDouble(
+          _kMaxMidSwipePageForwardAnimationTime,
+          0,
+          controller.value,
+        )!.floor(),
         _kMaxPageBackAnimationTime,
       );
-      controller.animateTo(1.0,
-          duration: Duration(milliseconds: droppedPageForwardAnimationTime),
-          curve: animationCurve);
+      controller.animateTo(
+        1.0,
+        duration: Duration(milliseconds: droppedPageForwardAnimationTime),
+        curve: animationCurve,
+      );
     } else {
       // This route is destined to pop at this point. Reuse navigator's pop.
       Brook.back();
@@ -205,11 +216,15 @@ class BrookBackGestureController<T> {
       if (controller.isAnimating) {
         // Otherwise, use a custom popping animation duration and curve.
         final droppedPageBackAnimationTime = lerpDouble(
-                0, _kMaxMidSwipePageForwardAnimationTime, controller.value)!
-            .floor();
-        controller.animateBack(0.0,
-            duration: Duration(milliseconds: droppedPageBackAnimationTime),
-            curve: animationCurve);
+          0,
+          _kMaxMidSwipePageForwardAnimationTime,
+          controller.value,
+        )!.floor();
+        controller.animateBack(
+          0.0,
+          duration: Duration(milliseconds: droppedPageBackAnimationTime),
+          curve: animationCurve,
+        );
       }
     }
 
@@ -265,11 +280,8 @@ mixin BrookPageRouteTransitionMixin<T> on PageRoute<T> {
   ///  * [ValueListenableBuilder], which can be used to listen and rebuild
   ///    widgets based on a ValueListenable.
   ValueListenable<String?> get previousTitle {
-    assert(
-      _previousTitle != null,
-      '''
-Cannot read the previousTitle for a route that has not yet been installed''',
-    );
+    assert(_previousTitle != null, '''
+Cannot read the previousTitle for a route that has not yet been installed''');
     return _previousTitle!;
   }
 
@@ -296,8 +308,11 @@ Cannot read the previousTitle for a route that has not yet been installed''',
   Widget buildContent(BuildContext context);
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation) {
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
     final child = buildContent(context);
     final Widget result = Semantics(
       scopesRoute: true,
@@ -308,10 +323,19 @@ Cannot read the previousTitle for a route that has not yet been installed''',
   }
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     return buildPageTransitions<T>(
-        this, context, animation, secondaryAnimation, child);
+      this,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
   }
 
   @override
@@ -419,66 +443,69 @@ Cannot read the previousTitle for a route that has not yet been installed''',
       switch (route.transition ?? Brook.defaultTransition) {
         case Transition.leftToRight:
           return SlideLeftTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.downToUp:
           return SlideDownTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.upToDown:
           return SlideTopTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.noTransition:
           return BrookBackGestureDetector<T>(
@@ -497,261 +524,279 @@ Cannot read the previousTitle for a route that has not yet been installed''',
 
         case Transition.rightToLeft:
           return SlideRightTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.zoom:
           return ZoomInTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.fadeIn:
           return FadeInTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.rightToLeftWithFade:
           return RightToLeftFadeTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.leftToRightWithFade:
           return LeftToRightFadeTransition().buildTransitions(
-              context,
-              route.curve,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.cupertino:
           return CupertinoPageTransition(
-              primaryRouteAnimation: animation,
-              secondaryRouteAnimation: secondaryAnimation,
-              linearTransition: linearTransition,
-              child: BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            primaryRouteAnimation: animation,
+            secondaryRouteAnimation: secondaryAnimation,
+            linearTransition: linearTransition,
+            child: BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.size:
           return SizeTransitions().buildTransitions(
-              context,
-              route.curve!,
-              route.alignment,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            context,
+            route.curve!,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.fade:
           return const FadeUpwardsPageTransitionsBuilder().buildTransitions(
-              route,
-              context,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            route,
+            context,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.topLevel:
           return const ZoomPageTransitionsBuilder().buildTransitions(
-              route,
-              context,
-              animation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            route,
+            context,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.native:
           return const PageTransitionsTheme().buildTransitions(
-              route,
-              context,
-              iosAnimation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            route,
+            context,
+            iosAnimation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
 
         case Transition.circularReveal:
           return CircularRevealTransition().buildTransitions(
+            context,
+            route.curve,
+            route.alignment,
+            animation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
+
+        default:
+          final customTransition = BrookRoot.of(context)
+              .config
+              .customTransition;
+
+          if (customTransition != null) {
+            return customTransition.buildTransition(
               context,
               route.curve,
               route.alignment,
               animation,
               secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
-
-        default:
-          final customTransition = BrookRoot.of(context).config.customTransition;
-
-          if (customTransition != null) {
-            return customTransition.buildTransition(context, route.curve,
-                route.alignment, animation, secondaryAnimation, child);
+              child,
+            );
           }
 
-          PageTransitionsTheme pageTransitionsTheme =
-              Theme.of(context).pageTransitionsTheme;
+          PageTransitionsTheme pageTransitionsTheme = Theme.of(context)
+              .pageTransitionsTheme;
 
           return pageTransitionsTheme.buildTransitions(
-              route,
-              context,
-              iosAnimation,
-              secondaryAnimation,
-              BrookBackGestureDetector<T>(
-                popGestureEnable: () =>
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                onStartPopGesture: () {
-                  assert(
-                    _isPopGestureEnabled(route, canSwipe(route), context),
-                  );
-                  return _startPopGesture(route);
-                },
-                limitedSwipe: limitedSwipe,
-                gestureWidth:
-                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
-                initialOffset: initialOffset,
-                child: child,
-              ));
+            route,
+            context,
+            iosAnimation,
+            secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
       }
     }
   }
@@ -774,7 +819,10 @@ Cannot read the previousTitle for a route that has not yet been installed''',
   }
 
   static bool _isPopGestureEnabled<T>(
-      PageRoute<T> route, bool canSwipe, BuildContext context) {
+    PageRoute<T> route,
+    bool canSwipe,
+    BuildContext context,
+  ) {
     // If there's nothing to go back to, then obviously we don't support
     // the back gesture.
     if (route.isFirst) return false;
@@ -806,9 +854,7 @@ Cannot read the previousTitle for a route that has not yet been installed''',
     return true;
   }
 
-  static BrookBackGestureController<T> _startPopGesture<T>(
-    PageRoute<T> route,
-  ) {
+  static BrookBackGestureController<T> _startPopGesture<T>(PageRoute<T> route) {
     return BrookBackGestureController<T>(
       navigator: route.navigator!,
       controller: route.controller!, // protected access

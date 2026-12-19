@@ -71,8 +71,10 @@ void main() {
 
     test('custom equals and dispose', () {
       final list = <int>[1].obs;
-      final copy = Computed(() => [...list],
-          equals: (a, b) => a.length == b.length);
+      final copy = Computed(
+        () => [...list],
+        equals: (a, b) => a.length == b.length,
+      );
       var calls = 0;
       copy.addListener(() => calls++);
       copy.value;
@@ -84,18 +86,21 @@ void main() {
       expect(list.subscribersLength, 0);
     });
 
-    testWidgets('an Obx rebuilds only when the computed result changes',
-        (tester) async {
+    testWidgets('an Obx rebuilds only when the computed result changes', (
+      tester,
+    ) async {
       final n = 1.obs;
       final parity = Computed(() => n.value.isEven ? 'even' : 'odd');
       var builds = 0;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() {
-          builds++;
-          return Text(parity.value);
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() {
+            builds++;
+            return Text(parity.value);
+          }),
+        ),
+      );
       expect(builds, 1);
       n.value = 3;
       await tester.rebuild();
@@ -149,10 +154,10 @@ void main() {
     test('when() picks the branch', () async {
       final f = RxFuture(() async => 1, lazy: true);
       String show() => f.when(
-            loading: () => 'loading',
-            success: (v) => 'v$v',
-            error: (e) => 'error',
-          );
+        loading: () => 'loading',
+        success: (v) => 'v$v',
+        error: (e) => 'error',
+      );
       expect(show(), 'loading');
       await f.reload();
       expect(show(), 'v1');

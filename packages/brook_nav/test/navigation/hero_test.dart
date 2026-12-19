@@ -100,29 +100,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('BrookHeroScope makes one controller when there is no app scope', (
+  testWidgets(
+    'BrookHeroScope makes one controller when there is no app scope',
+    (tester) async {
+      late HeroController? first;
+      Widget app() => Directionality(
+        textDirection: TextDirection.ltr,
+        child: BrookHeroScope(
+          child: Builder(
+            builder: (context) {
+              first = HeroControllerScope.maybeOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      await tester.pumpWidget(app());
+      final created = first;
+      expect(created, isNotNull);
+      await tester.pumpWidget(app());
+      expect(first, same(created), reason: 'kept across rebuilds');
+    },
+  );
+
+  testWidgets('BrookHeroScope uses the app scope unless nested', (
     tester,
   ) async {
-    late HeroController? first;
-    Widget app() => Directionality(
-      textDirection: TextDirection.ltr,
-      child: BrookHeroScope(
-        child: Builder(
-          builder: (context) {
-            first = HeroControllerScope.maybeOf(context);
-            return const SizedBox();
-          },
-        ),
-      ),
-    );
-    await tester.pumpWidget(app());
-    final created = first;
-    expect(created, isNotNull);
-    await tester.pumpWidget(app());
-    expect(first, same(created), reason: 'kept across rebuilds');
-  });
-
-  testWidgets('BrookHeroScope uses the app scope unless nested', (tester) async {
     final outer = HeroController();
     HeroController? root;
     HeroController? nested;

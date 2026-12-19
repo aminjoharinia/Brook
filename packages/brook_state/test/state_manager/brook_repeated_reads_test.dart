@@ -78,22 +78,25 @@ void main() {
       expect(runs, before);
     });
 
-    testWidgets('Obx looping over an RxList rebuilds on any change',
-        (tester) async {
+    testWidgets('Obx looping over an RxList rebuilds on any change', (
+      tester,
+    ) async {
       final items = RxList<int>([1, 2, 3]);
       final label = 'sum'.obs;
       var builds = 0;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() {
-          builds++;
-          var s = 0;
-          for (var i = 0; i < items.length; i++) {
-            s += items[i];
-          }
-          return Text('${label.value} $s');
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() {
+            builds++;
+            var s = 0;
+            for (var i = 0; i < items.length; i++) {
+              s += items[i];
+            }
+            return Text('${label.value} $s');
+          }),
+        ),
+      );
       expect(find.text('sum 6'), findsOneWidget);
 
       items[0] = 10;

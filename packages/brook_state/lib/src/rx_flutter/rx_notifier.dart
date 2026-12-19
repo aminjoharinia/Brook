@@ -110,22 +110,29 @@ mixin StateMixin<T> on ListNotifier {
   /// - Each result notifies once.
   /// - The error keeps the object that was thrown; if [errorMessage] is
   ///   given, it is used instead.
-  void futurize(Future<T> Function() body,
-      {T? initialData, String? errorMessage, bool useEmpty = true}) {
+  void futurize(
+    Future<T> Function() body, {
+    T? initialData,
+    String? errorMessage,
+    bool useEmpty = true,
+  }) {
     final generation = ++_futurizeGeneration;
     _value ??= initialData;
     status = _currentStatus.toLoading();
-    Future<T>.sync(body).then((newValue) {
-      if (generation != _futurizeGeneration || isDisposed) return;
-      if ((newValue == null || newValue._isEmpty()) && useEmpty) {
-        status = BrookStatus<T>.empty();
-      } else {
-        status = BrookStatus<T>.success(newValue);
-      }
-    }, onError: (Object err, StackTrace stackTrace) {
-      if (generation != _futurizeGeneration || isDisposed) return;
-      status = _currentStatus.toError(errorMessage ?? err, stackTrace);
-    });
+    Future<T>.sync(body).then(
+      (newValue) {
+        if (generation != _futurizeGeneration || isDisposed) return;
+        if ((newValue == null || newValue._isEmpty()) && useEmpty) {
+          status = BrookStatus<T>.empty();
+        } else {
+          status = BrookStatus<T>.success(newValue);
+        }
+      },
+      onError: (Object err, StackTrace stackTrace) {
+        if (generation != _futurizeGeneration || isDisposed) return;
+        status = _currentStatus.toError(errorMessage ?? err, stackTrace);
+      },
+    );
   }
 }
 
@@ -236,13 +243,12 @@ class BrookListenable<T> extends ListNotifierSingle implements RxInterface<T> {
     Function? onError,
     void Function()? onDone,
     bool? cancelOnError,
-  }) =>
-      stream.listen(
-        onData,
-        onError: onError,
-        onDone: onDone,
-        cancelOnError: cancelOnError ?? false,
-      );
+  }) => stream.listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError ?? false,
+  );
 
   @override
   String toString() => value.toString();
@@ -319,22 +325,28 @@ extension StateExt<T> on StateMixin<T> {
     Widget? onEmpty,
     bool skipLoadingOnRefresh = true,
   }) {
-    return Observer(builder: (context) {
-      return switch (status) {
-        SuccessStatus() => widget(value),
-        LoadingStatus(hasData: true) when skipLoadingOnRefresh =>
-          widget(value),
-        LoadingStatus() =>
-          onLoading ??
-              defaultOnLoading?.call() ??
-              const Center(child: BrookLoadingIndicator()),
-        ErrorStatus() => onError != null
-            ? onError(status.errorMessage)
-            : Center(child: Text('A error occurred: ${status.errorMessage}')),
-        // Also can be widget(null); but is risky
-        EmptyStatus() => onEmpty ?? const SizedBox.shrink(),
-      };
-    });
+    return Observer(
+      builder: (context) {
+        return switch (status) {
+          SuccessStatus() => widget(value),
+          LoadingStatus(hasData: true) when skipLoadingOnRefresh => widget(
+            value,
+          ),
+          LoadingStatus() =>
+            onLoading ??
+                defaultOnLoading?.call() ??
+                const Center(child: BrookLoadingIndicator()),
+          ErrorStatus() =>
+            onError != null
+                ? onError(status.errorMessage)
+                : Center(
+                    child: Text('A error occurred: ${status.errorMessage}'),
+                  ),
+          // Also can be widget(null); but is risky
+          EmptyStatus() => onEmpty ?? const SizedBox.shrink(),
+        };
+      },
+    );
   }
 }
 
@@ -406,14 +418,10 @@ sealed class BrookStatus<T> with Equality {
 }
 
 class LoadingStatus<T> extends BrookStatus<T> {
-  const LoadingStatus()
-      : hasData = false,
-        _data = null;
+  const LoadingStatus() : hasData = false, _data = null;
 
   /// Loading again while keeping the data from before.
-  const LoadingStatus.withData(T data)
-      : hasData = true,
-        _data = data;
+  const LoadingStatus.withData(T data) : hasData = true, _data = data;
 
   @override
   final bool hasData;
@@ -441,13 +449,13 @@ class SuccessStatus<T> extends BrookStatus<T> {
 
 class ErrorStatus<T> extends BrookStatus<T> {
   const ErrorStatus(this.error, {this.stackTrace})
-      : hasData = false,
-        _data = null;
+    : hasData = false,
+      _data = null;
 
   /// Failed while keeping the data from before.
   const ErrorStatus.withData(this.error, T data, {this.stackTrace})
-      : hasData = true,
-        _data = data;
+    : hasData = true,
+      _data = data;
 
   final Object error;
   final StackTrace? stackTrace;
@@ -487,15 +495,15 @@ extension StatusDataExt<T> on BrookStatus<T> {
 
   /// The error of an [ErrorStatus], else null.
   Object? get error => switch (this) {
-        ErrorStatus(:final error) => error,
-        _ => null,
-      };
+    ErrorStatus(:final error) => error,
+    _ => null,
+  };
 
   /// The error as text ('' if not an error).
   String get errorMessage => switch (this) {
-        ErrorStatus(:final error) => error is String ? error : '$error',
-        _ => '',
-      };
+    ErrorStatus(:final error) => error is String ? error : '$error',
+    _ => '',
+  };
 }
 
 /// The spinner [StateExt.obx] shows while loading by default: an arc turning
@@ -527,7 +535,8 @@ class _BrookLoadingIndicatorState extends State<BrookLoadingIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.color ??
+    final color =
+        widget.color ??
         DefaultTextStyle.of(context).style.color ??
         const Color(0xFF808080);
     return Semantics(

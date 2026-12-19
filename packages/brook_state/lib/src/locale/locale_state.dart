@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/brook_state.dart';
 
-
 /// The app's language state: the locale, the fallback locale, the
 /// dictionaries and the text-direction rule, in one place. Plain Dart;
 /// brook_nav wires it to the app, brook_i18n translates with it (`.tr`).
@@ -134,8 +133,8 @@ extension LocalesIntl on BrookInterface {
   void Function(String key, Locale? locale)? get onMissingTranslation =>
       _host.onMissing;
   set onMissingTranslation(
-          void Function(String key, Locale? locale)? callback) =>
-      _host.onMissing = callback;
+    void Function(String key, Locale? locale)? callback,
+  ) => _host.onMissing = callback;
 
   /// Setting it updates every `Obx` that shows `.tr` text. Widgets that read
   /// `.tr` outside an `Obx` need a rebuild; `Brook.updateLocale` does that.
@@ -176,8 +175,9 @@ extension LocalesIntl on BrookInterface {
   void appendTranslations(Map<String, Map<String, String>> tr) {
     tr.forEach((key, map) {
       final existing = translations[key];
-      translations[key] =
-          existing == null ? Map.of(map) : ({...existing, ...map});
+      translations[key] = existing == null
+          ? Map.of(map)
+          : ({...existing, ...map});
     });
     _host.changed();
   }

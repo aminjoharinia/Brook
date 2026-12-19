@@ -49,8 +49,7 @@ class BrookInformationParser extends RouteInformationParser<Uri> {
     delegate?.historyStateArrived(routeInformation.state);
     final uri = routeInformation.uri;
     var location = uri.toString();
-    if (location.isEmpty ||
-        (location == '/' && redirectRootToInitialRoute)) {
+    if (location.isEmpty || (location == '/' && redirectRootToInitialRoute)) {
       location = initialRoute;
     }
     Brook.log('BrookInformationParser: route location: $location');

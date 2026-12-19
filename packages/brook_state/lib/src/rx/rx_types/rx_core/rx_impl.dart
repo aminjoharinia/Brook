@@ -21,10 +21,12 @@ mixin RxObjectMixin<T> on BrookListenable<T> {
           object is Enum) {
         return true;
       }
-      debugPrint('[Brook] $where was given the same ${object.runtimeType} '
-          'object it already holds, so nothing is notified. If it was '
-          'edited in place, give a new value instead (copyWith, patch, '
-          'setIn ...).');
+      debugPrint(
+        '[Brook] $where was given the same ${object.runtimeType} '
+        'object it already holds, so nothing is notified. If it was '
+        'edited in place, give a new value instead (copyWith, patch, '
+        'setIn ...).',
+      );
       return true;
     }());
   }
@@ -73,12 +75,14 @@ mixin RxObjectMixin<T> on BrookListenable<T> {
       throw FlutterError.fromParts(<DiagnosticsNode>[
         ErrorSummary('A $runtimeType was $what after close().'),
         ErrorDescription(
-            'Writes to a closed Rx are ignored in release builds and throw in '
-            'debug builds, so a late write is found.'),
+          'Writes to a closed Rx are ignored in release builds and throw in '
+          'debug builds, so a late write is found.',
+        ),
         ErrorHint(
-            'Usually a callback (a Future, a stream, a timer) outlived the '
-            'widget or controller that closed this Rx. Cancel it in '
-            'onClose / dispose, or check `isDisposed` before writing.'),
+          'Usually a callback (a Future, a stream, a timer) outlived the '
+          'widget or controller that closed this Rx. Cancel it in '
+          'onClose / dispose, or check `isDisposed` before writing.',
+        ),
       ]);
     }());
     return true;
@@ -93,10 +97,12 @@ mixin RxObjectMixin<T> on BrookListenable<T> {
     if (current == val) {
       assert(() {
         if (identical(current, val) && (val is Map || val is Iterable)) {
-          debugPrint('[Brook] An Rx was given the same ${val.runtimeType} '
-              'object it already holds, so it does not notify. If that '
-              'object was edited in place, write a copy instead (mapWith / '
-              'listWith / setIn ...).');
+          debugPrint(
+            '[Brook] An Rx was given the same ${val.runtimeType} '
+            'object it already holds, so it does not notify. If that '
+            'object was edited in place, write a copy instead (mapWith / '
+            'listWith / setIn ...).',
+          );
         }
         return true;
       }());
@@ -115,8 +121,12 @@ mixin RxObjectMixin<T> on BrookListenable<T> {
   /// Only this subscription gets the current value; other listeners of this
   /// Rx do not see it again. (Before, the current value was added to the
   /// shared stream, so every `ever` / `listen` fired once more.)
-  StreamSubscription<T> listenAndPump(void Function(T event) onData,
-      {Function? onError, void Function()? onDone, bool? cancelOnError}) {
+  StreamSubscription<T> listenAndPump(
+    void Function(T event) onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) {
     final current = peek;
     return Stream<T>.multi((controller) {
       controller.add(current);

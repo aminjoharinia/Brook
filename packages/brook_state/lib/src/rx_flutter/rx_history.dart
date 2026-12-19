@@ -66,14 +66,14 @@ class RxHistory extends ListNotifierSingle {
   }) : assert(limit > 0, 'limit must be at least 1') {
     for (final rx in sources) {
       if (_tracks.any((t) => identical(t.rx, rx))) continue;
-      final track =
-          _Track(rx, coalesce: coalesce.any((c) => identical(c, rx)));
+      final track = _Track(rx, coalesce: coalesce.any((c) => identical(c, rx)));
       _tracks.add(track);
       track.stop = rx.addListener(() => _changed(track));
     }
     assert(
-        coalesce.every((c) => _tracks.any((t) => identical(t.rx, c))),
-        'every Rx in coalesce must also be one of the sources');
+      coalesce.every((c) => _tracks.any((t) => identical(t.rx, c))),
+      'every Rx in coalesce must also be one of the sources',
+    );
     ReactiveOwner.register(() {
       if (!isDisposed) dispose();
     });
@@ -111,7 +111,7 @@ class RxHistory extends ListNotifierSingle {
   /// Use it rather than wrapping [undo] in a method of your own: then
   /// `onPressed: history.undo` (and a keyboard shortcut) still does it all.
   final FutureOr<void> Function(List<BrookListenable<Object?>> changed)?
-      onRestore;
+  onRestore;
 
   /// The pause that ends a step of a coalesced source (see [coalesce]).
   ///
@@ -324,20 +324,27 @@ class RxHistory extends ListNotifierSingle {
       _settled = Completer<void>();
       notifyChange();
     }
-    work.then<void>((_) {}, onError: (Object error, StackTrace stack) {
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: error,
-        stack: stack,
-        library: 'brook_state',
-        context: ErrorDescription('in RxHistory.onRestore'),
-      ));
-    }).whenComplete(() {
-      if (--_pendingRestores > 0) return;
-      final settled = _settled;
-      _settled = null;
-      if (!isDisposed) notifyChange();
-      settled?.complete();
-    });
+    work
+        .then<void>(
+          (_) {},
+          onError: (Object error, StackTrace stack) {
+            FlutterError.reportError(
+              FlutterErrorDetails(
+                exception: error,
+                stack: stack,
+                library: 'brook_state',
+                context: ErrorDescription('in RxHistory.onRestore'),
+              ),
+            );
+          },
+        )
+        .whenComplete(() {
+          if (--_pendingRestores > 0) return;
+          final settled = _settled;
+          _settled = null;
+          if (!isDisposed) notifyChange();
+          settled?.complete();
+        });
   }
 
   /// Runs [action] and records what it changes, `await`s included, as one
@@ -374,8 +381,10 @@ class RxHistory extends ListNotifierSingle {
   /// - [undo] or [redo] while a group runs ends its step first (the user
   ///   undoes what it did so far); what the group changes afterwards is a
   ///   new step.
-  Future<T> group<T>(FutureOr<T> Function() action,
-      {bool undoOnError = false}) async {
+  Future<T> group<T>(
+    FutureOr<T> Function() action, {
+    bool undoOnError = false,
+  }) async {
     if (_disposedCall('group')) return action();
     if (_groups == 0) {
       _close();
@@ -565,8 +574,9 @@ class RxHistory extends ListNotifierSingle {
     // Ended inside a group (by undo / redo): the group's later changes
     // make a new step.
     if (identical(step, _groupStep)) _groupStep = null;
-    final unchanged = step.before.entries
-        .every((e) => _sameValue(e.value, e.key.value));
+    final unchanged = step.before.entries.every(
+      (e) => _sameValue(e.value, e.key.value),
+    );
     if (unchanged && _undo.isNotEmpty && identical(_undo.last, step)) {
       _undo.removeLast();
       notifyChange();
@@ -613,9 +623,9 @@ class RxHistory extends ListNotifierSingle {
 /// One source of an [RxHistory].
 final class _Track {
   _Track(this.rx, {required this.coalesce})
-      // ignore: invalid_use_of_protected_member
-      : value = rx.copyValue(rx.peek),
-        version = rx.reactiveVersion;
+    // ignore: invalid_use_of_protected_member
+    : value = rx.copyValue(rx.peek),
+      version = rx.reactiveVersion;
 
   final BrookListenable<Object?> rx;
 
@@ -668,9 +678,10 @@ extension RxWithHistory<T> on BrookListenable<T> {
     int limit = 100,
     bool coalesce = false,
     Duration coalesceWithin = const Duration(milliseconds: 500),
-  }) =>
-      RxHistory([this],
-          limit: limit,
-          coalesce: [if (coalesce) this],
-          coalesceWithin: coalesceWithin);
+  }) => RxHistory(
+    [this],
+    limit: limit,
+    coalesce: [if (coalesce) this],
+    coalesceWithin: coalesceWithin,
+  );
 }

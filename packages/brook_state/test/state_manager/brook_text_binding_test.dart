@@ -77,12 +77,17 @@ void main() {
   test('format / parse: text that means the value is left alone', () {
     final price = 1000.obs;
     final field = TextEditingController();
-    final binding = price.bindText(field,
-        format: (n) => _amount(n), parse: (t) => _parseAmount(t).toInt());
+    final binding = price.bindText(
+      field,
+      format: (n) => _amount(n),
+      parse: (t) => _parseAmount(t).toInt(),
+    );
     expect(field.text, '1,000');
 
     field.value = const TextEditingValue(
-        text: '1000', selection: TextSelection.collapsed(offset: 2));
+      text: '1000',
+      selection: TextSelection.collapsed(offset: 2),
+    );
     expect(field.text, '1000', reason: 'means 1000 already: not rewritten');
     expect(field.selection.baseOffset, 2, reason: 'cursor kept');
 
@@ -139,16 +144,19 @@ void main() {
   });
 
   group('bindRowText', () {
-    TextBinding<num> qtyOf(RxList<_Row> rows, String id, TextEditingController field) =>
-        rows.bindRowText<String, num>(
-          field,
-          key: id,
-          keyOf: (r) => r.id,
-          read: (r) => r.qty,
-          update: (r, qty) => r.copyWith(qty: qty),
-          format: _amount,
-          parse: _parseAmount,
-        );
+    TextBinding<num> qtyOf(
+      RxList<_Row> rows,
+      String id,
+      TextEditingController field,
+    ) => rows.bindRowText<String, num>(
+      field,
+      key: id,
+      keyOf: (r) => r.id,
+      read: (r) => r.qty,
+      update: (r, qty) => r.copyWith(qty: qty),
+      format: _amount,
+      parse: _parseAmount,
+    );
 
     test('follows its row when rows above it come and go', () async {
       final rows = <_Row>[const _Row(1, id: 'a'), const _Row(2, id: 'b')].obs;
@@ -167,25 +175,28 @@ void main() {
       binding.dispose();
     });
 
-    test('a removed row is left alone; undone back, it shows its value', () async {
-      final rows = <_Row>[const _Row(1, id: 'a'), const _Row(2, id: 'b')].obs;
-      final history = rows.withHistory();
-      final field = TextEditingController();
-      final binding = qtyOf(rows, 'b', field);
-      field.text = '7';
-      await endStep();
-      rows.removeAt(1);
-      await endStep();
+    test(
+      'a removed row is left alone; undone back, it shows its value',
+      () async {
+        final rows = <_Row>[const _Row(1, id: 'a'), const _Row(2, id: 'b')].obs;
+        final history = rows.withHistory();
+        final field = TextEditingController();
+        final binding = qtyOf(rows, 'b', field);
+        field.text = '7';
+        await endStep();
+        rows.removeAt(1);
+        await endStep();
 
-      field.text = '8'; // typing in a field whose row is gone
-      expect(rows.map((r) => r.qty), [1], reason: 'nothing written');
+        field.text = '8'; // typing in a field whose row is gone
+        expect(rows.map((r) => r.qty), [1], reason: 'nothing written');
 
-      history.undo(); // the row is back, with 7
-      expect(field.text, '7');
-      history.undo(); // before typing 7
-      expect(field.text, '2');
-      binding.dispose();
-    });
+        history.undo(); // the row is back, with 7
+        expect(field.text, '7');
+        history.undo(); // before typing 7
+        expect(field.text, '2');
+        binding.dispose();
+      },
+    );
 
     test('an edit of another row leaves this field\'s text alone', () async {
       final rows = <_Row>[const _Row(1, id: 'a'), const _Row(2, id: 'b')].obs;
@@ -201,8 +212,12 @@ void main() {
       final rows = <_Row>[const _Row(1, id: 'a', name: 'tea')].obs;
       final history = rows.withHistory();
       final field = TextEditingController();
-      final binding = rows.bindRowText<String, String>(field,
-          key: 'a', keyOf: (r) => r.id, read: (r) => r.name);
+      final binding = rows.bindRowText<String, String>(
+        field,
+        key: 'a',
+        keyOf: (r) => r.id,
+        read: (r) => r.name,
+      );
       expect(field.text, 'tea');
       field.text = 'mi'; // a search, typed: written nowhere
       expect(rows[0].name, 'tea');
@@ -222,14 +237,16 @@ void main() {
       var reads = 0;
       final bindings = [
         for (var i = 0; i < 50; i++)
-          rows.bindRowText<String, num>(TextEditingController(),
-              key: 'r$i',
-              keyOf: (r) => r.id,
-              read: (r) {
-                reads++;
-                return r.qty;
-              },
-              parse: num.parse),
+          rows.bindRowText<String, num>(
+            TextEditingController(),
+            key: 'r$i',
+            keyOf: (r) => r.id,
+            read: (r) {
+              reads++;
+              return r.qty;
+            },
+            parse: num.parse,
+          ),
       ];
       reads = 0;
       rows[20] = rows.peek[20].copyWith(qty: 99);
@@ -313,11 +330,13 @@ void main() {
       final rows = <_Row>[const _Row(1, id: 'a')].obs;
       final RxList<Object> view = rows;
       final shown = TextEditingController(), field = TextEditingController();
-      final one = view.bindRowText<String, num>(shown,
-          key: 'a',
-          keyOf: (r) => (r as _Row).id,
-          read: (r) => (r as _Row).qty,
-          parse: num.parse);
+      final one = view.bindRowText<String, num>(
+        shown,
+        key: 'a',
+        keyOf: (r) => (r as _Row).id,
+        read: (r) => (r as _Row).qty,
+        parse: num.parse,
+      );
       final two = qtyOf(rows, 'a', field);
       field.text = '5';
       expect(shown.text, '5');
@@ -329,12 +348,14 @@ void main() {
       final rows = <_Row>[const _Row(1, id: 'a')].obs;
       final field = TextEditingController();
       final seen = <(String, num)>[];
-      final binding = rows.bindRowText<String, num>(field,
-          key: 'a',
-          keyOf: (r) => r.id,
-          read: (r) => r.qty,
-          write: (r, qty) => seen.add((r.id, qty)),
-          parse: num.parse);
+      final binding = rows.bindRowText<String, num>(
+        field,
+        key: 'a',
+        keyOf: (r) => r.id,
+        read: (r) => r.qty,
+        write: (r, qty) => seen.add((r.id, qty)),
+        parse: num.parse,
+      );
       field.text = '3';
       expect(seen, [('a', 3)]);
       expect(rows[0].qty, 1, reason: 'not stored by the binding');
@@ -346,13 +367,15 @@ void main() {
     final price = Rx<num>(10);
     final other = 0.obs;
     final field = TextEditingController();
-    final binding = TextBinding<num>(field,
-        read: () {
-          other.value; // also read: a change of it runs the binding
-          return price.value;
-        },
-        write: (p) => price.value = p,
-        parse: _parseAmount);
+    final binding = TextBinding<num>(
+      field,
+      read: () {
+        other.value; // also read: a change of it runs the binding
+        return price.value;
+      },
+      write: (p) => price.value = p,
+      parse: _parseAmount,
+    );
     field.text = '1,0x'; // not a value
     other.value = 1;
     expect(field.text, '1,0x', reason: 'the price did not change');

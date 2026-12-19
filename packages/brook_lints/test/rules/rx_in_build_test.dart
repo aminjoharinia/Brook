@@ -31,7 +31,8 @@ final shared = 0.obs;
 ''';
 
   /// A StatelessWidget whose build body is [body] (statements).
-  String build(String body) => '''
+  String build(String body) =>
+      '''
 $_imports
 class W extends StatelessWidget {
   @override
@@ -51,8 +52,10 @@ $body
     final rows = <String>[].obs;
     return Text('\${count.value}');
 ''');
-    await assertDiagnostics(
-        source, [at(source, '0.obs'), at(source, '<String>[].obs')]);
+    await assertDiagnostics(source, [
+      at(source, '0.obs'),
+      at(source, '<String>[].obs'),
+    ]);
   }
 
   Future<void> test_constructorsAndFunctions() async {
@@ -92,7 +95,8 @@ $body
   }
 
   Future<void> test_later() async {
-    await assertNoDiagnostics(build('''
+    await assertNoDiagnostics(
+      build('''
     void local() {
       final a = 1.obs;
     }
@@ -102,7 +106,8 @@ $body
       },
       child: ObxValue((RxInt v) => Text(''), 3.obs),
     );
-'''));
+'''),
+    );
   }
 
   Future<void> test_cachedAndOutside() async {
@@ -136,7 +141,8 @@ class C extends BrookController {
   }
 
   Future<void> test_stateBuild() async {
-    final source = '''
+    final source =
+        '''
 $_imports
 class Page extends StatefulWidget {}
 

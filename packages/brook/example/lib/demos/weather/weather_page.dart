@@ -85,14 +85,11 @@ class WeatherPage extends StatelessWidget {
                   success: (f) => Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        switch (f.condition) {
-                          'sunny' => '☀️',
-                          'cloudy' => '☁️',
-                          _ => '🌧️',
-                        },
-                        style: const TextStyle(fontSize: 72),
-                      ),
+                      Text(switch (f.condition) {
+                        'sunny' => '☀️',
+                        'cloudy' => '☁️',
+                        _ => '🌧️',
+                      }, style: const TextStyle(fontSize: 72)),
                       Text(
                         '${f.celsius}°C'.localDigits(),
                         style: text.displayMedium,

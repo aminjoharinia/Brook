@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/brook_state.dart';
 
-
 class _ReadyController extends BrookController {
   int ready = 0;
   @override
@@ -27,21 +26,26 @@ void main() {
   tearDown(Brook.resetInstance);
 
   group('Obx', () {
-    testWidgets('an Rx change in the frame that unmounts it does not assert',
-        (tester) async {
+    testWidgets('an Rx change in the frame that unmounts it does not assert', (
+      tester,
+    ) async {
       final rx = 0.obs;
-      await tester.pumpWidget(Obx(() => Text('${rx.value}',
-          textDirection: TextDirection.ltr)));
+      await tester.pumpWidget(
+        Obx(() => Text('${rx.value}', textDirection: TextDirection.ltr)),
+      );
       // Replaces the Obx; the change is made in the same frame, before the
       // Obx is unmounted, so its rebuild microtask runs after unmount.
-      await tester.pumpWidget(Builder(builder: (_) {
-        rx.value++;
-        return const SizedBox();
-      }));
+      await tester.pumpWidget(
+        Builder(
+          builder: (_) {
+            rx.value++;
+            return const SizedBox();
+          },
+        ),
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
     });
-
   });
 
   group('Rx', () {
@@ -113,8 +117,11 @@ void main() {
     test('debounce dropped on dispose does not run', () async {
       final rx = 0.obs;
       var calls = 0;
-      final w = debounce(rx, (_) => calls++,
-          time: const Duration(milliseconds: 20));
+      final w = debounce(
+        rx,
+        (_) => calls++,
+        time: const Duration(milliseconds: 20),
+      );
       rx.value = 1;
       await Future<void>.delayed(Duration.zero);
       w.dispose();
@@ -125,8 +132,11 @@ void main() {
     test('interval dropped on dispose does not run', () async {
       final rx = 0.obs;
       var calls = 0;
-      final w = interval(rx, (_) => calls++,
-          time: const Duration(milliseconds: 20));
+      final w = interval(
+        rx,
+        (_) => calls++,
+        time: const Duration(milliseconds: 20),
+      );
       rx.value = 1;
       await Future<void>.delayed(Duration.zero);
       w.dispose();
@@ -176,8 +186,7 @@ void main() {
   });
 
   group('Computed', () {
-    test('a throwing compute does not skip the source\'s other listeners',
-        () {
+    test('a throwing compute does not skip the source\'s other listeners', () {
       final src = 0.obs;
       final c = Computed(() {
         if (src.value == 1) throw StateError('bad');
@@ -215,8 +224,9 @@ void main() {
   });
 
   group('lifecycle', () {
-    testWidgets('onReady is skipped when deleted before the frame',
-        (tester) async {
+    testWidgets('onReady is skipped when deleted before the frame', (
+      tester,
+    ) async {
       final ready = Dep(() => _ReadyController());
       final c = ready();
       ready.delete();
@@ -252,8 +262,11 @@ void main() {
       // ignore: unrelated_type_equality_checks
       expect(count == 3, isTrue);
       expect(count == 4.obs, isFalse);
-      expect(<int>[1].obs == <int>[1].obs, isFalse,
-          reason: 'two lists compare by identity, as before');
+      expect(
+        <int>[1].obs == <int>[1].obs,
+        isFalse,
+        reason: 'two lists compare by identity, as before',
+      );
     });
   });
 }

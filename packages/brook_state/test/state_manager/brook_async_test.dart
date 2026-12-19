@@ -8,12 +8,12 @@ class _Rooms extends BrookController with StateMixin<List<String>> {}
 
 /// Exhaustive: adding a case to BrookStatus would make this a compile error.
 String describe(BrookStatus<int> status) => switch (status) {
-      SuccessStatus(:final data) => 'success $data',
-      LoadingStatus(isRefreshing: true, :final data) => 'refreshing $data',
-      LoadingStatus() => 'loading',
-      ErrorStatus(:final error, :final data) => 'error $error ($data)',
-      EmptyStatus() => 'empty',
-    };
+  SuccessStatus(:final data) => 'success $data',
+  LoadingStatus(isRefreshing: true, :final data) => 'refreshing $data',
+  LoadingStatus() => 'loading',
+  ErrorStatus(:final error, :final data) => 'error $error ($data)',
+  EmptyStatus() => 'empty',
+};
 
 void main() {
   group('BrookStatus', () {
@@ -40,8 +40,10 @@ void main() {
 
     test('equality includes the carried data', () {
       expect(const LoadingStatus<int>(), const LoadingStatus<int>());
-      expect(const LoadingStatus<int>.withData(1),
-          isNot(const LoadingStatus<int>()));
+      expect(
+        const LoadingStatus<int>.withData(1),
+        isNot(const LoadingStatus<int>()),
+      );
       expect(const ErrorStatus<int>('x'), const ErrorStatus<int>('x'));
     });
 
@@ -64,13 +66,15 @@ void main() {
       expect(c.status.data, ['kitchen']);
     });
 
-    testWidgets('obx keeps showing the data while refreshing',
-        (tester) async {
+    testWidgets('obx keeps showing the data while refreshing', (tester) async {
       final c = _Rooms();
       Widget app({bool skip = true}) => MaterialApp(
-            home: c.obx((rooms) => Text(rooms.join(',')),
-                onLoading: const Text('spinner'), skipLoadingOnRefresh: skip),
-          );
+        home: c.obx(
+          (rooms) => Text(rooms.join(',')),
+          onLoading: const Text('spinner'),
+          skipLoadingOnRefresh: skip,
+        ),
+      );
       await tester.pumpWidget(app());
       expect(find.text('spinner'), findsOneWidget, reason: 'no data yet');
 
@@ -84,8 +88,7 @@ void main() {
       expect(find.text('spinner'), findsOneWidget);
     });
 
-    test('futurize keeps data on reload and records the stack trace',
-        () async {
+    test('futurize keeps data on reload and records the stack trace', () async {
       final c = _Rooms();
       c.futurize(() async => ['a']);
       await Future<void>.delayed(Duration.zero);
@@ -117,21 +120,27 @@ void main() {
   group('obx loading', () {
     tearDown(() => StateExt.defaultOnLoading = null);
 
-    testWidgets('default: the widgets-only spinner, in the text color',
-        (tester) async {
+    testWidgets('default: the widgets-only spinner, in the text color', (
+      tester,
+    ) async {
       final c = _Rooms();
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: DefaultTextStyle(
-          style: const TextStyle(color: Color(0xFF112233)),
-          child: c.obx((rooms) => Text(rooms.join(','))),
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: DefaultTextStyle(
+            style: const TextStyle(color: Color(0xFF112233)),
+            child: c.obx((rooms) => Text(rooms.join(','))),
+          ),
         ),
-      ));
+      );
       expect(find.byType(BrookLoadingIndicator), findsOneWidget);
       expect(find.bySemanticsLabel('Loading'), findsOneWidget);
-      final paint = tester.widget<CustomPaint>(find.descendant(
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(
           of: find.byType(BrookLoadingIndicator),
-          matching: find.byType(CustomPaint)));
+          matching: find.byType(CustomPaint),
+        ),
+      );
       expect((paint.painter as dynamic).color, const Color(0xFF112233));
 
       c.setSuccess(['a']);
@@ -140,17 +149,24 @@ void main() {
       expect(find.text('a'), findsOneWidget);
     });
 
-    testWidgets('defaultOnLoading replaces it app-wide; onLoading wins',
-        (tester) async {
+    testWidgets('defaultOnLoading replaces it app-wide; onLoading wins', (
+      tester,
+    ) async {
       StateExt.defaultOnLoading = () => const Text('app spinner');
       final c = _Rooms();
-      await tester.pumpWidget(MaterialApp(
-        home: Column(children: [
-          c.obx((rooms) => Text(rooms.join(','))),
-          c.obx((rooms) => Text(rooms.join(',')),
-              onLoading: const Text('own spinner')),
-        ]),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Column(
+            children: [
+              c.obx((rooms) => Text(rooms.join(','))),
+              c.obx(
+                (rooms) => Text(rooms.join(',')),
+                onLoading: const Text('own spinner'),
+              ),
+            ],
+          ),
+        ),
+      );
       expect(find.text('app spinner'), findsOneWidget);
       expect(find.text('own spinner'), findsOneWidget);
       expect(find.byType(BrookLoadingIndicator), findsNothing);
@@ -192,8 +208,11 @@ void main() {
       await latest;
       expect(cmd.value.data, 'new');
       gates[0].complete('old');
-      expect(await old, const SuccessStatus('old'),
-          reason: 'the caller still gets its own result');
+      expect(
+        await old,
+        const SuccessStatus('old'),
+        reason: 'the caller still gets its own result',
+      );
       expect(cmd.value.data, 'new', reason: 'but the status ignores it');
     });
 
@@ -218,8 +237,10 @@ void main() {
     test('concurrent: all at once, settles when all are done', () async {
       final gates = [Completer<int>(), Completer<int>()];
       var i = 0;
-      final cmd =
-          RxCommand(() => gates[i++].future, mode: CommandMode.concurrent);
+      final cmd = RxCommand(
+        () => gates[i++].future,
+        mode: CommandMode.concurrent,
+      );
       cmd.run();
       cmd.run();
       gates[0].complete(1);

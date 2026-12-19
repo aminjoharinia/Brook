@@ -54,7 +54,10 @@ class DependencyEntry<S> {
       // Untracked: what the constructor reads is not read by the `Obx` or
       // `Computed` that happens to make it first (nor is what onInit and
       // onClose read, below).
-      final built = BrookScope._making(() => scope.run(builder!), (built) => built);
+      final built = BrookScope._making(
+        () => scope.run(builder!),
+        (built) => built,
+      );
       _instance = built;
       _created = true;
       BrookScope._start(built);

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:brook_state/brook_state.dart';
+
 import '../routing/brook_page.dart';
 import '../transitions/transition.dart';
 
@@ -24,10 +25,7 @@ import '../transitions/transition.dart';
 ///
 /// another pop will change the stack to:
 /// 1) /home
-enum PopMode {
-  history,
-  page,
-}
+enum PopMode { history, page }
 
 /// Enables the user to customize the behavior when pushing multiple routes that
 /// shouldn't be duplicates

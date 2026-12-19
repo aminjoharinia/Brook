@@ -32,6 +32,7 @@ class BrookApp extends StatelessWidget {
   final Color? color;
   final Map<String, Map<String, String>>? translationsKeys;
   final Translations? translations;
+
   /// The app's text direction, fixed. Wins over [directionFor].
   ///
   /// The language never sets the direction by itself: without this and
@@ -164,6 +165,7 @@ class BrookApp extends StatelessWidget {
 
   const BrookApp.router({
     super.key,
+
     /// Where the app opens when started at `/`, even when `/` is a page.
     this.initialRoute,
     this.routeInformationProvider,
@@ -268,47 +270,50 @@ class BrookApp extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final controller = BrookRoot.of(context);
-          return Obx(() => MaterialApp.router(
-            routerDelegate: controller.config.routerDelegate,
-            routeInformationParser: controller.config.routeInformationParser,
-            backButtonDispatcher: backButtonDispatcher,
-            routeInformationProvider: routeInformationProvider,
-            routerConfig: routerConfig,
-            key: controller.config.unikey,
-            builder: (context, child) => BrookRootDirection(
-              child: builder == null
-                  ? (child ?? const Material())
-                  : builder!(context, child ?? const Material()),
+          return Obx(
+            () => MaterialApp.router(
+              routerDelegate: controller.config.routerDelegate,
+              routeInformationParser: controller.config.routeInformationParser,
+              backButtonDispatcher: backButtonDispatcher,
+              routeInformationProvider: routeInformationProvider,
+              routerConfig: routerConfig,
+              key: controller.config.unikey,
+              builder: (context, child) => BrookRootDirection(
+                child: builder == null
+                    ? (child ?? const Material())
+                    : builder!(context, child ?? const Material()),
+              ),
+              title: title,
+              onGenerateTitle: onGenerateTitle,
+              color: color,
+              theme: controller.config.theme ?? ThemeData.fallback(),
+              darkTheme:
+                  controller.config.darkTheme ??
+                  controller.config.theme ??
+                  ThemeData.fallback(),
+              themeMode: controller.config.themeMode,
+              locale: brookAppLocale(
+                locale,
+                supportedLocales,
+                appResolves:
+                    localeResolutionCallback != null ||
+                    localeListResolutionCallback != null,
+              ),
+              scaffoldMessengerKey: controller.config.scaffoldMessengerKey,
+              localizationsDelegates: localizationsDelegates,
+              localeListResolutionCallback: localeListResolutionCallback,
+              localeResolutionCallback: localeResolutionCallback,
+              supportedLocales: supportedLocales,
+              debugShowMaterialGrid: debugShowMaterialGrid,
+              showPerformanceOverlay: showPerformanceOverlay,
+              checkerboardRasterCacheImages: checkerboardRasterCacheImages,
+              checkerboardOffscreenLayers: checkerboardOffscreenLayers,
+              showSemanticsDebugger: showSemanticsDebugger,
+              debugShowCheckedModeBanner: debugShowCheckedModeBanner,
+              shortcuts: shortcuts,
+              scrollBehavior: scrollBehavior,
             ),
-            title: title,
-            onGenerateTitle: onGenerateTitle,
-            color: color,
-            theme: controller.config.theme ?? ThemeData.fallback(),
-            darkTheme:
-                controller.config.darkTheme ??
-                controller.config.theme ??
-                ThemeData.fallback(),
-            themeMode: controller.config.themeMode,
-            locale: brookAppLocale(
-            locale,
-            supportedLocales,
-            appResolves: localeResolutionCallback != null ||
-                localeListResolutionCallback != null,
-          ),
-            scaffoldMessengerKey: controller.config.scaffoldMessengerKey,
-            localizationsDelegates: localizationsDelegates,
-            localeListResolutionCallback: localeListResolutionCallback,
-            localeResolutionCallback: localeResolutionCallback,
-            supportedLocales: supportedLocales,
-            debugShowMaterialGrid: debugShowMaterialGrid,
-            showPerformanceOverlay: showPerformanceOverlay,
-            checkerboardRasterCacheImages: checkerboardRasterCacheImages,
-            checkerboardOffscreenLayers: checkerboardOffscreenLayers,
-            showSemanticsDebugger: showSemanticsDebugger,
-            debugShowCheckedModeBanner: debugShowCheckedModeBanner,
-            shortcuts: shortcuts,
-            scrollBehavior: scrollBehavior,
-          ));
+          );
         },
       ),
     );

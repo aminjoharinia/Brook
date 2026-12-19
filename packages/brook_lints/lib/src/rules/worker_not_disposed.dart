@@ -37,22 +37,24 @@ class WorkerNotDisposed extends AnalysisRule {
   );
 
   WorkerNotDisposed()
-      : super(
-          name: 'brook_worker_not_disposed',
-          description:
-              'Reports a field of a State or a Brook controller / service '
-              'that holds a Worker, Workers or Effect (or a collection of '
-              'them) that nothing in the class disposes. Workers created in '
-              "a controller's onInit / onReady, or passed to own(), are "
-              'disposed with the controller.',
-        );
+    : super(
+        name: 'brook_worker_not_disposed',
+        description:
+            'Reports a field of a State or a Brook controller / service '
+            'that holds a Worker, Workers or Effect (or a collection of '
+            'them) that nothing in the class disposes. Workers created in '
+            "a controller's onInit / onReady, or passed to own(), are "
+            'disposed with the controller.',
+      );
 
   @override
   LintCode get diagnosticCode => code;
 
   @override
   void registerNodeProcessors(
-      RuleVisitorRegistry registry, RuleContext context) {
+    RuleVisitorRegistry registry,
+    RuleContext context,
+  ) {
     registry.addClassDeclaration(this, _Visitor(this));
   }
 }
@@ -125,7 +127,8 @@ class _Visitor extends SimpleAstVisitor<void> {
     for (final MapEntry(key: field, value: (declaration, kind))
         in fields.entries) {
       final initializer = declaration.initializer;
-      final createdByInitializer = initializer != null &&
+      final createdByInitializer =
+          initializer != null &&
           !_isEmptyStart(initializer) &&
           !_isOwnCall(initializer);
       if (!createdByInitializer && !uses.unownedWrites.contains(field)) {
@@ -134,12 +137,15 @@ class _Visitor extends SimpleAstVisitor<void> {
       if (uses.disposed.contains(field) || uses.escaped.contains(field)) {
         continue;
       }
-      rule.reportAtToken(declaration.name, arguments: [
-        declaration.name.lexeme,
-        kind == WorkerField.one ? 'a worker that is' : 'workers that are',
-        holder.label,
-        holder.disposeMethod,
-      ]);
+      rule.reportAtToken(
+        declaration.name,
+        arguments: [
+          declaration.name.lexeme,
+          kind == WorkerField.one ? 'a worker that is' : 'workers that are',
+          holder.label,
+          holder.disposeMethod,
+        ],
+      );
     }
   }
 }
@@ -147,11 +153,11 @@ class _Visitor extends SimpleAstVisitor<void> {
 /// `null`, `[]`, `{}`, `<Worker>[]`, `List.empty()` …: nothing to dispose
 /// yet.
 bool _isEmptyStart(Expression e) => switch (e) {
-      NullLiteral() => true,
-      ListLiteral(:final elements) => elements.isEmpty,
-      SetOrMapLiteral(:final elements) => elements.isEmpty,
-      _ => false,
-    };
+  NullLiteral() => true,
+  ListLiteral(:final elements) => elements.isEmpty,
+  SetOrMapLiteral(:final elements) => elements.isEmpty,
+  _ => false,
+};
 
 bool _isOwnCall(Expression e) =>
     e is MethodInvocation && e.methodName.name == 'own';
@@ -231,7 +237,8 @@ class _FieldUses extends RecursiveAstVisitor<void> {
       final e => e,
     };
     final lhs = node.leftHandSide;
-    final onThis = lhs is SimpleIdentifier ||
+    final onThis =
+        lhs is SimpleIdentifier ||
         (lhs is PropertyAccess && lhs.target is ThisExpression);
     final field = onThis && fields.contains(written)
         ? written as FieldElement
@@ -347,11 +354,11 @@ class DisposeWorkerField extends ResolvedCorrectionProducer {
     final nullable = field.type.nullabilitySuffix == NullabilitySuffix.question;
     final statement = switch (kind) {
       WorkerField.one => '$_name${nullable ? '?' : ''}.dispose();',
-      WorkerField.many when nullable =>
-        '$_name?.forEach((w) => w.dispose());',
-      WorkerField.many => 'for (final w in $_name) {\n'
-          '{indent}  w.dispose();\n'
-          '{indent}}',
+      WorkerField.many when nullable => '$_name?.forEach((w) => w.dispose());',
+      WorkerField.many =>
+        'for (final w in $_name) {\n'
+            '{indent}  w.dispose();\n'
+            '{indent}}',
     };
 
     final content = unitResult.content;
@@ -384,16 +391,21 @@ class DisposeWorkerField extends ResolvedCorrectionProducer {
         if (superCall != null) {
           final indent = indentAt(superCall.offset);
           builder.addSimpleInsertion(
-              superCall.offset,
-              '${statement.replaceAll('{indent}', indent)}\n$indent');
+            superCall.offset,
+            '${statement.replaceAll('{indent}', indent)}\n$indent',
+          );
         } else if (statements.isEmpty) {
           final indent = '$memberIndent  ';
-          builder.addSimpleInsertion(body.block.leftBracket.end,
-              '\n$indent${statement.replaceAll('{indent}', indent)}\n$memberIndent');
+          builder.addSimpleInsertion(
+            body.block.leftBracket.end,
+            '\n$indent${statement.replaceAll('{indent}', indent)}\n$memberIndent',
+          );
         } else {
           final indent = indentAt(statements.last.offset);
-          builder.addSimpleInsertion(statements.last.end,
-              '\n$indent${statement.replaceAll('{indent}', indent)}');
+          builder.addSimpleInsertion(
+            statements.last.end,
+            '\n$indent${statement.replaceAll('{indent}', indent)}',
+          );
         }
       } else if (method == null) {
         final indent = '$memberIndent  ';
@@ -402,20 +414,21 @@ class DisposeWorkerField extends ResolvedCorrectionProducer {
             : null;
         if (close == null) return;
         builder.addSimpleInsertion(
-            close,
-            '\n$memberIndent@override\n'
-            '${memberIndent}void $_method() {\n'
-            '$indent${statement.replaceAll('{indent}', indent)}\n'
-            '${indent}super.$_method();\n'
-            '$memberIndent}\n');
+          close,
+          '\n$memberIndent@override\n'
+          '${memberIndent}void $_method() {\n'
+          '$indent${statement.replaceAll('{indent}', indent)}\n'
+          '${indent}super.$_method();\n'
+          '$memberIndent}\n',
+        );
       }
     });
   }
 }
 
-bool Function(Statement) _isSuperCall(String method) => (s) =>
-    s is ExpressionStatement &&
-    s.expression is MethodInvocation &&
-    (s.expression as MethodInvocation).target is SuperExpression &&
-    (s.expression as MethodInvocation).methodName.name == method;
-
+bool Function(Statement) _isSuperCall(String method) =>
+    (s) =>
+        s is ExpressionStatement &&
+        s.expression is MethodInvocation &&
+        (s.expression as MethodInvocation).target is SuperExpression &&
+        (s.expression as MethodInvocation).methodName.name == method;

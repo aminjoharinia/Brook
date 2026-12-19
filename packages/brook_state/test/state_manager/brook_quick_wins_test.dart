@@ -62,21 +62,23 @@ void main() {
   });
 
   group('listeners', () {
-    test('a value with no listener allocates none and still notifies later',
-        () {
-      final rx = 0.obs;
-      rx.value = 1; // nothing listens: nothing to call
-      expect(rx.listenersLength, 0);
-      var calls = 0;
-      final remove = rx.addListener(() => calls++);
-      rx.value = 2;
-      expect(calls, 1);
-      remove();
-      remove(); // a second remove is harmless
-      expect(rx.listenersLength, 0);
-      rx.close();
-      expect(rx.isDisposed, isTrue);
-    });
+    test(
+      'a value with no listener allocates none and still notifies later',
+      () {
+        final rx = 0.obs;
+        rx.value = 1; // nothing listens: nothing to call
+        expect(rx.listenersLength, 0);
+        var calls = 0;
+        final remove = rx.addListener(() => calls++);
+        rx.value = 2;
+        expect(calls, 1);
+        remove();
+        remove(); // a second remove is harmless
+        expect(rx.listenersLength, 0);
+        rx.close();
+        expect(rx.isDisposed, isTrue);
+      },
+    );
 
     test('removeListener with a tear-off made again still removes it', () {
       final rx = 0.obs;
@@ -92,7 +94,7 @@ void main() {
       final rx = 0.obs;
       final calls = List<int>.filled(50, 0);
       final removers = [
-        for (var i = 0; i < 50; i++) rx.addListener(() => calls[i]++)
+        for (var i = 0; i < 50; i++) rx.addListener(() => calls[i]++),
       ];
       for (var i = 49; i >= 0; i -= 2) {
         removers[i]();
@@ -107,7 +109,7 @@ void main() {
       final rx = 0.obs;
       final calls = <int>[];
       final removers = [
-        for (var i = 0; i < 100; i++) rx.addListener(() => calls.add(i))
+        for (var i = 0; i < 100; i++) rx.addListener(() => calls.add(i)),
       ];
       // Oldest first (unmount order), well past the compaction threshold.
       for (var i = 0; i < 70; i++) {
@@ -125,7 +127,7 @@ void main() {
       rx.value = 2;
       expect(calls, [
         for (var i = 70; i <= 100; i++)
-          if (i != 75 && i != 99) i
+          if (i != 75 && i != 99) i,
       ]);
       expect(rx.listenersLength, 29);
     });
@@ -204,18 +206,21 @@ void main() {
   });
 
   group('Obx', () {
-    testWidgets('a change outside a build rebuilds in the next frame, once',
-        (tester) async {
+    testWidgets('a change outside a build rebuilds in the next frame, once', (
+      tester,
+    ) async {
       final a = 0.obs;
       final b = 0.obs;
       var builds = 0;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() {
-          builds++;
-          return Text('${a.value} ${b.value}');
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() {
+            builds++;
+            return Text('${a.value} ${b.value}');
+          }),
+        ),
+      );
       a.value = 1;
       b.value = 1;
       a.value = 2;
@@ -224,24 +229,29 @@ void main() {
       expect(find.text('2 1'), findsOneWidget);
     });
 
-    testWidgets('a change made while another widget builds still rebuilds',
-        (tester) async {
+    testWidgets('a change made while another widget builds still rebuilds', (
+      tester,
+    ) async {
       final rx = 0.obs;
       var builds = 0;
       final flip = false.obs;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Column(children: [
-          Obx(() {
-            builds++;
-            return Text('${rx.value}');
-          }),
-          Obx(() {
-            if (flip.value) rx.value = 5; // written during a build
-            return const SizedBox();
-          }),
-        ]),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            children: [
+              Obx(() {
+                builds++;
+                return Text('${rx.value}');
+              }),
+              Obx(() {
+                if (flip.value) rx.value = 5; // written during a build
+                return const SizedBox();
+              }),
+            ],
+          ),
+        ),
+      );
       flip.value = true;
       await tester.pump(); // builds the second Obx, which writes rx
       await tester.pump(); // the microtask marked the first one
@@ -250,5 +260,4 @@ void main() {
       expect(builds, 2);
     });
   });
-
 }

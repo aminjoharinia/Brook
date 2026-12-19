@@ -35,9 +35,8 @@ class ExampleApp extends StatelessWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // The language never sets the direction by itself; this app chooses
       // right-to-left for Persian.
-      directionFor: (locale) => locale.languageCode == 'fa'
-          ? TextDirection.rtl
-          : TextDirection.ltr,
+      directionFor: (locale) =>
+          locale.languageCode == 'fa' ? TextDirection.rtl : TextDirection.ltr,
       getPages: [
         BrookPage(name: Routes.home, page: () => const HomePage()),
         BrookPage(

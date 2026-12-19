@@ -73,12 +73,14 @@ class ReactiveOwner {
       try {
         list[i]();
       } catch (exception, stack) {
-        FlutterError.reportError(FlutterErrorDetails(
-          exception: exception,
-          stack: stack,
-          library: 'brook_state',
-          context: ErrorDescription('while disposing a reactive owner'),
-        ));
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: exception,
+            stack: stack,
+            library: 'brook_state',
+            context: ErrorDescription('while disposing a reactive owner'),
+          ),
+        );
       }
     }
   }

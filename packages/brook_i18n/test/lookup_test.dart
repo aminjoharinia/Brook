@@ -5,13 +5,13 @@ import 'package:brook_i18n/brook_i18n.dart';
 import 'package:brook_i18n/src/lookup.dart';
 import 'package:brook_state/brook_state.dart';
 
-List<String> _order(Map<String, Map<String, String>> dicts, Locale? locale,
-    [Locale? fallback]) {
+List<String> _order(
+  Map<String, Map<String, String>> dicts,
+  Locale? locale, [
+  Locale? fallback,
+]) {
   final chain = buildChain(dicts, locale, fallback);
-  return [
-    for (final d in chain)
-      d.key,
-  ];
+  return [for (final d in chain) d.key];
 }
 
 void main() {
@@ -28,8 +28,11 @@ void main() {
         ('EN_us', 'en', null, 'US'),
       ]) {
         final k = LocaleKey.parse(key);
-        expect((k.language, k.script, k.country), (lang, script, country),
-            reason: key);
+        expect(
+          (k.language, k.script, k.country),
+          (lang, script, country),
+          reason: key,
+        );
       }
     });
 
@@ -52,25 +55,32 @@ void main() {
       'fa': {},
     };
 
-    test('exact, then the bare language, then siblings in the order added',
-        () {
+    test('exact, then the bare language, then siblings in the order added', () {
       expect(_order(dicts, const Locale('en', 'US')), ['en_US', 'en', 'en_GB']);
       expect(_order(dicts, const Locale('en', 'AU')), ['en', 'en_GB', 'en_US']);
       expect(_order(dicts, const Locale('en')), ['en', 'en_GB', 'en_US']);
     });
 
-    test('script: lang_Script before lang_COUNTRY, same-script siblings first',
-        () {
-      const tw = Locale.fromSubtags(
-          languageCode: 'zh', scriptCode: 'Hant', countryCode: 'TW');
-      expect(_order(dicts, tw), ['zh_Hant', 'zh', 'zh_Hant_HK', 'zh_Hans']);
-    });
+    test(
+      'script: lang_Script before lang_COUNTRY, same-script siblings first',
+      () {
+        const tw = Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hant',
+          countryCode: 'TW',
+        );
+        expect(_order(dicts, tw), ['zh_Hant', 'zh', 'zh_Hant_HK', 'zh_Hans']);
+      },
+    );
 
     test('the fallback adds its exact and bare dictionaries, no siblings', () {
-      expect(_order(dicts, const Locale('de'), const Locale('fa', 'AF')),
-          ['fa']);
-      expect(_order(dicts, const Locale('en', 'US'), const Locale('fa', 'IR')),
-          ['en_US', 'en', 'en_GB', 'fa_IR', 'fa']);
+      expect(_order(dicts, const Locale('de'), const Locale('fa', 'AF')), [
+        'fa',
+      ]);
+      expect(
+        _order(dicts, const Locale('en', 'US'), const Locale('fa', 'IR')),
+        ['en_US', 'en', 'en_GB', 'fa_IR', 'fa'],
+      );
     });
 
     test('no locale: only the fallback', () {
@@ -79,8 +89,10 @@ void main() {
     });
 
     test('a dictionary appears once', () {
-      expect(_order(dicts, const Locale('fa', 'IR'), const Locale('fa')),
-          ['fa_IR', 'fa']);
+      expect(_order(dicts, const Locale('fa', 'IR'), const Locale('fa')), [
+        'fa_IR',
+        'fa',
+      ]);
     });
   });
 

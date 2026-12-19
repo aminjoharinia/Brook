@@ -47,8 +47,13 @@ class TextBinding<T> {
     required void Function(T value) write,
     String Function(T value)? format,
     T Function(String text)? parse,
-  }) : this._(controller,
-            read: read, write: write, format: format, parse: parse);
+  }) : this._(
+         controller,
+         read: read,
+         write: write,
+         format: format,
+         parse: parse,
+       );
 
   TextBinding._(
     this.controller, {
@@ -58,10 +63,12 @@ class TextBinding<T> {
     this._onDispose,
     String Function(T value)? format,
     T Function(String text)? parse,
-  })  : assert(parse != null || '' is T,
-            'TextBinding<$T> needs parse: (text) => ...'),
-        _format = format ?? _toText,
-        _parse = parse ?? _fromText {
+  }) : assert(
+         parse != null || '' is T,
+         'TextBinding<$T> needs parse: (text) => ...',
+       ),
+       _format = format ?? _toText,
+       _parse = parse ?? _fromText {
     _effect = Effect(() {
       // A row binding whose row is gone leaves the field as it is; back in
       // the list, the row's value is shown again whatever was typed.
@@ -179,14 +186,13 @@ extension RxTextBindingExt<T> on BrookListenable<T> {
     TextEditingController controller, {
     String Function(T value)? format,
     T Function(String text)? parse,
-  }) =>
-      TextBinding<T>(
-        controller,
-        read: () => value,
-        write: (v) => value = v,
-        format: format,
-        parse: parse,
-      );
+  }) => TextBinding<T>(
+    controller,
+    read: () => value,
+    write: (v) => value = v,
+    format: format,
+    parse: parse,
+  );
 }
 
 /// `rows.bindRowText(controller, key: ..., keyOf: ..., read: ...)`.
@@ -231,8 +237,10 @@ extension RxListRowTextBindingExt<R> on RxList<R> {
     String Function(T value)? format,
     T Function(String text)? parse,
   }) {
-    assert(update == null || write == null,
-        'bindRowText takes update: or write:, not both');
+    assert(
+      update == null || write == null,
+      'bindRowText takes update: or write:, not both',
+    );
     final index = _RowIndex.of(this);
     final slot = _RowSlot<R, K>(index, this, key, keyOf);
     index.add(slot);

@@ -70,19 +70,23 @@ void main() {
             breakpoints: const ScreenBreakpoints(tablet: 400),
             child: Column(
               children: [
-                Builder(builder: (c) {
-                  outer = c.screenType;
-                  return const SizedBox();
-                }),
+                Builder(
+                  builder: (c) {
+                    outer = c.screenType;
+                    return const SizedBox();
+                  },
+                ),
                 ScreenBreakpointsScope(
                   breakpoints: const ScreenBreakpoints(
                     tablet: 450,
                     desktop: 480,
                   ),
-                  child: Builder(builder: (c) {
-                    inner = c.screenType;
-                    return const SizedBox();
-                  }),
+                  child: Builder(
+                    builder: (c) {
+                      inner = c.screenType;
+                      return const SizedBox();
+                    },
+                  ),
                 ),
               ],
             ),
@@ -96,11 +100,13 @@ void main() {
     testWidgets('equal new breakpoints do not rebuild dependents', (t) async {
       setSize(t, 500);
       var builds = 0;
-      final child = Builder(builder: (c) {
-        builds++;
-        c.screenType;
-        return const SizedBox();
-      });
+      final child = Builder(
+        builder: (c) {
+          builds++;
+          c.screenType;
+          return const SizedBox();
+        },
+      );
       Widget scope(ScreenBreakpoints b) =>
           ltr(ScreenBreakpointsScope(breakpoints: b, child: child));
 
@@ -116,27 +122,35 @@ void main() {
     testWidgets('new breakpoints that change the type rebuild', (t) async {
       setSize(t, 500);
       late ScreenType seen;
-      final child = Builder(builder: (c) {
-        seen = c.screenType;
-        return const SizedBox();
-      });
-      await t.pumpWidget(ltr(ScreenBreakpointsScope(
-        breakpoints: const ScreenBreakpoints(),
-        child: child,
-      )));
+      final child = Builder(
+        builder: (c) {
+          seen = c.screenType;
+          return const SizedBox();
+        },
+      );
+      await t.pumpWidget(
+        ltr(
+          ScreenBreakpointsScope(
+            breakpoints: const ScreenBreakpoints(),
+            child: child,
+          ),
+        ),
+      );
       expect(seen, ScreenType.phone);
-      await t.pumpWidget(ltr(ScreenBreakpointsScope(
-        breakpoints: const ScreenBreakpoints(tablet: 500),
-        child: child,
-      )));
+      await t.pumpWidget(
+        ltr(
+          ScreenBreakpointsScope(
+            breakpoints: const ScreenBreakpoints(tablet: 500),
+            child: child,
+          ),
+        ),
+      );
       expect(seen, ScreenType.tablet);
     });
   });
 
   group('MediaQuery', () {
-    testWidgets('a nested MediaQuery (a split pane) is what counts', (
-      t,
-    ) async {
+    testWidgets('a nested MediaQuery (a split pane) is what counts', (t) async {
       setSize(t, 1400);
       late ScreenType seen;
       late double wp;
@@ -145,11 +159,13 @@ void main() {
           Builder(
             builder: (outer) => MediaQuery(
               data: MediaQuery.of(outer).copyWith(size: const Size(500, 800)),
-              child: Builder(builder: (c) {
-                seen = c.screenType;
-                wp = c.wp(10);
-                return const SizedBox();
-              }),
+              child: Builder(
+                builder: (c) {
+                  seen = c.screenType;
+                  wp = c.wp(10);
+                  return const SizedBox();
+                },
+              ),
             ),
           ),
         ),
@@ -158,15 +174,19 @@ void main() {
       expect(wp, 50);
     });
 
-    testWidgets('a height change rebuilds (sizeOf), the type stays', (
-      t,
-    ) async {
+    testWidgets('a height change rebuilds (sizeOf), the type stays', (t) async {
       setSize(t, 500, 800);
       final seen = <ScreenType>[];
-      await t.pumpWidget(ltr(Builder(builder: (c) {
-        seen.add(c.screenType);
-        return const SizedBox();
-      })));
+      await t.pumpWidget(
+        ltr(
+          Builder(
+            builder: (c) {
+              seen.add(c.screenType);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
       t.view.physicalSize = const Size(500, 600);
       await t.pump();
       expect(seen, [ScreenType.phone, ScreenType.phone]);
@@ -178,19 +198,21 @@ void main() {
       setSize(t, 500);
       var builds = 0;
       // One child instance, so only a dependency change can rebuild it.
-      final child = Builder(builder: (c) {
-        builds++;
-        c.screenType;
-        return const SizedBox();
-      });
+      final child = Builder(
+        builder: (c) {
+          builds++;
+          c.screenType;
+          return const SizedBox();
+        },
+      );
       Widget app(EdgeInsets padding) => ltr(
-            Builder(
-              builder: (outer) => MediaQuery(
-                data: MediaQuery.of(outer).copyWith(padding: padding),
-                child: child,
-              ),
-            ),
-          );
+        Builder(
+          builder: (outer) => MediaQuery(
+            data: MediaQuery.of(outer).copyWith(padding: padding),
+            child: child,
+          ),
+        ),
+      );
       await t.pumpWidget(app(EdgeInsets.zero));
       await t.pumpWidget(app(const EdgeInsets.only(top: 40)));
       expect(builds, 1, reason: 'reads MediaQuery.sizeOf only');
@@ -199,10 +221,16 @@ void main() {
     testWidgets('hp / wp take fractions and zero', (t) async {
       setSize(t, 400, 1000);
       late BuildContext ctx;
-      await t.pumpWidget(ltr(Builder(builder: (c) {
-        ctx = c;
-        return const SizedBox();
-      })));
+      await t.pumpWidget(
+        ltr(
+          Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
       expect(ctx.hp(12.5), 125);
       expect(ctx.wp(0), 0);
       expect(ctx.wp(100), 400);
@@ -210,9 +238,7 @@ void main() {
   });
 
   group('responsive / ScreenTypeBuilder', () {
-    testWidgets('every type gets its own value when all are given', (
-      t,
-    ) async {
+    testWidgets('every type gets its own value when all are given', (t) async {
       for (final (width, expected) in [
         (100.0, 'w'),
         (400.0, 'p'),
@@ -221,10 +247,21 @@ void main() {
       ]) {
         setSize(t, width);
         late String seen;
-        await t.pumpWidget(ltr(Builder(builder: (c) {
-          seen = c.responsive(watch: 'w', phone: 'p', tablet: 't', desktop: 'd');
-          return const SizedBox();
-        })));
+        await t.pumpWidget(
+          ltr(
+            Builder(
+              builder: (c) {
+                seen = c.responsive(
+                  watch: 'w',
+                  phone: 'p',
+                  tablet: 't',
+                  desktop: 'd',
+                );
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
         expect(seen, expected, reason: 'width $width');
       }
     });
@@ -232,24 +269,36 @@ void main() {
     testWidgets('only a desktop value is used everywhere', (t) async {
       setSize(t, 100);
       late int seen;
-      await t.pumpWidget(ltr(Builder(builder: (c) {
-        seen = c.responsive(desktop: 4);
-        return const SizedBox();
-      })));
+      await t.pumpWidget(
+        ltr(
+          Builder(
+            builder: (c) {
+              seen = c.responsive(desktop: 4);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
       expect(seen, 4);
     });
 
     testWidgets('responsive() with no value asserts', (t) async {
       setSize(t, 400);
       Object? error;
-      await t.pumpWidget(ltr(Builder(builder: (c) {
-        try {
-          c.responsive<int>();
-        } catch (e) {
-          error = e;
-        }
-        return const SizedBox();
-      })));
+      await t.pumpWidget(
+        ltr(
+          Builder(
+            builder: (c) {
+              try {
+                c.responsive<int>();
+              } catch (e) {
+                error = e;
+              }
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
       expect(error, isA<AssertionError>());
     });
 
@@ -259,10 +308,14 @@ void main() {
 
     testWidgets('ScreenTypeBuilder switches builders on resize', (t) async {
       setSize(t, 400);
-      await t.pumpWidget(ltr(ScreenTypeBuilder(
-        phone: (_) => const Text('list'),
-        tablet: (_) => const Text('split'),
-      )));
+      await t.pumpWidget(
+        ltr(
+          ScreenTypeBuilder(
+            phone: (_) => const Text('list'),
+            tablet: (_) => const Text('split'),
+          ),
+        ),
+      );
       expect(find.text('list'), findsOneWidget);
 
       t.view.physicalSize = const Size(1300, 800);

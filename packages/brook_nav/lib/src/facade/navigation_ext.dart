@@ -96,7 +96,6 @@ extension BrookNavigationExt on BrookInterface {
     bool preventDuplicates = true,
     Map<String, String>? parameters,
   }) {
-
     return searchDelegate(id).toNamed(
       page,
       arguments: arguments,
@@ -128,12 +127,8 @@ extension BrookNavigationExt on BrookInterface {
     String? id,
     Map<String, String>? parameters,
   }) {
-    return searchDelegate(id).offNamed(
-      page,
-      arguments: arguments,
-      id: id,
-      parameters: parameters,
-    );
+    return searchDelegate(id)
+        .offNamed(page, arguments: arguments, id: id, parameters: parameters);
   }
 
   /// **Navigation.popUntil()** shortcut.<br><br>
@@ -192,7 +187,6 @@ extension BrookNavigationExt on BrookInterface {
     dynamic arguments,
     Map<String, String>? parameters,
   }) {
-
     return searchDelegate(id).offNamedUntil<T>(
       page,
       predicate: predicate,
@@ -220,9 +214,7 @@ extension BrookNavigationExt on BrookInterface {
     dynamic result,
     Map<String, String>? parameters,
   }) {
-    return searchDelegate(
-      id,
-    ).backAndtoNamed(
+    return searchDelegate(id).backAndtoNamed(
       page,
       arguments: arguments,
       result: result,
@@ -266,7 +258,6 @@ extension BrookNavigationExt on BrookInterface {
     String? id,
     Map<String, String>? parameters,
   }) {
-
     return searchDelegate(id).offAllNamed<T>(
       newRouteName,
       arguments: arguments,

@@ -72,12 +72,18 @@ void main() {
     c.doubled.addListener(() {});
     expect(c.tripled.value, 0);
     _count.value = 1;
-    expect(c.log, ['effect 0', 'ever 1', 'effect 1'],
-        reason: 'ever runs inside the notify, effects right after it');
+    expect(c.log, [
+      'effect 0',
+      'ever 1',
+      'effect 1',
+    ], reason: 'ever runs inside the notify, effects right after it');
 
     owning.delete();
-    expect(c.log.sublist(3), ['onClose', 'cleanup 2', 'cleanup 1'],
-        reason: 'cleanups after onClose, newest first');
+    expect(c.log.sublist(3), [
+      'onClose',
+      'cleanup 2',
+      'cleanup 1',
+    ], reason: 'cleanups after onClose, newest first');
     expect(c.logger.isDisposed, isTrue);
     expect(c.worker.disposed, isTrue);
     expect(c.doubled.isDisposed, isTrue);

@@ -127,20 +127,23 @@ void main() {
       expect(() => c.value, throwsStateError);
     });
 
-    testWidgets('an Obx on a diamond builds once with consistent values',
-        (tester) async {
+    testWidgets('an Obx on a diamond builds once with consistent values', (
+      tester,
+    ) async {
       final a = 1.obs;
       final b = Computed(() => a.value * 2);
       final c = Computed(() => a.value * 3);
       final shown = <String>[];
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() {
-          final text = '${b.value}/${c.value}';
-          shown.add(text);
-          return Text(text);
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() {
+            final text = '${b.value}/${c.value}';
+            shown.add(text);
+            return Text(text);
+          }),
+        ),
+      );
       a.value = 2;
       await tester.pump();
       await tester.pump();
@@ -169,7 +172,11 @@ void main() {
 
       mode.value = 1;
       expect(sum.peek, 3 + 10 + 10 + 2);
-      expect(a.subscribersLength, 1, reason: 'a duplicate read subscribes once');
+      expect(
+        a.subscribersLength,
+        1,
+        reason: 'a duplicate read subscribes once',
+      );
       c.value = 4;
       expect(sum.peek, 4 + 10 + 10 + 2);
 
@@ -326,20 +333,23 @@ void main() {
       expect(runs, 3, reason: 'still follows its sources');
     });
 
-    testWidgets('created in a build, it does not subscribe the Obx',
-        (tester) async {
+    testWidgets('created in a build, it does not subscribe the Obx', (
+      tester,
+    ) async {
       final n = 0.obs;
       final shown = 'x'.obs;
       var builds = 0;
       Effect? e;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Obx(() {
-          builds++;
-          e ??= effect(() => n.value);
-          return Text(shown.value);
-        }),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Obx(() {
+            builds++;
+            e ??= effect(() => n.value);
+            return Text(shown.value);
+          }),
+        ),
+      );
       n.value = 1;
       await tester.pump();
       await tester.pump();
