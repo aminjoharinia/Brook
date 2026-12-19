@@ -56,7 +56,7 @@ ONLY=wide,chain,diamond ROUNDS=5 benchmark/ab.sh HEAD
 
 The scripts start each app with `open -g … --args --hidden`: its window is transparent and click-through and it has no Dock icon, so nothing shows or takes focus while it runs (a window that is never shown at all stalls the run).
 
-`run.sh` writes `results/<library>-<n>.json` and `results/summary.json`, then runs `report.py` (the summary as `results/RESULTS.md` and the CSV files in `results/report/`) and `chart.py` (`results/chart-light.svg` and `chart-dark.svg`, the bar chart in the README; plain Python, no packages). Library versions are pinned by each app's `pubspec.lock`; `flutter pub upgrade` in an app moves it to newer releases.
+`run.sh` writes `results/<library>-<n>.json` and `results/summary.json`, then runs `report.py` (the summary as `results/RESULTS.md` and the CSV files in `results/report/`) and `chart.py` (`results/chart-light.svg` and `chart-dark.svg`, the bar chart in the README; plain Python, no packages) and `compare.py` (`results/compare-light.svg` and `compare-dark.svg`, the README's "Why Brook" comparison; its feature rows are written in the script). Library versions are pinned by each app's `pubspec.lock`; `flutter pub upgrade` in an app moves it to newer releases.
 
 The numbers depend on the machine; compare libraries within one run of the suite, not across machines.
 

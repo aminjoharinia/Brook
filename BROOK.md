@@ -19,13 +19,13 @@ The root package `brook` re-exports all of them except `brook_lints`, which apps
 Everything:
 
 ```yaml
-brook: ^3.3.0
+brook: ^3.4.0
 ```
 
 Only one package (for example state management):
 
 ```yaml
-brook_state: ^3.3.0
+brook_state: ^3.4.0
 ```
 
 From git, every package needs its `path:` (`packages/brook`, `packages/brook_state` …).
@@ -233,6 +233,10 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - `FluxyQueue` moved from fluxy_utils to fluxy_core (the root package exports it as before; a project depending on fluxy_utils alone now imports fluxy_core for it).
   - GETTING-STARTED.md: a small app step by step (typed routes, controllers, `Dep`, translations, tests), run as `test/getting_started_test.dart`.
   - Tests: fluxy_core (queue moved in, `Equality`, `Fluxy.asap`, logging), fluxy_ui (more breakpoint and builder cases).
+- v3.4.0 (brook_state: why a widget rebuilt; the packages depend on each other at `^3.4.0`):
+  - `Brook.traceRebuilds` (debug builds only): each rebuild of an `Obx` / `Observer` / `ObxValue` / `ObxStatelessWidget` prints the values that changed since its last build (before → now), the app code that wrote them, the writes behind a `Computed`, or that its parent / an inherited widget caused it. Levels (`RebuildTrace`): `.changes` prints once per frame, counting what rebuilt below, equal reports and an observer's repeats after 3 in a second; `.all` prints each. `Brook.traceRebuildsOnly` filters by widget type (above the observer) or controller type (what created the value, noted while `BrookScope` builds and starts it). `named('count')` names an Rx, `Computed` or controller there. All of it runs inside `assert`s and is kept in `Expando`s beside the objects (`rebuild_trace.dart`), so release builds have no extra fields or checks.
+  - Fixed: `BrookScope` builds, starts and closes instances untracked. A controller made inside an `Obx` / `Computed` subscribed it to whatever its constructor, `onInit` and `onClose` read (an extra first build when `onInit` wrote such a value), and handed it the `bindStream` subscriptions of `onInit`, cancelled with the widget.
+  - README: the main features first with short examples (checked by `test/readme_features_test.dart`), the "Why Brook" comparison as an image (`benchmark/compare.py`). `brook` requires brook_i18n like the other packages (it allowed 3.0.0).
 - v3.3.1 (package `brook` only; the others stay at 3.3.0): README, the benchmark chart right after the introduction. No code change.
 - v3.3.0 (brook_state: only new values notify; undo and redo; the packages depend on each other at `^3.3.0`; there is no 3.2.0):
   - Breaking: an Rx notifies only when it is given a new value. `refresh()` is removed (the internal notify is the protected `notifyChange()`). Storing back the object already there (`list[i] = item`, `map[k] = v`), `rx.update(fn)` / `Value.update(fn)` returning the object they were given, and `setSuccess` / `status = success` with the identical data no longer notify; debug builds log a warning for the Rx cases. `RxSet.update` and `Rx.trigger` are removed (events use a new value each time); `update` takes `T Function(T value)`. Objects that cannot be copied pair with a version Rx. This closes the in-place paths that bypassed derived values and undo. brook_lints: nothing after an in-place edit excuses it any more (it accepted a later `refresh()` / `trigger()`). `tool/migrate.dart`: a `refresh()` after `x[i] = v` is listed for a rewrite instead of dropped. The benchmark's recompute scenarios write a new row instead of editing one and calling `refresh()`. MIGRATING.md: "Changing state".

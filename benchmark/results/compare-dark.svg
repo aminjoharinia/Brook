@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 692" width="1230" height="692" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1230" height="692" rx="12" fill="#191919"/>
+<text x="32" y="46" font-size="24" fill="#efefef" font-weight="650" text-anchor="start">What each library gives you</text>
+<circle cx="40" cy="74" r="8" fill="#5aa7f5"/><path d="M36.4,74.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="55" y="79" font-size="14" fill="#a3a3a3" font-weight="400" text-anchor="start">included</text>
+<circle cx="132" cy="74" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M132,66.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="147" y="79" font-size="14" fill="#a3a3a3" font-weight="400" text-anchor="start">partly, or as an add-on</text>
+<path d="M311,74 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="331" y="79" font-size="14" fill="#a3a3a3" font-weight="400" text-anchor="start">no</text>
+<rect x="258" y="100" width="188" height="540" rx="10" fill="#1d2a38"/>
+<text x="352.0" y="129" font-size="16" fill="#5aa7f5" font-weight="650" text-anchor="middle">Brook</text>
+<text x="540.0" y="129" font-size="16" fill="#efefef" font-weight="650" text-anchor="middle">Riverpod</text>
+<text x="728.0" y="129" font-size="16" fill="#efefef" font-weight="650" text-anchor="middle">BLoC</text>
+<text x="916.0" y="129" font-size="16" fill="#efefef" font-weight="650" text-anchor="middle">Signals</text>
+<text x="1104.0" y="129" font-size="16" fill="#efefef" font-weight="650" text-anchor="middle">GetX 5</text>
+<path d="M32,144 H1198" stroke="#2e2e2e"/>
+<text x="32" y="171" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Undo and redo</text>
+<text x="32" y="190" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">step back through changes</text>
+<circle cx="352.0" cy="165" r="8" fill="#5aa7f5"/><path d="M348.4,165.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#1d2a38" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.0" y="191" font-size="12.5" fill="#efefef" font-weight="600" text-anchor="middle">many values, one history</text>
+<path d="M535.0,165 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="540.0" y="191" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">not included</text>
+<circle cx="728.0" cy="165" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M728.0,157.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="728.0" y="191" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">add-on: replay_bloc</text>
+<circle cx="916.0" cy="165" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M916.0,157.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="916.0" y="191" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">one value at a time</text>
+<path d="M1099.0,165 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="1104.0" y="191" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">not included</text>
+<path d="M32,206 H1198" stroke="#2e2e2e"/>
+<text x="32" y="233" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Correct derived values</text>
+<text x="32" y="252" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">never a half-updated result</text>
+<circle cx="352.0" cy="227" r="8" fill="#5aa7f5"/><path d="M348.4,227.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#1d2a38" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.0" y="253" font-size="12.5" fill="#efefef" font-weight="600" text-anchor="middle">computed once</text>
+<circle cx="540.0" cy="227" r="8" fill="#5aa7f5"/><path d="M536.4,227.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540.0" y="253" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">computed once</text>
+<circle cx="728.0" cy="227" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M728.0,219.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="728.0" y="253" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">correct, computed twice</text>
+<circle cx="916.0" cy="227" r="8" fill="#5aa7f5"/><path d="M912.4,227.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="916.0" y="253" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">computed once</text>
+<path d="M1099.0,227 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="1104.0" y="253" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">shows a wrong value first</text>
+<path d="M32,268 H1198" stroke="#2e2e2e"/>
+<text x="32" y="295" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Batched updates</text>
+<text x="32" y="314" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">100 writes, one notification</text>
+<circle cx="352.0" cy="289" r="8" fill="#5aa7f5"/><path d="M348.4,289.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#1d2a38" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.0" y="315" font-size="12.5" fill="#efefef" font-weight="600" text-anchor="middle">1 notification</text>
+<circle cx="540.0" cy="289" r="8" fill="#5aa7f5"/><path d="M536.4,289.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540.0" y="315" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">1 notification</text>
+<circle cx="728.0" cy="289" r="8" fill="#5aa7f5"/><path d="M724.4,289.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="728.0" y="315" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">1 notification</text>
+<circle cx="916.0" cy="289" r="8" fill="#5aa7f5"/><path d="M912.4,289.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="916.0" y="315" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">1 notification</text>
+<path d="M1099.0,289 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="1104.0" y="315" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">100 notifications</text>
+<path d="M32,330 H1198" stroke="#2e2e2e"/>
+<text x="32" y="357" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Async data</text>
+<text x="32" y="376" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">loading, error, reload</text>
+<circle cx="352.0" cy="351" r="8" fill="#5aa7f5"/><path d="M348.4,351.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#1d2a38" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.0" y="377" font-size="12.5" fill="#efefef" font-weight="600" text-anchor="middle">with cache and retry</text>
+<circle cx="540.0" cy="351" r="8" fill="#5aa7f5"/><path d="M536.4,351.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540.0" y="377" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">with cache and retry</text>
+<path d="M723.0,351 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="728.0" y="377" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">write it yourself</text>
+<circle cx="916.0" cy="351" r="8" fill="#5aa7f5"/><path d="M912.4,351.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="916.0" y="377" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">async signals</text>
+<circle cx="1104.0" cy="351" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M1104.0,343.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="1104.0" y="377" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">loading states only</text>
+<path d="M32,392 H1198" stroke="#2e2e2e"/>
+<text x="32" y="419" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Dependency injection</text>
+<text x="32" y="438" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">share and swap objects</text>
+<circle cx="352.0" cy="413" r="8" fill="#5aa7f5"/><path d="M348.4,413.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#1d2a38" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.0" y="439" font-size="12.5" fill="#efefef" font-weight="600" text-anchor="middle">typed, per page</text>
+<circle cx="540.0" cy="413" r="8" fill="#5aa7f5"/><path d="M536.4,413.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="540.0" y="439" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">providers</text>
+<circle cx="728.0" cy="413" r="8" fill="#5aa7f5"/><path d="M724.4,413.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="728.0" y="439" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">BlocProvider</text>
+<circle cx="916.0" cy="413" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M916.0,405.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="916.0" y="439" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">signals only</text>
+<circle cx="1104.0" cy="413" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M1104.0,405.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="1104.0" y="439" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">one global registry</text>
+<path d="M32,454 H1198" stroke="#2e2e2e"/>
+<text x="32" y="481" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Navigation</text>
+<text x="32" y="500" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">routes and their arguments</text>
+<circle cx="352.0" cy="475" r="8" fill="#5aa7f5"/><path d="M348.4,475.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#1d2a38" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.0" y="501" font-size="12.5" fill="#efefef" font-weight="600" text-anchor="middle">typed arguments</text>
+<path d="M535.0,475 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="540.0" y="501" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">use another package</text>
+<path d="M723.0,475 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="728.0" y="501" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">use another package</text>
+<path d="M911.0,475 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="916.0" y="501" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">use another package</text>
+<circle cx="1104.0" cy="475" r="7.2" fill="none" stroke="#858585" stroke-width="1.6"/><path d="M1104.0,467.8 a7.2,7.2 0 0 0 0,14.4 z" fill="#858585"/>
+<text x="1104.0" y="501" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">untyped arguments</text>
+<path d="M32,516 H1198" stroke="#2e2e2e"/>
+<text x="32" y="543" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Translations</text>
+<text x="32" y="562" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">change language live</text>
+<circle cx="352.0" cy="537" r="8" fill="#5aa7f5"/><path d="M348.4,537.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#1d2a38" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352.0" y="563" font-size="12.5" fill="#efefef" font-weight="600" text-anchor="middle">with plural rules</text>
+<path d="M535.0,537 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="540.0" y="563" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">use another package</text>
+<path d="M723.0,537 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="728.0" y="563" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">use another package</text>
+<path d="M911.0,537 h10" stroke="#858585" stroke-width="2" stroke-linecap="round"/>
+<text x="916.0" y="563" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">use another package</text>
+<circle cx="1104.0" cy="537" r="8" fill="#5aa7f5"/><path d="M1100.4,537.2 l2.6,2.7 l4.8,-5.4" fill="none" stroke="#191919" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1104.0" y="563" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="middle">simple plurals</text>
+<path d="M32,578 H1198" stroke="#2e2e2e"/>
+<text x="32" y="605" font-size="15" fill="#efefef" font-weight="600" text-anchor="start">Fastest in the benchmark</text>
+<text x="32" y="624" font-size="12.5" fill="#a3a3a3" font-weight="400" text-anchor="start">of 12 scenarios</text>
+<text x="352.0" y="618" font-size="26" fill="#5aa7f5" font-weight="700" text-anchor="middle">10</text>
+<text x="540.0" y="618" font-size="20" fill="#a3a3a3" font-weight="500" text-anchor="middle">0</text>
+<text x="728.0" y="618" font-size="20" fill="#a3a3a3" font-weight="500" text-anchor="middle">0</text>
+<text x="916.0" y="618" font-size="20" fill="#a3a3a3" font-weight="500" text-anchor="middle">1</text>
+<text x="1104.0" y="618" font-size="20" fill="#a3a3a3" font-weight="500" text-anchor="middle">1</text>
+<text x="32" y="672" font-size="12" fill="#a3a3a3" font-weight="400" text-anchor="start">Riverpod 3.5 · BLoC 9.2 · Signals 7.1 · GetX 5 release candidate. Speed and correctness: benchmark/results/RESULTS.md.</text>
+</svg>

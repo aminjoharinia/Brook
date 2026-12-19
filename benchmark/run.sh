@@ -39,4 +39,4 @@ for lib in "${LIBS[@]}"; do
 done
 
 python3 "$ROOT/summarize.py" "$ROOT" "$SIZE"
-if [ "$SIZE" = normal ]; then python3 "$ROOT/report.py" && python3 "$ROOT/chart.py" "$ROOT"; fi
+if [ "$SIZE" = normal ]; then python3 "$ROOT/report.py" && python3 "$ROOT/chart.py" "$ROOT" && python3 "$ROOT/compare.py"; fi

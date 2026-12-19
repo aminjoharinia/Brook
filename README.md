@@ -1,8 +1,17 @@
-# Brook
+# <img src="https://raw.githubusercontent.com/aminjoharinia/Brook/main/assets/logo.svg" alt="" width="40" height="40"> Brook
 
 Reactive state, dependency injection, typed navigation and translations for Flutter, in small packages: depend on the ones you use.
 
-Brook keeps the short API that made [GetX](https://github.com/jonataslaw/getx) popular (`.obs`, `Obx`, `Brook.to`), but almost everything underneath has been re-engineered: a glitch-free reactive core, dependency injection that follows the widget tree, a new router with typed routes, a new translation layer, and an analyzer plugin that catches mistakes the compiler can't. In release benchmarks it is the fastest of five libraries in 10 of 12 scenarios, against GetX 5, Riverpod, BLoC and Signals, and as correct as Riverpod and Signals.
+Brook keeps the short API that made [GetX](https://github.com/jonataslaw/getx) popular (`.obs`, `Obx`, `Brook.to`) on a re-engineered core.
+
+- **Fastest in 10 of 12 benchmarks** against GetX 5, Riverpod, BLoC and Signals.
+- **Undo and redo built in**: one line gives any state a history, whole forms included.
+- **Tells you why a widget rebuilt**: the value that changed, and the line of code that wrote it.
+- **Always correct**: derived values never show a half-updated result.
+- **Everything typed**: dependencies and route arguments are checked by the compiler.
+- **No code generation**, and lints with quick fixes for what the compiler can't see.
+
+See each one in a few lines of code: [Features](#features).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aminjoharinia/Brook/main/benchmark/results/chart-dark.svg">
@@ -13,27 +22,178 @@ Each panel is scaled to its fastest library; shorter is faster. [How it is measu
 
 ## Why Brook
 
-| | Brook | Riverpod | BLoC | Signals | GetX 5 |
-|---|---|---|---|---|---|
-| In the box | state, DI, navigation, translations, lints | state, DI | state | state | state, DI, navigation, translations |
-| Code generation | none | optional (`riverpod_generator`) | none | none | none |
-| Boilerplate per feature | a controller with `.obs` fields | a provider (or notifier class) | events, states and a bloc | signals | a controller with `.obs` fields |
-| Derived values without glitches | yes | yes | yes (recomputes twice in a diamond) | yes | no: 2 listener calls and 1 glitch per write in a diamond |
-| One notification per batch | yes | yes | yes | yes | no: 100 per round |
-| Dependency injection | typed `Dep` handles, looked up through the widget tree, closed with their page | providers, overridden in a `ProviderScope` | `BlocProvider` widgets | — | one global registry keyed by type |
-| Typed route arguments | `BrookRoute<A>` | — (go_router etc.) | — (go_router etc.) | — | — (`arguments` is `dynamic`) |
-| Fastest of the five in ([benchmark](#benchmark)) | **10 of 12** scenarios | 0 | 0 | 1 | 1 |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/aminjoharinia/Brook/main/benchmark/results/compare-dark.svg">
+  <img alt="Brook, Riverpod, BLoC, Signals and GetX 5 compared. Undo and redo: built into Brook for many values in one history; an add-on for BLoC, one value at a time in Signals, not included in Riverpod and GetX. Correct derived values: all but GetX; BLoC computes twice. Batched updates: all but GetX. Async data: Brook, Riverpod and Signals; loading states only in GetX; not in BLoC. Dependency injection: Brook, Riverpod and BLoC; partly in Signals and GetX. Navigation: Brook with typed arguments, GetX with untyped ones. Translations: Brook and GetX. Fastest of 12 scenarios: Brook 10, Signals 1, GetX 1." src="https://raw.githubusercontent.com/aminjoharinia/Brook/main/benchmark/results/compare-light.svg">
+</picture>
 
 A few numbers from the [results](https://github.com/aminjoharinia/Brook/blob/main/benchmark/results/RESULTS.md): a batch of updates in 102 µs (Riverpod 5.49 ms, GetX 5 5.39 ms); one value derived from 1,000 sources in 1.65 ms (BLoC 4.84 ms, Riverpod 2.32 s); 1,000 listeners subscribing to and leaving one value in 27 µs (GetX 5 9.76 ms).
 
 Where the others are ahead: Riverpod and BLoC have years of production use, DevTools extensions and large communities, and BLoC and GetX use less memory per value (133 and 168 bytes against Brook's 185).
+
+## Features
+
+### State that updates the screen
+
+Add `.obs` to a value and read it in an `Obx`. Only that widget rebuilds.
+
+```dart
+final count = 0.obs;
+
+Obx(() => Text('${count.value}'));
+
+count.value++; // the text updates
+```
+
+### Values that follow other values
+
+A `Computed` is always up to date, and recalculates only when something it read changed.
+
+```dart
+final price = 20.obs;
+final quantity = 3.obs;
+final total = Computed(() => price.value * quantity.value);
+
+total.value;        // 60
+quantity.value = 5;
+total.value;        // 100
+```
+
+### Undo and redo
+
+Ask any value for a history.
+
+```dart
+final todos = ['Milk'].obs;
+final history = todos.withHistory();
+
+todos.add('Bread'); // [Milk, Bread]
+history.undo();     // [Milk]
+history.redo();     // [Milk, Bread]
+```
+
+The button enables itself when there is something to undo:
+
+```dart
+Obx(() => IconButton(
+  icon: const Icon(Icons.undo),
+  onPressed: history.canUndo ? history.undo : null,
+));
+```
+
+A whole form can share one history, which also knows about unsaved changes:
+
+```dart
+final title = ''.obs;
+final tags = <String>[].obs;
+final form = RxHistory([title, tags], coalesce: [title]); // typing: one step per word, not per letter
+
+title.value = 'Trip';
+form.isDirty;     // true: "You have unsaved changes"
+form.markClean(); // after saving
+```
+
+And a change the server refuses can undo itself:
+
+```dart
+await history.group(() async {
+  todos.add('Eggs');      // on screen at once
+  await api.save(todos);  // fails? Eggs is removed again, and the error is thrown
+}, undoOnError: true);
+```
+
+More: [text fields, list rows, async work](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/README.md#undo-and-redo).
+
+### Why did this rebuild?
+
+Turn it on, and debug builds print what made each `Obx` rebuild.
+
+```dart
+Brook.traceRebuilds = .changes;
+```
+
+```
+↻ Obx (lib/counter_page.dart:14:9) rebuilt
+    count: 0 → 1
+      written by CounterController.increment (package:app/counter_controller.dart:6:5)
+    + 4 Obx below it
+```
+
+In a big app, follow one page or controller:
+
+```dart
+Brook.traceRebuildsOnly = {HomePage, CartController};
+```
+
+More: [levels, names, reading the output](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/README.md#why-did-this-rebuild).
+
+### Data from a server
+
+Loading, success and error in one place. It loads again by itself when a value it read changes.
+
+```dart
+final userId = 1.obs;
+final user = AsyncComputed((ref) => api.user(userId.value));
+
+Obx(() => user.when(
+  loading: () => const CircularProgressIndicator(),
+  success: (u) => Text(u.name),
+  error: (e) => Text('$e'),
+));
+
+userId.value = 2; // loads user 2
+```
+
+### Dependencies
+
+Declare once, read from any widget, replace in a test.
+
+```dart
+final cart = Dep(() => CartController());
+
+final c = cart.of(context);      // in a widget
+cart.overrideWith(FakeCart());   // in a test
+```
+
+### Typed navigation
+
+A route knows what it carries, so a wrong argument does not compile.
+
+```dart
+const productRoute = BrookRoute<Product>('/product/:id');
+
+productRoute.to(phone, path: {'id': phone.id}); // open the page
+final product = productRoute.of(context);       // on the page: a Product, no cast
+```
+
+### Translations
+
+Plurals included, and the language changes while the app runs.
+
+```dart
+// 'en_US': {'items.one': '1 item', 'items.other': '@count items'}
+Obx(() => Text('items'.trCount(3))); // 3 items
+
+Brook.updateLocale(const Locale('fa', 'IR'));
+```
+
+### Lints
+
+Mistakes the compiler can't see, shown in your editor with a quick fix.
+
+```dart
+final rows = <Map<String, dynamic>>[{'name': 'Milk', 'done': false}].obs;
+
+rows[0]['done'] = true;        // warning: the screen would not update
+rows.patch(0, {'done': true}); // the quick fix
+```
 
 ## Packages
 
 | Package | What it holds |
 |---|---|
 | `brook_core` | `Brook` object, logging, `Brook.asap`, `Equality`, `BrookQueue` |
-| `brook_state` | `.obs` / `Rx*`, `Obx`, glitch-free `Computed`, `effect`, async data (`AsyncComputed`, cached `AsyncFamily`, `RxFuture`, `RxCommand`), controllers, workers, DI, `Brook.batch`, `peek`, copy-on-write edits |
+| `brook_state` | `.obs` / `Rx*`, `Obx`, glitch-free `Computed`, `effect`, async data (`AsyncComputed`, cached `AsyncFamily`, `RxFuture`, `RxCommand`), undo and redo (`RxHistory`, `bindText`), rebuild tracing (`Brook.traceRebuilds`), controllers, workers, DI, `Brook.batch`, `peek`, copy-on-write edits |
 | `brook_i18n` | `Translations`, reactive `.tr`, `.trParams`, CLDR plurals (`trCount`), native digits |
 | `brook_utils` | `BrookPlatform`, validators, extensions |
 | `brook_nav` | `BrookApp` / `BrookCupertinoApp`, router, typed routes (`BrookRoute<A>`), `Brook.to` / `back`, dialogs, sheets, snackbars; needs only `brook_core` and `brook_state` |
@@ -48,10 +208,10 @@ New to Brook? [GETTING-STARTED.md](https://github.com/aminjoharinia/Brook/blob/m
 
 ```yaml
 dependencies:
-  brook: ^3.3.0            # everything
+  brook: ^3.4.0            # everything
   # or only the packages you use:
-  brook_state: ^3.3.0
-  brook_nav: ^3.3.0
+  brook_state: ^3.4.0
+  brook_nav: ^3.4.0
 ```
 
 Every package is on [pub.dev](https://pub.dev/packages/brook). To follow the repository instead, use a git dependency with `path:` (the packages live under `packages/`):
@@ -60,7 +220,7 @@ Every package is on [pub.dev](https://pub.dev/packages/brook). To follow the rep
   brook:
     git:
       url: https://github.com/aminjoharinia/Brook.git
-      ref: v3.3.0
+      ref: v3.4.0
       path: packages/brook
 ```
 
@@ -132,7 +292,7 @@ void main() => runApp(BrookApp.router(
     ));
 ```
 
-- **State:** an `Obx` subscribes to exactly the Rx values its last build read. `Computed` derives values without glitches, `effect` reacts to them, and effects, `Computed`s and workers made in a controller's `onInit` are disposed with it. Write new values instead of editing in place (`mapWith`, `listWith`, `setIn`, `patch`); `rx.peek` reads without subscribing. Because old values stay intact, undo is built in: `rx.withHistory()` or `RxHistory([a, b])` give `undo()` / `redo()`, one step per user action (`history.group(...)` for one with `await`s, `undoOnError: true` to roll back a refused request), a reactive `canUndo`, and `isDirty` for unsaved changes ([Undo and redo](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/README.md#undo-and-redo)).
+- **State:** an `Obx` subscribes to exactly the Rx values its last build read. `Computed` derives values without glitches, `effect` reacts to them, and effects, `Computed`s and workers made in a controller's `onInit` are disposed with it. Write new values instead of editing in place (`mapWith`, `listWith`, `setIn`, `patch`); `rx.peek` reads without subscribing. Undo and redo are [built in](#undo-and-redo).
 - **Navigation:** `BrookApp.router(getPages: ..., redirect: ...)`. `BrookRoute<Product>('/product/:id')` types a route's arguments (`productRoute.to(p, path: {'id': p.id})`, `productRoute.of(context)`). Pages match by segment (static before `:param` before `*`), navigations apply in call order, and `redirect` (on the app and on each page, async allowed) decides where an address goes, the first one included. `BrookRouterOutlet(parent: ...)` shows nested pages. Web uses hash URLs unless you call `setUrlStrategy()` before `runApp`. More in [packages/brook_nav](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_nav/README.md).
 - **Dependencies:** every dependency is a top-level `Dep` (`final cart = Dep(() => CartController());`), widgets (plain `StatelessWidget` / `StatefulWidget`) read it with `cart.of(context)`, and a page that owns a controller calls `cart.register()` in its `Binding`, so the page's instance closes with it. Lookups follow the widget tree: two pages of the same type on the stack each keep their own controller. Tests swap one with `cart.overrideWith(fake)`. There is no other way: GetX's `put` / `find`, `GetView`, `GetBuilder` and `Bind` are gone (see [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md)). More in [packages/brook_state](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/README.md).
 - **Translations:** `.tr` inside an `Obx` updates on a language change; `Brook.updateLocale(locale)` rebuilds the rest. `trCount` picks plural forms by CLDR rules, `localDigits()` writes the language's digits, and the text direction is the app's choice (`textDirection:` / `directionFor:`), never the language's. More in [packages/brook_i18n](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_i18n/README.md).
@@ -201,6 +361,6 @@ cd packages/brook/example && flutter run -d macos
 
 ## Benchmark
 
-The chart at the [top](#brook) compares release (AOT) builds of the same scenarios in Brook, upstream GetX 5, Riverpod, BLoC and Signals.
+The chart at the top of this page compares release (AOT) builds of the same scenarios in Brook, upstream GetX 5, Riverpod, BLoC and Signals.
 
 Every number, the correctness checks (glitches, notifications per batch) and memory per value: [benchmark/results/RESULTS.md](https://github.com/aminjoharinia/Brook/blob/main/benchmark/results/RESULTS.md). Method and how to run it: [benchmark/README.md](https://github.com/aminjoharinia/Brook/blob/main/benchmark/README.md).

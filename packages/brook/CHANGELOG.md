@@ -2,6 +2,12 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.4.0
+
+- Re-exports brook_state 3.4.0: `Brook.traceRebuilds = .changes` prints why a widget rebuilt (debug builds), and a controller first made inside an `Obx` no longer subscribes it to what the controller's `onInit` reads. An `Obx` that itself reads no Rx, and only worked because of that, now throws `ObxError` on its first build: see the [brook_state changelog](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/CHANGELOG.md).
+- README: the main features first, each with a short example (undo and redo included), and the "Why Brook" comparison as an image.
+- Requires brook_i18n 3.4.0 like the other packages (it allowed 3.0.0).
+
 ## 3.3.1
 
 - README: the benchmark chart comes right after the introduction. No code change; the other packages stay at 3.3.0.

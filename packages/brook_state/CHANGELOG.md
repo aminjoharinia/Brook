@@ -2,6 +2,11 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.4.0
+
+- `Brook.traceRebuilds = .changes` (debug builds; `.off`, `.changes`, `.all`): prints why each `Obx` rebuilds: the value that changed, what it was before, and the code that wrote it, through `Computed`s too. `rx.named('count')` names a value in that output. `.changes` counts what only rebuilt along, equal rebuilds and fast repeats instead of listing them. `Brook.traceRebuildsOnly = {HomePage, CartController}` limits it to pages and controllers.
+- Fix: a controller first made inside an `Obx` or a `Computed` no longer subscribes it to what the controller's constructor, `onInit` and `onClose` read. The widget could build twice at first when `onInit` wrote a value it had read, and a stream bound with `bindStream` in `onInit` was cancelled when that widget went away. An `Obx` that itself reads no Rx, and only worked because of those reads, now throws `ObxError` on its first build (it did on its second).
+
 ## 3.3.0
 
 - **Breaking: an Rx notifies only when it is given a new value.** `refresh()` is gone (the library's own notify call is the protected `notifyChange()`), and so is every way to announce an object edited in place: `list[i] = item` and `map[k] = v` with the object already there, `rx.update(fn)` returning the object it was given, and `setSuccess` / `status = success` with the data already shown no longer notify (debug builds log a warning); `RxSet.update` and `Rx.trigger` are removed (an event uses a new value each time: a counter, a new event object). `rx.update` takes `T Function(T value)`. Give a new value instead: `copyWith`, `patch`, `setIn`. See MIGRATING.md, "Changing state".
