@@ -58,6 +58,7 @@ class ProductView extends StatelessWidget {
 }
 ```
 
+
 `of(context)` looks from the widget's place in the tree: its page's scope, the enclosing `DependencyScope`s, the root. Two pages of the same type on the stack (`/product/1` under `/product/2`) each read their own controller. `Get.find` had no context and returned the newest registration, which on such a stack is the top page's, whoever asked.
 
 | Before | After |
@@ -193,3 +194,4 @@ Brook is built on `material_ui` / `cupertino_ui`, so `BrookApp(theme:, themeMode
 4. Code that hands `MaterialLocalizations` to such a package imports that type from `flutter/material`.
 
 Remove the bridge once those packages move to `material_ui`.
+
