@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../rx/rx_types/rx_types.dart';
 import '../simple/list_notifier.dart';
 import '../simple/reactive_owner.dart';
+import 'rebuild_trace.dart';
 import 'rx_async.dart';
 import 'rx_notifier.dart';
 
@@ -54,6 +55,7 @@ class Computed<T> extends ListNotifierSingle
         DerivedValue {
   Computed(this._compute, {this.equals, this.fixedSources = false}) {
     markAsDerived();
+    assert(RebuildTracer.created(this));
     // Created inside a controller's onInit / onReady: disposed with it.
     ReactiveOwner.register(() {
       if (!isDisposed) dispose();
@@ -155,6 +157,10 @@ class Computed<T> extends ListNotifierSingle
     if (!isDisposed) _validate();
     return _valueVersion;
   }
+
+  @override
+  @protected
+  List<ListNotifierSingleMixin> get debugSources => _sources.sourceNotifiers;
 
   /// The common case first (subscribed and up to date): three field checks,
   /// small enough to inline into every read. The rest, with its try/catch

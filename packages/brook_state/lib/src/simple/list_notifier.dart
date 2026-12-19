@@ -2,6 +2,8 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 
+import '../rx_flutter/rebuild_trace.dart';
+
 // This callback remove the listener on addListener function
 typedef Disposer = void Function();
 
@@ -232,6 +234,7 @@ mixin ListNotifierSingleMixin on Listenable {
     }
     _reactiveVersion++;
     Notifier._globalVersion++;
+    assert(RebuildTracer.written(this));
     if (_dependents != null) {
       _notifyWithDependents();
       return;
@@ -712,6 +715,9 @@ abstract class ScheduledReaction {
 /// virtual `reactiveVersion` call per level of a deep chain).
 abstract interface class DerivedValue {
   int validatedVersion();
+
+  /// What it read on its last run (for `Brook.traceRebuilds`).
+  List<ListNotifierSingleMixin> get debugSources;
 }
 
 class _Source {
@@ -1023,6 +1029,12 @@ class TrackedSources extends ReadTracker {
   /// The sources recorded on the last run, in read order (a copy).
   List<ListNotifierSingleMixin> get sourceNotifiers =>
       [for (final source in _list) source.notifier];
+
+  /// Everything subscribed right now, in the middle of a run too: the last
+  /// run's sources and the new ones of this run (for
+  /// `Brook.traceRebuilds`).
+  Iterable<ListNotifierSingleMixin> get debugSubscribed =>
+      [..._list, ...?_next].map((source) => source.notifier);
 
   static void _ignore() {}
 

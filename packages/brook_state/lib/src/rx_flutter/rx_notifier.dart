@@ -6,6 +6,7 @@ import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/brook_state.dart';
 
 import '../simple/list_notifier.dart';
+import 'rebuild_trace.dart';
 
 extension _Empty on Object {
   bool _isEmpty() {
@@ -131,7 +132,9 @@ mixin StateMixin<T> on ListNotifier {
 typedef FuturizeCallback<T> = Future<T> Function(VoidCallback fn);
 
 class BrookListenable<T> extends ListNotifierSingle implements RxInterface<T> {
-  BrookListenable(T val) : _value = val;
+  BrookListenable(T val) : _value = val {
+    assert(RebuildTracer.created(this));
+  }
 
   StreamController<T>? _controller;
 

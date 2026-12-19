@@ -1,5 +1,7 @@
 import 'package:brook_core/brook_core.dart';
 
+import '../rx_flutter/rebuild_trace.dart';
+import '../simple/list_notifier.dart';
 import 'lifecycle.dart';
 
 /// How an entry makes its instance.
@@ -49,7 +51,10 @@ class DependencyEntry<S> {
   /// The instance, built (and started) if needed.
   S resolve() {
     if (kind == DependencyKind.lazy && !_created) {
-      final built = scope.run(builder!);
+      // Untracked: what the constructor reads is not read by the `Obx` or
+      // `Computed` that happens to make it first (nor is what onInit and
+      // onClose read, below).
+      final built = BrookScope._making(() => scope.run(builder!), (built) => built);
       _instance = built;
       _created = true;
       BrookScope._start(built);
@@ -270,16 +275,31 @@ class BrookScope {
 
   // -------------------------------------------------------------------
 
+  /// Runs [body], which builds or starts an instance, untracked. Debug builds
+  /// note the values created meanwhile as the instance's, for
+  /// `Brook.traceRebuildsOnly`.
+  static R _making<R>(R Function() body, Object? Function(R result) instance) {
+    Object? made;
+    assert(RebuildTracer.making());
+    try {
+      final result = Notifier.instance.untrack(body);
+      made = instance(result);
+      return result;
+    } finally {
+      assert(RebuildTracer.made(made));
+    }
+  }
+
   static void _start(Object? instance) {
     if (instance is BrookLifeCycleMixin && !instance.initialized) {
-      instance.onStart();
+      _making(instance.onStart, (_) => instance);
       Brook.log('Instance "${instance.runtimeType}" has been initialized');
     }
   }
 
   static void _close(Object? instance, Object key) {
     if (instance is BrookLifeCycleMixin) {
-      instance.onDelete();
+      Notifier.instance.untrack(instance.onDelete);
       Brook.log('"$key" onDelete() called');
     }
   }

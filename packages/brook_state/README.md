@@ -73,6 +73,48 @@ A `Computed` made in `onInit` / `onReady` is disposed with its controller; elsew
 
 A `Computed` that always reads the same values, whatever they hold (a sum over a fixed list of cells, a formula over fields it always reads), can say so: `Computed(fn, fixedSources: true)`. Release builds then track only its first run and read untracked afterwards, about 25% faster over 1,000 sources. Debug builds keep tracking and throw a `StateError` (at the read) if a run reads different values, so a wrong promise shows up during development. Leave it off when what it reads depends on a condition.
 
+## Why did this rebuild?
+
+Turn tracing on before `runApp`, and debug builds print a reason for every `Obx` that rebuilds because of an Rx:
+
+```dart
+void main() {
+  Brook.traceRebuilds = .changes;
+  runApp(const MyApp());
+}
+```
+
+```
+↻ Obx (lib/counter_page.dart:14:9) rebuilt
+    count: 0 → 1
+      written by CounterController.increment (package:app/counter_controller.dart:6:5)
+    + 4 Obx below it
+```
+
+It shows the value that changed, what it was when the widget last built, and the innermost call in your own code that wrote it (also after an `await` or inside a batch). For a `Computed` it names the values behind it that were written.
+
+**Levels**
+
+| | Prints |
+|---|---|
+| `.off` | nothing (the default) |
+| `.changes` | the rebuilds an Rx caused. The rest is counted in one line: the `Obx`es below one that rebuilt, those that rebuilt with a `setState`, and equal ones (`4 × Obx`, the tiles of a list). One that rebuilds more than 3 times within a second (an animation, a loop) is counted once a second from there on |
+| `.all` | every rebuild on its own, as it happens |
+
+**One page or controller**
+
+```dart
+Brook.traceRebuildsOnly = {HomePage, CartController};
+```
+
+A widget's type keeps the rebuilds below that widget; a controller's type keeps the rebuilds its values caused, on any page. An empty set means everything. Set it in `main` too: a controller's values are known by having been created while tracing was on. On the web that needs a controller made by its `Dep` (not handed to `put`).
+
+**Names:** an Rx does not know the name of its field. Give it one, `final count = 0.obs.named('count');`, or it is shown by its type and where it was created (`RxInt from CounterController (…:3:17)`; only the type if it was created before tracing was on).
+
+- A long value is shown from where it differs. A collection of more than 5 items is shown by its size only, so a replaced row reads "changed, still shown as a List of 12"; so does an object without a `toString`.
+- It covers `Obx`, `Observer`, `ObxValue` and `ObxStatelessWidget`. A widget that listens on its own (`addListener`, `ValueListenableBuilder`) prints nothing.
+- Every write records a stack trace while it is on, so leave it off otherwise. Profile and release builds ignore it.
+
 ## Undo and redo
 
 Undo and redo for the state you keep in Rx values, in a few lines. Brook already asks for new values instead of edits in place, so every write leaves the old value intact and a history only has to keep it. What follows from those values outside them (text fields, a database, a server) is yours to bring along, and the tools below make that short. Ask for a history with `withHistory()`, or give `RxHistory` several Rx values to share one timeline:

@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../simple/list_notifier.dart';
+import 'rebuild_trace.dart';
 
 /// The element behind [Obx], [ObxValue] and [Observer]: rebuilds when an Rx
 /// its last build read changes.
@@ -69,7 +70,10 @@ mixin StatelessObserverComponent on StatelessElement {
 
   @override
   Widget build() {
-    return Notifier.instance.append(_notifyData, super.build);
+    assert(RebuildTracer.beforeBuild(this, subscriptions));
+    final result = Notifier.instance.append(_notifyData, super.build);
+    assert(RebuildTracer.afterBuild(this, subscriptions));
+    return result;
   }
 
   @override
