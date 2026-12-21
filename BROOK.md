@@ -254,6 +254,8 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - Fixed: `BrookScope` builds, starts and closes instances untracked. A controller made inside an `Obx` / `Computed` subscribed it to whatever its constructor, `onInit` and `onClose` read (an extra first build when `onInit` wrote such a value), and handed it the `bindStream` subscriptions of `onInit`, cancelled with the widget.
   - README: the main features first with short examples (checked by `test/readme_features_test.dart`), the "Why Brook" comparison as an image (`benchmark/compare.py`). `brook` requires brook_i18n like the other packages (it allowed 3.0.0).
   - pub.dev score: every package is formatted with `dart format` (the lib files did not match the formatter, -10 points) and has an `example/` (seven had none, -10 points).
+- Unreleased (package `brook_lints` only):
+  - New command `brook_lints [directory]` (`bin/brook_lints.dart`, `lib/src/check.dart`): the same rules and `analysis_options.yaml` settings, run in one process that hosts the plugin server and waits until every analyzed file was reported (exit 2 and a list when one was not). `dart analyze` drops plugin findings when a nested package makes the analysis server start a second copy of the plugin: the server has one "analyzing" status for all copies, and `dart analyze` stops when the first copy goes idle (Dart 3.14; found on BOOFI, whose `lib/OtherLibs/DatetimePickerIR` is a package).
 
 ## Tests
 

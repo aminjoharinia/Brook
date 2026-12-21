@@ -12,10 +12,14 @@ environment:
   sdk: ">=3.13.0 <4.0.0"
 resolution: workspace
 
+executables:
+  brook_lints:
+
 dependencies:
   analysis_server_plugin: ^0.3.26
   analyzer: ^14.7.0
   analyzer_plugin: ^0.14.20
+  path: ^1.9.0
 
 dev_dependencies:
   analyzer_testing: ^0.4.5
