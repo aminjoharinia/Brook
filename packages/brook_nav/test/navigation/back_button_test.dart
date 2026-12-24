@@ -159,6 +159,98 @@ void main() {
     });
   });
 
+  group('the back button closes an open drawer first', () {
+    late GlobalKey<ScaffoldState> scaffold;
+    setUp(() => scaffold = GlobalKey<ScaffoldState>());
+
+    Widget withDrawer(Widget body) => Scaffold(
+      key: scaffold,
+      drawer: const Drawer(child: Text('drawer')),
+      body: body,
+    );
+
+    Future<void> openDrawer(WidgetTester t) async {
+      scaffold.currentState!.openDrawer();
+      await t.pumpAndSettle();
+      expect(find.text('drawer'), findsOneWidget);
+    }
+
+    testWidgets('then the page', (t) async {
+      await pump(t, [
+        BrookPage(name: '/a', page: () => withDrawer(const Text('a'))),
+      ]);
+      Brook.toNamed('/a');
+      await t.pumpAndSettle();
+      await openDrawer(t);
+      await systemBack(t);
+      expect(find.text('drawer'), findsNothing);
+      expect(stackNames(), ['/', '/a']);
+      await systemBack(t);
+      expect(stackNames(), ['/']);
+    });
+
+    testWidgets('before asking the PopScope', (t) async {
+      final log = <String>[];
+      await pump(t, [
+        BrookPage(
+          name: '/form',
+          page: () => guarded('form', log, child: withDrawer(text('form'))),
+        ),
+      ]);
+      Brook.toNamed('/form');
+      await t.pumpAndSettle();
+      await openDrawer(t);
+      await systemBack(t);
+      expect(find.text('drawer'), findsNothing);
+      expect(log, isEmpty);
+      await systemBack(t);
+      expect(log, ['form false']);
+      expect(stackNames(), ['/', '/form']);
+    });
+
+    testWidgets('of a shell, before the nested page', (t) async {
+      await pump(t, [
+        BrookPage(
+          name: '/home',
+          participatesInRootNavigator: true,
+          page: () => withDrawer(const BrookRouterOutlet(parent: '/home')),
+          children: [
+            BrookPage(name: '/feed', page: () => text('feed')),
+            BrookPage(name: '/edit', page: () => text('edit')),
+          ],
+        ),
+      ], initialRoute: '/home/feed');
+      Brook.toNamed('/home/edit');
+      await t.pumpAndSettle();
+      await openDrawer(t);
+      await systemBack(t);
+      expect(find.text('drawer'), findsNothing);
+      expect(stackNames(), ['/home/feed', '/home/edit']);
+      await systemBack(t);
+      expect(stackNames(), ['/home/feed']);
+    });
+
+    testWidgets('of a nested page', (t) async {
+      await pump(t, [
+        BrookPage(
+          name: '/home',
+          participatesInRootNavigator: true,
+          page: () => const BrookRouterOutlet(parent: '/home'),
+          children: [
+            BrookPage(name: '/feed', page: () => text('feed')),
+            BrookPage(name: '/edit', page: () => withDrawer(text('edit'))),
+          ],
+        ),
+      ], initialRoute: '/home/feed');
+      Brook.toNamed('/home/edit');
+      await t.pumpAndSettle();
+      await openDrawer(t);
+      await systemBack(t);
+      expect(find.text('drawer'), findsNothing);
+      expect(stackNames(), ['/home/feed', '/home/edit']);
+    });
+  });
+
   group('while a redirect is waiting', () {
     late Completer<String?> gate;
     // Called in the test: the gate must belong to its fake-async zone.

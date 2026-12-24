@@ -726,13 +726,15 @@ class BrookDelegate extends RouterDelegate<Uri>
     return true;
   }
 
-  /// The system back button: closes a dialog or sheet, else cancels a
-  /// navigation still waiting for a redirect, else pops a page per
+  /// The system back button: closes a dialog or sheet, else an open drawer,
+  /// else cancels a navigation still waiting for a redirect, else pops a
+  /// page per
   /// [backButtonPopMode], unless a `PopScope` in it refuses. False (the app
   /// may close) on the last page.
   @override
   Future<bool> popRoute({Object? result, PopMode? popMode}) async {
     if (await handlePopupRoutes(result: result)) return true;
+    if (_closeInsidePage()) return true;
 
     final mode = popMode ?? backButtonPopMode;
     final canPop = _canPop(mode);
@@ -746,19 +748,33 @@ class BrookDelegate extends RouterDelegate<Uri>
     return super.popRoute();
   }
 
+  /// Closes what is open inside a page on screen: a drawer, or anything else
+  /// that added a [LocalHistoryEntry] to its route. The innermost page goes
+  /// first. The page itself stays, so its `PopScope` is not asked.
+  bool _closeInsidePage() {
+    for (final navigator in _visibleNavigators()) {
+      if (_topOf(navigator)?.willHandlePopInternally ?? false) {
+        navigator.pop();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// The navigators showing the top entry, innermost first, the root last.
+  List<NavigatorState> _visibleNavigators() => [
+    for (final key in _outletNavigators.reversed)
+      if (_showsTopEntry(key)) ?key.currentState,
+    ?navigatorKey.currentState,
+  ];
+
   /// Whether a `PopScope` (or `Form`) in a page that back would close
   /// refuses; it is told, as [NavigatorState.maybePop] does. The innermost
   /// page is asked first. A shell that stays when the page in its outlet
   /// goes is not asked.
   bool _pageRefusesPop(PopMode mode, Object? result) {
     final staying = _keysAfterPop(mode);
-    final navigators = [
-      for (final key in _outletNavigators.reversed)
-        if (_showsTopEntry(key)) key.currentState,
-      navigatorKey.currentState,
-    ];
-    for (final navigator in navigators) {
-      if (navigator == null) continue;
+    for (final navigator in _visibleNavigators()) {
       final route = _topOf(navigator);
       if (route == null ||
           route.popDisposition != RoutePopDisposition.doNotPop) {

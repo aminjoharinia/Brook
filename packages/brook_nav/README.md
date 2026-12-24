@@ -24,7 +24,7 @@ final ok = await Brook.toNamed<bool>('/settings'); // Brook.back(result: true)
 - Segments match by priority, whatever the order the pages are listed in: static (`/settings`) before `:param` before `*wildcard`. `:name?` is optional. A trailing slash doesn't matter, case does.
 - The history is an immutable `NavStack` (`Brook.rootController.rootDelegate.stack`). Navigations run one at a time in call order; with nothing pending, the stack changes before the call returns. `Brook.back()` and the back button cancel the newest navigation still waiting for an async redirect, and `offAll` / `offAllNamed` cancel all of them, so a slow redirect never blocks the way out (a cancelled one's future completes with null).
 - A page's future completes when it leaves the stack, with the value it was popped with (`Brook.back(result:)`, `Navigator.pop(context, value)`, the back gesture); otherwise null.
-- The system back button asks the `PopScope` of the page it would close, nested pages included; `Brook.back()` closes the page without asking.
+- The system back button closes an open drawer first. Then it asks the `PopScope` of the page it would close, nested pages included; `Brook.back()` closes the page without asking.
 - An unknown address opens `unknownRoute` but keeps its address (URL, `Brook.currentRoute`, query in `Brook.parameters`).
 - Browser back / forward and deep links: an address already on the stack is gone back to (the entries above it leave); a new one is pushed.
 - Same address twice: by default the old entry moves to the top (`preventDuplicateHandlingMode` on the page: `reorderRoutes`, `recreate`, `popUntilOriginalRoute`, `doNothing`; `preventDuplicates: false` pushes a second one).

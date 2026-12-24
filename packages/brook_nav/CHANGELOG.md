@@ -5,6 +5,7 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 ## Unreleased
 
 - Fix: the system back button asks the `PopScope` (or `Form`) of the page it would close, nested pages included. It closed the page anyway; only dialogs and sheets could refuse. `Brook.back()` still closes without asking.
+- Fix: the system back button closes an open drawer (or anything else with a `LocalHistoryEntry`, such as `Scaffold.showBottomSheet`) before it pops the page. It closed the page with it.
 - Fix: a slow async redirect no longer blocks the way out. `Brook.back()`, the back button and the browser's back cancel a navigation still waiting for its redirect, and `offAll` / `offAllNamed` apply at once instead of after it. The future of a cancelled navigation completes with null at once. Other navigations still wait, in call order.
 
 ## 3.4.0
