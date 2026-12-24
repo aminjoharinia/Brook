@@ -601,16 +601,41 @@ class BrookDelegate extends RouterDelegate<Uri>
     if (pages.isEmpty) {
       return ColoredBox(color: Theme.of(context).scaffoldBackgroundColor);
     }
-    return BrookHeroScope(
-      child: BrookNavigator(
-        key: navigatorKey,
-        onDidRemovePage: _onDidRemovePage,
-        pages: pages,
-        observers: [_top, _reports, ...?navigatorObservers],
-        transitionDelegate:
-            transitionDelegate ?? const DefaultTransitionDelegate<dynamic>(),
+    return Builder(
+      builder: (context) => NotificationListener<NavigationNotification>(
+        onNotification: (notification) => _correctCanPop(context, notification),
+        child: BrookHeroScope(
+          child: BrookNavigator(
+            key: navigatorKey,
+            onDidRemovePage: _onDidRemovePage,
+            pages: pages,
+            observers: [_top, _reports, ...?navigatorObservers],
+            transitionDelegate:
+                transitionDelegate ??
+                const DefaultTransitionDelegate<dynamic>(),
+          ),
+        ),
       ),
     );
+  }
+
+  /// The navigators tell the system whether back does something in the app
+  /// (if not, Android closes it without asking). Each knows only its own
+  /// pages: with nested pages, both may have a single one while the history
+  /// has more. Then this says yes instead, from [context] above them.
+  bool _correctCanPop(
+    BuildContext context,
+    NavigationNotification notification,
+  ) {
+    if (notification.canHandlePop) return false;
+    final handles =
+        _canPop(backButtonPopMode) ||
+        _visibleNavigators().any(
+          (navigator) => _topOf(navigator)?.willHandlePopInternally ?? false,
+        );
+    if (!handles) return false;
+    const NavigationNotification(canHandlePop: true).dispatch(context);
+    return true;
   }
 
   /// The navigator popped a page itself (back gesture, `Navigator.pop`).

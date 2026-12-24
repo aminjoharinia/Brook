@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'package:brook_state/brook_state.dart';
 import 'package:brook_nav/brook_nav.dart';
@@ -73,6 +74,36 @@ class BrookPageRoute<T> extends PageRoute<T>
     _child = null;
     _scope?.close();
     _scope = null;
+  }
+
+  bool _handledPopInternally = false;
+
+  /// Tells the system when a drawer (or anything else with a
+  /// [LocalHistoryEntry]) opens or closes in this page, as Flutter does for
+  /// a `PopScope`: Android closes the app on back without asking it, unless
+  /// it was told that the app wants the press.
+  @override
+  void changedInternalState() {
+    super.changedInternalState();
+    if (willHandlePopInternally == _handledPopInternally) return;
+    _handledPopInternally = willHandlePopInternally;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _notifyCanPop());
+    } else {
+      _notifyCanPop();
+    }
+  }
+
+  void _notifyCanPop() {
+    if (!isCurrent) return;
+    final context = subtreeContext;
+    if (context == null || !context.mounted) return;
+    NavigationNotification(
+      canHandlePop:
+          willHandlePopInternally ||
+          popDisposition == RoutePopDisposition.doNotPop,
+    ).dispatch(context);
   }
 
   Widget? _child;
