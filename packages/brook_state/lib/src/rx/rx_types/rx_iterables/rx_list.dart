@@ -75,6 +75,15 @@ class RxList<E> extends BrookListenable<List<E>>
     return value[index];
   }
 
+  /// Runs [edit] on the backing list and notifies if it added or removed
+  /// anything. Only for edits that cannot change it at the same length.
+  void _resize(void Function(List<E> list) edit) {
+    final list = peek;
+    final before = list.length;
+    edit(list);
+    if (list.length != before) notifyChange();
+  }
+
   @override
   void add(E element) {
     peek.add(element);
@@ -90,27 +99,24 @@ class RxList<E> extends BrookListenable<List<E>>
 
   @override
   void addAll(Iterable<E> iterable) {
-    peek.addAll(_snapshot(iterable));
-    notifyChange();
+    _resize((list) => list.addAll(_snapshot(iterable)));
   }
 
   @override
   bool remove(Object? element) {
     final removed = peek.remove(element);
-    notifyChange();
+    if (removed) notifyChange();
     return removed;
   }
 
   @override
   void removeWhere(bool Function(E element) test) {
-    peek.removeWhere(test);
-    notifyChange();
+    _resize((list) => list.removeWhere(test));
   }
 
   @override
   void retainWhere(bool Function(E element) test) {
-    peek.retainWhere(test);
-    notifyChange();
+    _resize((list) => list.retainWhere(test));
   }
 
   // The methods below would otherwise come from ListMixin, which works
@@ -139,8 +145,7 @@ class RxList<E> extends BrookListenable<List<E>>
 
   @override
   void removeRange(int start, int end) {
-    peek.removeRange(start, end);
-    notifyChange();
+    _resize((list) => list.removeRange(start, end));
   }
 
   @override
@@ -157,8 +162,9 @@ class RxList<E> extends BrookListenable<List<E>>
 
   @override
   void replaceRange(int start, int end, Iterable<E> newContents) {
-    peek.replaceRange(start, end, _snapshot(newContents));
-    notifyChange();
+    final contents = newContents.toList(growable: false);
+    peek.replaceRange(start, end, contents);
+    if (start != end || contents.isNotEmpty) notifyChange();
   }
 
   @override
@@ -169,8 +175,7 @@ class RxList<E> extends BrookListenable<List<E>>
 
   @override
   void clear() {
-    peek.clear();
-    notifyChange();
+    _resize((list) => list.clear());
   }
 
   @override
@@ -184,14 +189,12 @@ class RxList<E> extends BrookListenable<List<E>>
 
   @override
   set length(int newLength) {
-    peek.length = newLength;
-    notifyChange();
+    _resize((list) => list.length = newLength);
   }
 
   @override
   void insertAll(int index, Iterable<E> iterable) {
-    peek.insertAll(index, _snapshot(iterable));
-    notifyChange();
+    _resize((list) => list.insertAll(index, _snapshot(iterable)));
   }
 
   @override
@@ -338,24 +341,23 @@ extension ListExtension<E> on List<E> {
   }
 
   /// Replaces all existing items of this list with [item]
-  void assign(E item) {
-    if (this is RxList) {
-      (this as RxList<E>).peek.clear();
-    } else {
-      clear();
-    }
-    add(item);
-  }
+  void assign(E item) => assignAll([item]);
 
   /// Replaces all existing items of this list with [items]
   /// For an [RxList] this notifies once.
   void assignAll(Iterable<E> items) {
     final copy = items.toList(growable: false);
     if (this is RxList) {
-      (this as RxList<E>).peek.clear();
-    } else {
-      clear();
+      final rx = this as RxList<E>;
+      if (copy.isEmpty && rx.peek.isEmpty) return;
+      rx.peek
+        ..clear()
+        ..addAll(copy);
+      // ignore: invalid_use_of_protected_member
+      rx.notifyChange();
+      return;
     }
+    clear();
     addAll(copy);
   }
 }

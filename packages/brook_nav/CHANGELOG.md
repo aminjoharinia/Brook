@@ -2,6 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.5.1
+
+- Fix: `SnackbarController.close` threw for a snackbar still waiting for its turn (now never shown), for one already closed (now does nothing), and later on after `close(withAnimations: false)`, when the snackbar's timer ran out.
+
 ## 3.5.0
 
 - Fix: the system back button asks the `PopScope` (or `Form`) of the page it would close, nested pages included. It closed the page anyway; only dialogs and sheets could refuse. `Brook.back()` still closes without asking.

@@ -47,10 +47,18 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
     notifyChange();
   }
 
+  /// Runs [edit] on the backing map and notifies if it added or removed
+  /// anything. Only for edits that cannot change it at the same length.
+  void _resize(void Function(Map<K, V> map) edit) {
+    final map = peek;
+    final before = map.length;
+    edit(map);
+    if (map.length != before) notifyChange();
+  }
+
   @override
   void clear() {
-    peek.clear();
-    notifyChange();
+    _resize((map) => map.clear());
   }
 
   // The methods below would otherwise come from MapMixin, which calls `[]=`
@@ -58,6 +66,7 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
 
   @override
   void addAll(Map<K, V> other) {
+    if (other.isEmpty) return;
     peek.addAll(
       identical(other, this) || identical(other, peek) ? Map.of(other) : other,
     );
@@ -67,6 +76,7 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
   @override
   void addEntries(Iterable<MapEntry<K, V>> newEntries) {
     final entries = newEntries.toList(growable: false);
+    if (entries.isEmpty) return;
     peek.addEntries(entries);
     notifyChange();
   }
@@ -80,14 +90,14 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
 
   @override
   void updateAll(V Function(K key, V value) update) {
+    if (peek.isEmpty) return;
     peek.updateAll(update);
     notifyChange();
   }
 
   @override
   void removeWhere(bool Function(K key, V value) test) {
-    peek.removeWhere(test);
-    notifyChange();
+    _resize((map) => map.removeWhere(test));
   }
 
   @override
@@ -136,9 +146,9 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
 
   @override
   V? remove(Object? key) {
-    final val = peek.remove(key);
-    notifyChange();
-    return val;
+    V? removed;
+    _resize((map) => removed = map.remove(key));
+    return removed;
   }
 }
 
@@ -176,8 +186,9 @@ extension MapExtension<K, V> on Map<K, V> {
     if (this is RxMap) {
       final map = (this as RxMap<K, V>);
       if (identical(map.peek, val)) return;
-      // The setter notifies once; no extra refresh().
-      map.value = val;
+      if (map.peek.isEmpty && val.isEmpty) return;
+      // A copy: editing this map must not change the one it was given.
+      map.value = Map<K, V>.of(val);
     } else {
       if (this == val) return;
       clear();

@@ -2,6 +2,11 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.5.1
+
+- Fix: `RxMap.assignAll` copies the map it is given. Editing the `RxMap` afterwards changed that map too, or threw when it was `const`.
+- Fix: an edit of an `RxList`, `RxMap` or `RxSet` that changes nothing (removing an item that is not there, `addAll([])`, clearing an empty one) no longer notifies. It rebuilt widgets, and an `RxHistory` dropped its redo steps.
+
 ## 3.5.0
 
 - Fix: an `RxCommand` run after `cancel()` settles when it is done. While the cancelled action was still running, the status stayed loading (`droppable` and `concurrent`).

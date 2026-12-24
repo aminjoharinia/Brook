@@ -50,14 +50,31 @@ class SnackbarController {
 
   Future<void> get future => _transitionCompleter.future;
 
-  /// Close the snackbar with animation
+  /// Whether its turn came: the overlay and the animation exist.
+  bool _shown = false;
+
+  bool get _isClosed => _transitionCompleter.isCompleted;
+
+  /// Closes the snackbar, with its animation unless [withAnimations] is
+  /// false. One still waiting for its turn is never shown; one already
+  /// closed stays closed.
   Future<void> close({bool withAnimations = true}) async {
-    if (!withAnimations) {
+    if (_isClosed) return;
+    if (!_shown) {
+      _drop();
+    } else if (withAnimations) {
+      _removeEntry();
+      await future;
+    } else {
       _removeOverlay();
-      return;
     }
-    _removeEntry();
-    await future;
+  }
+
+  /// Closed before it was shown.
+  void _drop() {
+    if (_isClosed) return;
+    BrookRootState.controller.config.snackBarQueue._snackbarList.remove(this);
+    _transitionCompleter.complete();
   }
 
   /// Adds BrookSnackBar to a view queue.
@@ -94,6 +111,7 @@ class SnackbarController {
   bool _isTesting = false;
 
   void _configureOverlay() {
+    _shown = true;
     _isTesting = Brook.overlayContext == null;
     _overlayState = _isTesting
         ? OverlayState()
@@ -318,15 +336,11 @@ class SnackbarController {
   }
 
   void _removeEntry() {
-    assert(
-      !_transitionCompleter.isCompleted,
-      'Cannot remove entry from a disposed snackbar',
-    );
-
+    if (_isClosed) return;
     _cancelTimer();
 
     if (_wasDismissedBySwipe) {
-      Timer(const Duration(milliseconds: 200), _controller.reset);
+      _timer = Timer(const Duration(milliseconds: 200), _controller.reset);
       _wasDismissedBySwipe = false;
     } else {
       _controller.reverse();
@@ -334,22 +348,21 @@ class SnackbarController {
   }
 
   void _removeOverlay() {
+    if (_isClosed) return;
+    _cancelTimer();
     if (!_isTesting) {
       for (var element in _overlayEntries) {
         element.remove();
       }
     }
 
-    assert(
-      !_transitionCompleter.isCompleted,
-      'Cannot remove overlay from a disposed snackbar',
-    );
     _controller.dispose();
     _overlayEntries.clear();
     _transitionCompleter.complete();
   }
 
   Future<void> _show() {
+    if (_isClosed) return future; // closed while it waited
     _configureOverlay();
     return future;
   }
