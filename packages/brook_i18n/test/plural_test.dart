@@ -80,6 +80,36 @@ void main() {
       _expectRule('ro', {1: _one, 0: _f, 2: _f, 19: _f, 20: _o, 101: _f});
       _expectRule('zh', {0: _o, 1: _o, 2: _o});
     });
+
+    test('Slovenian', () {
+      _expectRule('sl', {
+        1: _one,
+        101: _one,
+        2: _two,
+        102: _two,
+        3: _f,
+        4: _f,
+        104: _f,
+        0: _o,
+        5: _o,
+        11: _o,
+        12: _o,
+        100: _o,
+        1.5: _f,
+      });
+    });
+
+    test('numbers written with an exponent', () {
+      // 0.00000015 and 0.0000001: fractions.
+      _expectRule('en', {1.5e-7: _o, 1e-7: _o});
+      _expectRule('fr', {1.5e-7: _one});
+      _expectRule('cs', {1.5e-7: _m});
+      // The visible fraction digits end in 1, in 11.
+      _expectRule('hr', {2.1e-7: _one, 1.1e-7: _o, 1e-7: _one});
+      // Integers, however large.
+      _expectRule('en', {1.5e21: _o, 1e21: _o});
+      _expectRule('cs', {1.5e21: _o});
+    });
   });
 
   group('trCount', () {

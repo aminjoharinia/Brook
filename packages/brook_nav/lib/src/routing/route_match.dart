@@ -14,7 +14,9 @@ class RouteMatch {
     required List<String> patterns,
     required Map<String, String> pathParameters,
     List<BrookRedirect> redirects = const [],
+    List<String>? paths,
   }) : branch = List.unmodifiable(branch),
+       paths = List.unmodifiable(paths ?? branch.map((page) => page.name)),
        redirects = List.unmodifiable(redirects),
        patterns = List.unmodifiable(patterns),
        pathParameters = Map.unmodifiable(pathParameters),
@@ -26,6 +28,7 @@ class RouteMatch {
   /// A match for an address no page is registered for.
   RouteMatch.unknown(this.uri)
     : branch = const [],
+      paths = const [],
       redirects = const [],
       patterns = const [],
       pathParameters = const {},
@@ -35,10 +38,16 @@ class RouteMatch {
   /// `Brook.to(() => Page())` opens.
   RouteMatch.direct(BrookPage page, this.uri)
     : branch = List.unmodifiable([page]),
+      paths = List.unmodifiable([uri.path]),
       redirects = List.unmodifiable([?page.redirect]),
       patterns = List.unmodifiable([page.name]),
       pathParameters = const {},
       parameters = Map.unmodifiable(uri.queryParameters);
+
+  /// The address of each page of [branch], URL-encoded: what opens that page
+  /// again. A page's `name` is the decoded one, for reading: `/user/a?b` for
+  /// `/user/a%3Fb`.
+  final List<String> paths;
 
   /// The address, path and query only (`/item/42?tab=2`).
   final Uri uri;

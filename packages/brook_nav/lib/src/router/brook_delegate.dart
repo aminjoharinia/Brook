@@ -143,7 +143,6 @@ class BrookDelegate extends RouterDelegate<Uri>
 
   NavStack _stack = NavStack();
   final _queue = NavQueue();
-  int _epoch = 0;
 
   /// The navigation history, bottom first.
   NavStack get stack => _stack;
@@ -338,7 +337,8 @@ class BrookDelegate extends RouterDelegate<Uri>
   /// Resolves [target], then applies [apply] to the stack, in the queue.
   ///
   /// With [resets] (offAll, offAllNamed), navigations still waiting for a
-  /// redirect are dropped (their futures complete with null).
+  /// redirect are cancelled (their futures complete with null), so this one
+  /// does not wait for them.
   FutureOr<NavEntry?> _navigate(
     FutureOr<NavEntry?> Function() target,
     NavStack Function(NavStack stack, NavEntry entry) apply, {
@@ -347,14 +347,9 @@ class BrookDelegate extends RouterDelegate<Uri>
     bool popsTop = false,
     Object? popResult,
   }) {
-    if (resets) _epoch++;
-    final epoch = _epoch;
-    NavEntry? finish(NavEntry? entry) {
+    if (resets) _queue.cancelAll();
+    return _queue.runCancellable<NavEntry>(target, (entry) {
       if (entry == null) return null;
-      if (epoch != _epoch) {
-        entry.complete();
-        return null;
-      }
       final top = _stack.top;
       _commit(
         apply(_stack, entry),
@@ -364,13 +359,6 @@ class BrookDelegate extends RouterDelegate<Uri>
         notify: notify,
       );
       return entry;
-    }
-
-    return _queue.run<NavEntry?>(() {
-      if (epoch != _epoch) return null;
-      final resolved = target();
-      if (resolved is Future<NavEntry?>) return resolved.then(finish);
-      return finish(resolved);
     });
   }
 
@@ -590,10 +578,10 @@ class BrookDelegate extends RouterDelegate<Uri>
       final branch = entry.branch;
       final index = branch.indexWhere((p) => p.key == page.key);
       if (index < 1) return;
-      final location = branch[index - 1].name;
+      final location = entry.match.paths[index - 1];
       final isTop = identical(entry, _stack.top);
       final deferred = identical(branch[index], entry.page) ? entry : null;
-      if (isTop && _stack.below?.name == location) {
+      if (isTop && _stack.below?.match.paths.last == location) {
         _commit(_stack.pop(), deferred: deferred);
         return;
       }
@@ -666,6 +654,11 @@ class BrookDelegate extends RouterDelegate<Uri>
   Future<void> setNewRoutePath(Uri configuration) {
     final state = _arrivedHistoryState;
     _arrivedHistoryState = null;
+    // The browser went back to a page of the history: like back, it does
+    // not wait for a redirect.
+    if (_entryOfHistoryState(state, configuration) != null) {
+      _queue.cancelAll();
+    }
     final result = _navigate(
       () =>
           _entryOfHistoryState(state, configuration) ??
@@ -733,19 +726,88 @@ class BrookDelegate extends RouterDelegate<Uri>
     return true;
   }
 
-  /// The system back button: closes a dialog or sheet, then pops a page
-  /// per [backButtonPopMode]. False (the app may close) on the last page.
+  /// The system back button: closes a dialog or sheet, else an open drawer,
+  /// else cancels a navigation still waiting for a redirect, else pops a
+  /// page per
+  /// [backButtonPopMode], unless a `PopScope` in it refuses. False (the app
+  /// may close) on the last page.
   @override
   Future<bool> popRoute({Object? result, PopMode? popMode}) async {
     if (await handlePopupRoutes(result: result)) return true;
+    if (_closeInsidePage()) return true;
 
     final mode = popMode ?? backButtonPopMode;
-    if (_canPop(mode)) {
+    final canPop = _canPop(mode);
+    if (canPop && _cancelWaiting()) return true;
+    if (_pageRefusesPop(mode, result)) return true;
+    if (canPop) {
       await _pop(mode, result);
       return true;
     }
 
     return super.popRoute();
+  }
+
+  /// Closes what is open inside a page on screen: a drawer, or anything else
+  /// that added a [LocalHistoryEntry] to its route. The innermost page goes
+  /// first. The page itself stays, so its `PopScope` is not asked.
+  bool _closeInsidePage() {
+    for (final navigator in _visibleNavigators()) {
+      if (_topOf(navigator)?.willHandlePopInternally ?? false) {
+        navigator.pop();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// The navigators showing the top entry, innermost first, the root last.
+  List<NavigatorState> _visibleNavigators() => [
+    for (final key in _outletNavigators.reversed)
+      if (_showsTopEntry(key)) ?key.currentState,
+    ?navigatorKey.currentState,
+  ];
+
+  /// Whether a `PopScope` (or `Form`) in a page that back would close
+  /// refuses; it is told, as [NavigatorState.maybePop] does. The innermost
+  /// page is asked first. A shell that stays when the page in its outlet
+  /// goes is not asked.
+  bool _pageRefusesPop(PopMode mode, Object? result) {
+    final staying = _keysAfterPop(mode);
+    for (final navigator in _visibleNavigators()) {
+      final route = _topOf(navigator);
+      if (route == null ||
+          route.popDisposition != RoutePopDisposition.doNotPop) {
+        continue;
+      }
+      final page = route.settings;
+      if (page is Page<Object?> && staying.contains(page.key)) continue;
+      route.onPopInvokedWithResult(false, result);
+      return true;
+    }
+    return false;
+  }
+
+  /// Whether the outlet with this navigator shows pages of the top entry
+  /// (not of one under it, or of a tab that is not the current address).
+  bool _showsTopEntry(GlobalKey<NavigatorState> key) {
+    final outlet = key.currentContext
+        ?.findAncestorWidgetOfExactType<BrookRouterOutlet>();
+    if (outlet == null) return false;
+    return identical(_outletEntry(outlet.parent)?.$1, _stack.top);
+  }
+
+  /// The keys of the pages on screen after a pop (none on the last page).
+  Set<LocalKey?> _keysAfterPop(PopMode mode) {
+    if (!_canPop(mode)) return const {};
+    final branch = _stack.top!.branch;
+    final below = _stack.below;
+    final levelUp =
+        mode == PopMode.page &&
+        branch.length > 1 &&
+        below?.match.paths.last != _stack.top!.match.paths[branch.length - 2];
+    final pages = levelUp ? branch.take(branch.length - 1) : below!.branch;
+    return {for (final page in pages) page.key};
   }
 
   // ---------------------------------------------------------------------
@@ -771,32 +833,48 @@ class BrookDelegate extends RouterDelegate<Uri>
     PopMode.page => _popPage(result),
   };
 
-  FutureOr<void> _popHistory(Object? result) => _change(() {
-    if (!_stack.canPop) return;
-    _commit(_stack.pop(), popped: _stack.top, popResult: result);
-  });
+  /// Going back while a navigation waits for its redirect cancels that one
+  /// (the newest): the history ends up as if it had opened and was popped,
+  /// without waiting for it.
+  bool _cancelWaiting() {
+    if (!_queue.cancelNewest()) return false;
+    // An address that came from the browser is taken back.
+    _notify();
+    return true;
+  }
+
+  FutureOr<void> _popHistory(Object? result) {
+    if (_cancelWaiting()) return null;
+    return _change(() {
+      if (!_stack.canPop) return;
+      _commit(_stack.pop(), popped: _stack.top, popResult: result);
+    });
+  }
 
   /// Pops one level of the current branch: `/home/products/1` becomes
   /// `/home/products`. When the entry below is that page, the entry is
   /// popped; otherwise it's replaced.
-  FutureOr<void> _popPage(Object? result) => _change(() {
-    final top = _stack.top;
-    if (top == null) return;
-    final branch = top.branch;
-    if (branch.length < 2) {
-      if (_stack.canPop) {
-        _commit(_stack.pop(), popped: top, popResult: result);
+  FutureOr<void> _popPage(Object? result) {
+    if (_cancelWaiting()) return null;
+    return _change(() {
+      final top = _stack.top;
+      if (top == null) return;
+      final branch = top.branch;
+      if (branch.length < 2) {
+        if (_stack.canPop) {
+          _commit(_stack.pop(), popped: top, popResult: result);
+        }
+        return;
       }
-      return;
-    }
-    final parent = branch[branch.length - 2].name;
-    if (_stack.below?.name == parent) {
-      _commit(_stack.pop(), popped: top, popResult: result);
-      return;
-    }
-    final entry = NavEntry.create<dynamic>(match: _table.match(parent));
-    _commit(_stack.replaceTopWith(entry), popped: top, popResult: result);
-  });
+      final parent = top.match.paths[branch.length - 2];
+      if (_stack.below?.match.paths.last == parent) {
+        _commit(_stack.pop(), popped: top, popResult: result);
+        return;
+      }
+      final entry = NavEntry.create<dynamic>(match: _table.match(parent));
+      _commit(_stack.replaceTopWith(entry), popped: top, popResult: result);
+    });
+  }
 
   Future<T?> popHistory<T>(T result) async {
     await _popHistory(result);
@@ -1151,6 +1229,8 @@ class BrookDelegate extends RouterDelegate<Uri>
   /// a query value of the same name.
   static String withQuery(String location, Map<String, String>? parameters) {
     if (parameters == null || parameters.isEmpty) return location;
+    // Opens the unknown page as it is.
+    if (!RouteTable.isWellFormed(location)) return location;
     final uri = Uri.parse(location);
     return uri
         .replace(queryParameters: {...uri.queryParameters, ...parameters})

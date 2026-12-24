@@ -2,6 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## Unreleased
+
+- New command `brook_lints [directory]`: checks a whole project without the analysis server, waits for every file and fails when one could not be checked. `dart analyze` can miss a plugin's findings and print "No issues found!" when the project contains a nested package; see "Checking a whole project" in the README.
+
 ## 3.4.0
 
 - Released with brook_state 3.4.0 (why a widget rebuilt); no change in this package.

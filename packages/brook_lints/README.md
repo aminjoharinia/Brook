@@ -22,6 +22,26 @@ Restart the Dart analysis server (or the IDE) after changing the `plugins` secti
 
 **Cost:** the plugin runs in its own process and analyzes the code again, so each `flutter analyze` from the command line takes about 6 s more, plus about 7 s per 100k lines (measured on Dart 3.14, warm). In the IDE that is paid once at startup; after that it is incremental.
 
+## Checking a whole project (CI)
+
+`dart analyze` and `flutter analyze` can print "No issues found!" although the plugin has findings (seen with Dart 3.14). When part of the project is a context of its own (a nested package, or a folder with its own `analysis_options.yaml`), the analysis server starts a second copy of the plugin for it, and `dart analyze` stops as soon as the first copy is done. What the other one finds later is dropped. It depends on timing, so large projects are hit most. Two ways around it:
+
+- **The `brook_lints` command** runs the same rules with the settings of your `analysis_options.yaml`, but without the analysis server. It waits for every file, and fails (exit code 2) if some file could not be checked:
+
+  ```bash
+  dart pub global activate brook_lints
+  dart pub global run brook_lints path/to/app
+  ```
+
+  It exits with 1 when it finds warnings or errors.
+- **Exclude the nested package**, if you don't need it analyzed, so only one copy runs:
+
+  ```yaml
+  analyzer:
+    exclude:
+      - lib/vendored_package/**
+  ```
+
 ## Rules
 
 | Rule | On by default | Fix |

@@ -52,7 +52,15 @@ class RxCommand<T> extends Rx<BrookStatus<T>> {
   final CommandMode mode;
 
   int _generation = 0;
+
+  /// Actions running or queued, the cancelled ones too: a sequential run
+  /// waits for those as well.
   int _inFlight = 0;
+
+  /// Those of them that count for the status: started since the last
+  /// [cancel] (or, when restartable, the newest only).
+  int _live = 0;
+
   Future<BrookStatus<T>>? _current;
   Future<void> _tail = Future<void>.value();
 
@@ -73,7 +81,9 @@ class RxCommand<T> extends Rx<BrookStatus<T>> {
         });
         return future;
       case CommandMode.restartable:
-        return _start(++_generation);
+        _generation++;
+        _live = 0;
+        return _start(_generation);
       case CommandMode.sequential:
         final generation = _generation;
         // Nothing in flight: start now (not a microtask later).
@@ -95,6 +105,7 @@ class RxCommand<T> extends Rx<BrookStatus<T>> {
   void cancel() {
     if (isDisposed) return;
     _generation++;
+    _live = 0;
     _current = null;
     final status = peek;
     if (status is LoadingStatus<T>) {
@@ -111,6 +122,7 @@ class RxCommand<T> extends Rx<BrookStatus<T>> {
 
   void _enter() {
     _inFlight++;
+    _live++;
     final status = peek;
     if (status is! LoadingStatus<T>) value = status.toLoading();
   }
@@ -129,8 +141,9 @@ class RxCommand<T> extends Rx<BrookStatus<T>> {
     }
     _inFlight--;
     if (isDisposed || generation != _generation) return result;
+    _live--;
 
-    final settled = _inFlight == 0 || mode == CommandMode.restartable;
+    final settled = _live == 0;
     switch (result) {
       case SuccessStatus(:final data):
         value = settled ? result : LoadingStatus<T>.withData(data);

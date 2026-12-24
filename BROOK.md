@@ -254,6 +254,12 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - Fixed: `BrookScope` builds, starts and closes instances untracked. A controller made inside an `Obx` / `Computed` subscribed it to whatever its constructor, `onInit` and `onClose` read (an extra first build when `onInit` wrote such a value), and handed it the `bindStream` subscriptions of `onInit`, cancelled with the widget.
   - README: the main features first with short examples (checked by `test/readme_features_test.dart`), the "Why Brook" comparison as an image (`benchmark/compare.py`). `brook` requires brook_i18n like the other packages (it allowed 3.0.0).
   - pub.dev score: every package is formatted with `dart format` (the lib files did not match the formatter, -10 points) and has an `example/` (seven had none, -10 points).
+- Unreleased (`brook_state`, `brook_nav`, `brook_i18n`, `brook_lints`):
+  - Fixed (brook_nav): an address that cannot be decoded is unknown instead of throwing. Going up a level uses the encoded address (`RouteMatch.paths`), so parameters with `?`, `/`, `#` or `%` survive, and nested pages are keyed by it, as entries are.
+  - Fixed (brook_i18n): plurals of numbers printed with an exponent; Slovenian rules.
+  - Fixed (brook_state): an `RxCommand` run after `cancel()` stayed loading while the cancelled action still ran (runs are now counted since the last cancel). Data given by `setData` before the first load never followed the sources: it is now confirmed by one load when first listened to.
+  - Fixed (brook_nav): the back button ignored a page's `PopScope`; `popRoute` now asks the pages that would leave, innermost first, after closing an open drawer (it popped the page instead). A navigation waiting for its redirect can be cancelled (`NavQueue.runCancellable`): back cancels the newest, `offAll` and the browser's back all of them, so none waits for a slow redirect.
+  - New command `brook_lints [directory]` (`bin/brook_lints.dart`, `lib/src/check.dart`): the same rules and `analysis_options.yaml` settings, run in one process that hosts the plugin server and waits until every analyzed file was reported (exit 2 and a list when one was not). `dart analyze` drops plugin findings when a nested package makes the analysis server start a second copy of the plugin: the server has one "analyzing" status for all copies, and `dart analyze` stops when the first copy goes idle (Dart 3.14; found on BOOFI, whose `lib/OtherLibs/DatetimePickerIR` is a package).
 
 ## Tests
 
