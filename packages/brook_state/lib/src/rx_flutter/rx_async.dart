@@ -247,6 +247,10 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
   AsyncRef? _ref;
   bool _started = false;
   bool _dirty = false;
+
+  /// Given data by [setData] before the loader ever ran, so what it reads
+  /// is not known yet: loaded once when first listened to.
+  bool _seeded = false;
   bool _listening = false;
   bool _loading = false;
   Timer? _debounceTimer;
@@ -346,13 +350,27 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
   /// Sets the data without loading: an optimistic update, or data already
   /// known (a detail page seeded from a list). A load in flight still lands
   /// when it is done; follow with [invalidate] to confirm from the source.
+  ///
+  /// Data set before the first load is shown at once, and loaded once in
+  /// the background when it is first listened to: only running the loader
+  /// tells which Rx values it depends on.
   void setData(T data) {
     if (isDisposed) return;
+    if (!_started) _seeded = true;
     _started = true;
     _dirty = false;
     value = SuccessStatus<T>(data);
     _completeWaiters(data);
     _startStaleTimer();
+  }
+
+  /// [_ensureFresh] for the first listener, which also needs the sources.
+  void _ensureTracked() {
+    if (_seeded) {
+      _load(keepData: true);
+    } else {
+      _ensureFresh();
+    }
   }
 
   void _ensureFresh() {
@@ -368,6 +386,7 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
 
   Future<void> _load({required bool keepData}) {
     _started = true;
+    _seeded = false;
     _dirty = false;
     _debounceTimer?.cancel();
     _debounceTimer = null;
@@ -503,7 +522,7 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
     final wake = subscribersLength == 0;
     // Before subscribing: a status change here notifies no one (this may
     // run while an `Obx` builds).
-    if (wake) _ensureFresh();
+    if (wake) _ensureTracked();
     final remove = super.addListener(listener);
     if (wake) _wake();
     return () {
@@ -523,7 +542,7 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
   @protected
   Disposer addDependent(ReactiveDependent dependent) {
     final wake = !isDisposed && subscribersLength == 0;
-    if (wake) _ensureFresh();
+    if (wake) _ensureTracked();
     super.addDependent(dependent);
     if (wake) _wake();
     return () => removeDependent(dependent);

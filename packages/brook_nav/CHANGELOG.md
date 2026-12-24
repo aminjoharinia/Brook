@@ -2,6 +2,11 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## Unreleased
+
+- Fix: the system back button asks the `PopScope` (or `Form`) of the page it would close, nested pages included. It closed the page anyway; only dialogs and sheets could refuse. `Brook.back()` still closes without asking.
+- Fix: a slow async redirect no longer blocks the way out. `Brook.back()`, the back button and the browser's back cancel a navigation still waiting for its redirect, and `offAll` / `offAllNamed` apply at once instead of after it. The future of a cancelled navigation completes with null at once. Other navigations still wait, in call order.
+
 ## 3.4.0
 
 - Released with brook_state 3.4.0 (why a widget rebuilt); no change in this package.
