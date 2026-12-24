@@ -19,13 +19,13 @@ The root package `brook` re-exports all of them except `brook_lints`, which apps
 Everything:
 
 ```yaml
-brook: ^3.4.0
+brook: ^3.5.0
 ```
 
 Only one package (for example state management):
 
 ```yaml
-brook_state: ^3.4.0
+brook_state: ^3.5.0
 ```
 
 From git, every package needs its `path:` (`packages/brook`, `packages/brook_state` …).
@@ -254,7 +254,7 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - Fixed: `BrookScope` builds, starts and closes instances untracked. A controller made inside an `Obx` / `Computed` subscribed it to whatever its constructor, `onInit` and `onClose` read (an extra first build when `onInit` wrote such a value), and handed it the `bindStream` subscriptions of `onInit`, cancelled with the widget.
   - README: the main features first with short examples (checked by `test/readme_features_test.dart`), the "Why Brook" comparison as an image (`benchmark/compare.py`). `brook` requires brook_i18n like the other packages (it allowed 3.0.0).
   - pub.dev score: every package is formatted with `dart format` (the lib files did not match the formatter, -10 points) and has an `example/` (seven had none, -10 points).
-- Unreleased (`brook_state`, `brook_nav`, `brook_i18n`, `brook_lints`):
+- v3.5.0 (back button, redirects and async state fixes; the `brook_lints` command; the packages depend on each other at `^3.5.0`):
   - Fixed (brook_nav): an address that cannot be decoded is unknown instead of throwing. Going up a level uses the encoded address (`RouteMatch.paths`), so parameters with `?`, `/`, `#` or `%` survive, and nested pages are keyed by it, as entries are.
   - Fixed (brook_i18n): plurals of numbers printed with an exponent; Slovenian rules.
   - Fixed (brook_state): an `RxCommand` run after `cancel()` stayed loading while the cancelled action still ran (runs are now counted since the last cancel). Data given by `setData` before the first load never followed the sources: it is now confirmed by one load when first listened to.

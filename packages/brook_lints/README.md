@@ -8,7 +8,7 @@ It is not a dependency: apps enable it in `analysis_options.yaml` (the root one;
 # analysis_options.yaml, top level (not under analyzer:)
 plugins:
   brook_lints:
-    version: ^3.4.0
+    version: ^3.5.0
     diagnostics:
       brook_discarded_worker: true   # the one opt-in rule
 ```

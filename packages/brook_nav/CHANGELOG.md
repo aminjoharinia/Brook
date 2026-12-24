@@ -2,7 +2,7 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
-## Unreleased
+## 3.5.0
 
 - Fix: the system back button asks the `PopScope` (or `Form`) of the page it would close, nested pages included. It closed the page anyway; only dialogs and sheets could refuse. `Brook.back()` still closes without asking.
 - Fix: the system back button closes an open drawer (or anything else with a `LocalHistoryEntry`, such as `Scaffold.showBottomSheet`) before it pops the page. It closed the page with it.
@@ -10,6 +10,7 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - Fix: a slow async redirect no longer blocks the way out. `Brook.back()`, the back button and the browser's back cancel a navigation still waiting for its redirect, and `offAll` / `offAllNamed` apply at once instead of after it. The future of a cancelled navigation completes with null at once. Other navigations still wait, in call order.
 - Fix: an address that cannot be decoded (`/item?q=%FF`) opens the unknown page. It threw a `FormatException`.
 - Fix: going up a level (`PopMode.page`, a pop inside a `BrookRouterOutlet`) keeps parameters with special characters. The parent's address was rebuilt from the decoded one: the id `a?b` became `a`, `x/y` crashed, and a shell at `/user/a%20b` lost its state. `RouteMatch.paths` has the encoded address of each page; a page's `name` stays the decoded one.
+- Changed: going back while a page waits for its redirect stays on the current page and cancels the waiting one; before, the press took effect after the redirect. Nested pages are keyed by their encoded address.
 
 ## 3.4.0
 
