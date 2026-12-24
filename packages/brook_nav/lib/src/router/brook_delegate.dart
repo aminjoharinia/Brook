@@ -578,10 +578,10 @@ class BrookDelegate extends RouterDelegate<Uri>
       final branch = entry.branch;
       final index = branch.indexWhere((p) => p.key == page.key);
       if (index < 1) return;
-      final location = branch[index - 1].name;
+      final location = entry.match.paths[index - 1];
       final isTop = identical(entry, _stack.top);
       final deferred = identical(branch[index], entry.page) ? entry : null;
-      if (isTop && _stack.below?.name == location) {
+      if (isTop && _stack.below?.match.paths.last == location) {
         _commit(_stack.pop(), deferred: deferred);
         return;
       }
@@ -805,7 +805,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     final levelUp =
         mode == PopMode.page &&
         branch.length > 1 &&
-        below?.name != branch[branch.length - 2].name;
+        below?.match.paths.last != _stack.top!.match.paths[branch.length - 2];
     final pages = levelUp ? branch.take(branch.length - 1) : below!.branch;
     return {for (final page in pages) page.key};
   }
@@ -866,8 +866,8 @@ class BrookDelegate extends RouterDelegate<Uri>
         }
         return;
       }
-      final parent = branch[branch.length - 2].name;
-      if (_stack.below?.name == parent) {
+      final parent = top.match.paths[branch.length - 2];
+      if (_stack.below?.match.paths.last == parent) {
         _commit(_stack.pop(), popped: top, popResult: result);
         return;
       }
@@ -1229,6 +1229,8 @@ class BrookDelegate extends RouterDelegate<Uri>
   /// a query value of the same name.
   static String withQuery(String location, Map<String, String>? parameters) {
     if (parameters == null || parameters.isEmpty) return location;
+    // Opens the unknown page as it is.
+    if (!RouteTable.isWellFormed(location)) return location;
     final uri = Uri.parse(location);
     return uri
         .replace(queryParameters: {...uri.queryParameters, ...parameters})

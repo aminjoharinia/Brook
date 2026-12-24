@@ -52,31 +52,71 @@ class RouteTable {
 
   /// Matches [location] (a path, optionally with a query; a full URL's
   /// scheme and host are ignored).
+  ///
+  /// One that cannot be decoded (`/item?q=%FF`) is unknown; its bad part is
+  /// then taken literally, so reading the match's [RouteMatch.uri] is safe.
   RouteMatch match(String location) {
-    final parsed = Uri.parse(location);
-    final uri = Uri(
-      path: parsed.path.isEmpty ? '/' : parsed.path,
-      query: parsed.hasQuery && parsed.query.isNotEmpty ? parsed.query : null,
-    );
+    final parsed = Uri.tryParse(location);
+    if (parsed == null) {
+      return RouteMatch.unknown(Uri(path: '/${Uri.encodeComponent(location)}'));
+    }
+    final path = parsed.path.isEmpty ? '/' : parsed.path;
+    final query = parsed.query.isEmpty ? null : parsed.query;
+    final uri = Uri(path: path, query: query);
+    final pathDecodes = _decodes(() => uri.pathSegments);
+    final queryDecodes = _decodes(() => uri.queryParametersAll);
+    if (!pathDecodes || !queryDecodes) {
+      return RouteMatch.unknown(
+        Uri(
+          path: pathDecodes ? path : path.replaceAll('%', '%25'),
+          query: queryDecodes ? query : query?.replaceAll('%', '%25'),
+        ),
+      );
+    }
+    return _match(uri);
+  }
+
+  /// Whether the path and query of [location] can be decoded.
+  static bool isWellFormed(String location) {
+    final uri = Uri.tryParse(location);
+    return uri != null &&
+        _decodes(() => uri.pathSegments) &&
+        _decodes(() => uri.queryParametersAll);
+  }
+
+  static bool _decodes(Object Function() read) {
+    try {
+      read();
+      return true;
+    } on FormatException {
+      return false; // not UTF-8
+    } on ArgumentError {
+      return false; // not a percent encoding
+    }
+  }
+
+  RouteMatch _match(Uri uri) {
     final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    final encoded = uri.path.split('/').where((s) => s.isNotEmpty).toList();
     final path = <_Node>[];
     if (!_walk(_root, segments, 0, path)) return RouteMatch.unknown(uri);
     final params = _params(path.last.pattern!, segments);
 
     final branch = <BrookPage>[];
     final patterns = <String>[];
+    final paths = <String>[];
     for (final node in path) {
       final page = node.page;
       if (page == null) continue;
-      final concrete = node.depth == 0
-          ? '/'
-          : '/${segments.take(node.depth).join('/')}';
-      final full = node.wildcard ? '/${segments.join('/')}' : concrete;
+      final depth = node.wildcard ? segments.length : node.depth;
+      final address = '/${encoded.take(depth).join('/')}';
       patterns.add(page.name);
+      paths.add(address);
       branch.add(
         page.copyWith(
-          name: full,
-          key: ValueKey(full),
+          name: '/${segments.take(depth).join('/')}',
+          // The key an entry opened at this address has (see NavEntry).
+          key: ValueKey(address),
           parameters: {...?page.parameters, ...uri.queryParameters, ...params},
         ),
       );
@@ -85,6 +125,7 @@ class RouteTable {
       uri: uri,
       branch: branch,
       patterns: patterns,
+      paths: paths,
       pathParameters: params,
       redirects: path.last.redirects,
     );

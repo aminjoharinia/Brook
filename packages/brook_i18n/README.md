@@ -84,7 +84,7 @@ Text read outside an `Obx` (a `.tr` in a plain `build`, a `const` widget) needs 
 'ar': {'files.zero': ..., 'files.one': ..., 'files.two': ..., 'files.few': ..., 'files.many': ..., 'files.other': ...},
 ```
 
-A missing form falls back to `files.other`, then to `files` itself. The rules are a built-in table (no `intl` dependency) for English-like languages, Persian (0 and 1 are `one`), French and Brazilian Portuguese, Russian / Ukrainian / Belarusian, Polish, Czech / Slovak, Arabic, Hebrew, Romanian, Croatian / Serbian / Bosnian, Lithuanian, Latvian, and languages with no plural (Chinese, Japanese, Korean, Thai, Vietnamese, Indonesian…); others use the English rule. `pluralCategory(language, n)` gives the category directly.
+A missing form falls back to `files.other`, then to `files` itself. The rules are a built-in table (no `intl` dependency) for English-like languages, Persian (0 and 1 are `one`), French and Brazilian Portuguese, Russian / Ukrainian / Belarusian, Polish, Czech / Slovak, Slovenian, Arabic, Hebrew, Romanian, Croatian / Serbian / Bosnian, Lithuanian, Latvian, and languages with no plural (Chinese, Japanese, Korean, Thai, Vietnamese, Indonesian…); others use the English rule. `pluralCategory(language, n)` gives the category directly.
 
 The two-key `trPlural('items', n, args)` / `trPluralParams('items', n, params)` still work: the key's text when `n` is in the language's `one` category, else the plural key's.
 

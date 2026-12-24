@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// The CLDR plural categories. A language uses `other` and some of the rest:
 /// English `one` / `other`, Persian `one` / `other` (with 0 in `one`),
 /// Russian `one` / `few` / `many` / `other`, Arabic all six, Chinese only
@@ -34,13 +36,19 @@ class _Operands {
       v = 0;
       f = 0;
     } else {
-      final text = abs.toString();
-      final dot = text.indexOf('.');
-      final fraction = dot < 0 ? '' : text.substring(dot + 1);
+      // Very small and very large doubles print as 1.5e-7 and 1.5e+21.
+      final parts = abs.toString().split('e');
+      final exponent = parts.length < 2 ? 0 : int.parse(parts[1]);
+      final mantissa = parts.first.split('.');
+      final whole = mantissa.first;
       // 1.0 reads as an integer, as `1` does.
-      final digits = fraction.replaceFirst(RegExp(r'0+$'), '');
-      v = digits.length;
-      f = digits.isEmpty ? 0 : int.parse(digits);
+      final fraction = mantissa.length < 2
+          ? ''
+          : mantissa[1].replaceFirst(RegExp(r'0+$'), '');
+      v = math.max(0, fraction.length - exponent);
+      // With a negative exponent the whole digits are behind the point too.
+      final digits = exponent < 0 ? '$whole$fraction' : fraction;
+      f = v == 0 || digits.isEmpty ? 0 : int.parse(digits);
     }
   }
 
@@ -114,6 +122,16 @@ PluralCategory _arabic(_Operands o) {
     if (_inRange(m100, 11, 99)) return _many;
   }
   return _other;
+}
+
+PluralCategory _slovenian(_Operands o) {
+  if (o.v != 0) return _few;
+  return switch (o.i % 100) {
+    1 => _one,
+    2 => _two,
+    3 || 4 => _few,
+    _ => _other,
+  };
 }
 
 PluralCategory _hebrew(_Operands o) {
@@ -239,6 +257,7 @@ final Map<String, _Rule> _rules = {
   for (final l in ['hr', 'sr', 'bs', 'sh']) l: _southSlavic,
   for (final l in ['cs', 'sk']) l: _czech,
   'pl': _polish,
+  'sl': _slovenian,
   'ar': _arabic,
   'he': _hebrew,
   'iw': _hebrew,
