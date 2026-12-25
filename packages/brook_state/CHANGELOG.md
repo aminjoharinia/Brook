@@ -11,6 +11,8 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - Fix: an `RxMap` read with a key it cannot hold (null, or of another type) gives null, as a `Map` does. It threw.
 - Fix: `toJson()` of an Rx holding a number, string, bool, list or map returns that value. It threw, so `jsonEncode` of `3.obs` did too.
 - Fix: `addAll`, `insertAll` or `setAll` given an iterable that throws part-way notifies about the items it did store. The screen kept showing the old ones.
+- Fix: removing a listener from a closed Rx or a disposed `Computed` does nothing, as with Flutter's `ChangeNotifier`. In debug builds it threw when a `ValueListenableBuilder` went away after the value it showed.
+- Fix: `RxList.reorder` with an index out of range throws before it changes the list (it lost the item), and one that moves nothing no longer notifies.
 
 ## 3.5.0
 

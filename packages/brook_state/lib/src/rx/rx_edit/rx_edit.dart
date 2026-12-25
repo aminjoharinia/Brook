@@ -85,10 +85,15 @@ extension RxListItemEdit<E> on RxList<E> {
   }
 
   /// Moves an item, as `ReorderableListView` reports it ([newIndex] counted
-  /// before the removal). Notifies once.
+  /// before the removal). Notifies once, or not at all when the item stays
+  /// where it is. An index out of range throws a [RangeError].
   void reorder(int oldIndex, int newIndex) {
-    if (newIndex > oldIndex) newIndex -= 1;
     final list = peek;
+    // Before the removal: a failed insert would lose the item.
+    RangeError.checkValidIndex(oldIndex, list, 'oldIndex');
+    RangeError.checkValueInInterval(newIndex, 0, list.length, 'newIndex');
+    if (newIndex > oldIndex) newIndex -= 1;
+    if (newIndex == oldIndex) return;
     list.insert(newIndex, list.removeAt(oldIndex));
     // ignore: invalid_use_of_protected_member
     notifyChange();

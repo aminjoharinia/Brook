@@ -127,7 +127,8 @@ extension ExtensionDialog on BrookInterface {
   }) {
     var leanCancel = onCancel != null || textCancel != null;
     var leanConfirm = onConfirm != null || textConfirm != null;
-    actions ??= [];
+    // A copy: the caller's list may be const, or used again.
+    actions = [...?actions];
 
     if (cancel != null) {
       actions.add(cancel);

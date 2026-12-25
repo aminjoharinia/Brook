@@ -52,6 +52,35 @@ void main() {
     test('a missing :param throws', () {
       expect(() => productRoute.location(), throwsArgumentError);
     });
+
+    test('an optional :param? is filled in, or left out', () {
+      const user = BrookRoute<int>('/user/:id?');
+      expect(user.location({'id': 'a b'}), '/user/a%20b');
+      expect(user.location(), '/user');
+      const tab = BrookRoute<int>('/user/:id?/posts');
+      expect(tab.location({'id': '7'}), '/user/7/posts');
+      expect(tab.location(), '/user/posts');
+      expect(const BrookRoute<int>('/:id?').location(), '/');
+    });
+
+    test('a *wildcard takes one or more segments, each encoded', () {
+      const files = BrookRoute<int>('/files/*path');
+      expect(files.location({'path': 'a b/c'}), '/files/a%20b/c');
+      expect(files.location({'path': '/a/b'}), '/files/a/b');
+      expect(() => files.location(), throwsArgumentError);
+      expect(() => files.location({'path': ''}), throwsArgumentError);
+      // Has no name to fill it by: as written.
+      expect(const BrookRoute<int>('/files/*').location(), '/files/*');
+    });
+
+    test('the route table reads back what location wrote', () {
+      const route = BrookRoute<int>('/u/:id/*path');
+      final table = RouteTable([
+        BrookPage(name: route.name, page: () => const SizedBox()),
+      ]);
+      final path = {'id': 'x/y', 'path': 'a b/c?d'};
+      expect(table.match(route.location(path)).pathParameters, path);
+    });
   });
 
   testWidgets('to sends the arguments; of and current read them typed', (

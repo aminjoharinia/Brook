@@ -10,8 +10,12 @@ final _email = RegExp(
   r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$',
 );
 final _md5 = RegExp(r'^[a-f0-9]{32}$');
-final _sha1 = RegExp(r'(([A-Fa-f0-9]{2}\:){19}[A-Fa-f0-9]{2}|[A-Fa-f0-9]{40})');
-final _sha256 = RegExp(r'([A-Fa-f0-9]{2}\:){31}[A-Fa-f0-9]{2}|[A-Fa-f0-9]{64}');
+final _sha1 = RegExp(
+  r'^(([A-Fa-f0-9]{2}\:){19}[A-Fa-f0-9]{2}|[A-Fa-f0-9]{40})$',
+);
+final _sha256 = RegExp(
+  r'^(([A-Fa-f0-9]{2}\:){31}[A-Fa-f0-9]{2}|[A-Fa-f0-9]{64})$',
+);
 final _binary = RegExp(r'^[0-1]+$');
 final _ipv4 = RegExp(r'^(?:(?:^|\.)(?:2(?:5[0-5]|[0-4]\d)|1?\d?\d)){4}$');
 final _ipv6 = RegExp(
@@ -121,13 +125,15 @@ extension BrookStringUtils on String {
   /// Without spaces: `'your name'` is `'yourname'`.
   String get removeAllWhitespace => replaceAll(' ', '');
 
-  /// `'your name'` is `'yourName'`; null when blank.
+  /// `'your name'` is `'yourName'`; null when blank, empty when there are
+  /// only separators (`'!!!'`).
   String? get camelCase {
     if (trim().isEmpty) return null;
     final words = split(_camelSeparators).where((w) => w.isNotEmpty);
     final joined = words
         .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
         .join();
+    if (joined.isEmpty) return joined;
     return joined[0].toLowerCase() + joined.substring(1);
   }
 

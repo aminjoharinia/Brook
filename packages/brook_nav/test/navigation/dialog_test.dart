@@ -130,6 +130,29 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('defaultDialog leaves the actions list it is given alone', (
+      tester,
+    ) async {
+      await tester.pumpWidget(Wrapper(child: Container()));
+      await tester.pump();
+
+      final actions = <Widget>[const Text('mine')];
+      for (var i = 0; i < 2; i++) {
+        Brook.defaultDialog(actions: actions, onCancel: () {});
+        await tester.pumpAndSettle();
+        expect(find.text('mine'), findsOneWidget);
+        expect(find.text('Cancel'), findsOneWidget);
+        Brook.closeDialog();
+        await tester.pumpAndSettle();
+      }
+      expect(actions, hasLength(1));
+
+      Brook.defaultDialog(actions: const [Text('const')], onConfirm: () {});
+      await tester.pumpAndSettle();
+      expect(find.text('const'), findsOneWidget);
+      expect(find.text('Ok'), findsOneWidget);
+    });
+
     testWidgets("Brook.closeDialog - does not close bottomsheets", (
       tester,
     ) async {

@@ -22,30 +22,48 @@ import 'package:brook_nav/brook_nav.dart';
 class BrookRoute<A> {
   const BrookRoute(this.name);
 
-  /// The route's name as registered in [BrookPage.name], `:param` segments
-  /// included.
+  /// The route's name as registered in [BrookPage.name], `:param` and
+  /// `*wildcard` segments included.
   final String name;
 
-  /// [name] with each `:param` segment replaced from [path]. A segment
-  /// missing from [path] throws an [ArgumentError].
+  /// [name] with its parameters filled in from [path], encoded:
+  ///
+  /// * `:id` - one segment. Missing from [path], it throws an
+  ///   [ArgumentError].
+  /// * `:id?` - the same, but left out when missing.
+  /// * `*rest` - one or more segments, joined with `/` (`'a/b'`). Missing or
+  ///   empty, it throws an [ArgumentError].
   String location([Map<String, String> path = const {}]) {
-    if (!name.contains(':')) return name;
-    return name
-        .split('/')
-        .map((segment) {
-          if (!segment.startsWith(':')) return segment;
-          final key = segment.substring(1);
-          final value = path[key];
-          if (value == null) {
-            throw ArgumentError.value(
-              path,
-              'path',
-              'no value for :$key in route $name',
-            );
-          }
-          return Uri.encodeComponent(value);
-        })
-        .join('/');
+    if (!name.contains(':') && !name.contains('*')) return name;
+    Never missing(String segment) => throw ArgumentError.value(
+      path,
+      'path',
+      'no value for $segment in route $name',
+    );
+    final segments = <String>[];
+    for (final segment in name.split('/')) {
+      if (segment.startsWith(':')) {
+        final optional = segment.endsWith('?');
+        final key = segment.substring(1, segment.length - (optional ? 1 : 0));
+        final value = path[key];
+        if (value != null) {
+          segments.add(Uri.encodeComponent(value));
+        } else if (!optional) {
+          missing(segment);
+        }
+      } else if (segment.startsWith('*') && segment.length > 1) {
+        final rest = (path[segment.substring(1)] ?? '')
+            .split('/')
+            .where((s) => s.isNotEmpty);
+        if (rest.isEmpty) missing(segment);
+        segments.addAll(rest.map(Uri.encodeComponent));
+      } else {
+        segments.add(segment);
+      }
+    }
+    final location = segments.join('/');
+    // Only the part before the first slash is left: `/:id?` without an id.
+    return location.isEmpty ? '/' : location;
   }
 
   /// `Brook.toNamed` to this route with [arguments]. [parameters] go in the

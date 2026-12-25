@@ -8,6 +8,11 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - Fix: removing (or replacing) a `BrookApp` while a snackbar shows no longer throws. The snackbar was disposed twice, and the app's own cleanup did not finish.
 - Fix: `cancelAllSnackbars` completes the `future` of the snackbars still waiting, and one shown while the current one slides out stays known to `isSnackbarOpen` and `closeCurrentSnackbar`.
 - Fix: `parameters:` added to an address keep its repeated query values (`/s?tag=a&tag=b` lost `tag=a`).
+- Fix: `BrookRoute` fills in optional and wildcard segments. `/user/:id?` threw even with an `id`, and `/files/*path` opened the address `/files/*path`. A `*path` without a value now throws an `ArgumentError`, as `:id` does.
+- Fix: `IndexedRouteBuilder` picks the longest route the address is in, by whole segments. `/` won over every route after it, and `/homework` counted as `/home`.
+- Fix: a link to the root of the site with its host (`https://example.com/`) opens `initialRoute`, as `/` does.
+- Fix: `Brook.defaultDialog` no longer adds its buttons to the `actions` list it is given. A list used again collected them, and a `const` one threw.
+- Deprecated: `persistent:` of `Brook.bottomSheet` and `isPersistent` of `BrookModalBottomSheetRoute`. They never had an effect.
 
 ## 3.5.0
 

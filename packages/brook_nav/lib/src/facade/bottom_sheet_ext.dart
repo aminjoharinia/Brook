@@ -10,6 +10,7 @@ extension ExtensionBottomSheet on BrookInterface {
     Widget bottomsheet, {
     Color? backgroundColor,
     double? elevation,
+    @Deprecated('It never had an effect. Remove it; the sheet stays the same.')
     bool persistent = true,
     ShapeBorder? shape,
     Clip? clipBehavior,
@@ -27,7 +28,6 @@ extension ExtensionBottomSheet on BrookInterface {
     return Navigator.of(overlayContext!, rootNavigator: useRootNavigator).push(
       BrookModalBottomSheetRoute<T>(
         builder: (_) => bottomsheet,
-        isPersistent: persistent,
         theme: Theme.of(key.currentContext!),
         isScrollControlled: isScrollControlled,
 

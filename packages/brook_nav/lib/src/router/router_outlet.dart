@@ -161,6 +161,12 @@ typedef NavigatorItemBuilderBuilder = Widget Function(
   int index,
 );
 
+/// Builds with the index of the route in [routes] the current address is
+/// in, for a tab bar or a navigation rail.
+///
+/// An address is in a route when it is that route or below it: `/home/a` is
+/// in `/home`, `/homework` is not. The longest such route wins, so `/` can
+/// be a tab too. The index is 0 when the address is in none of them.
 class IndexedRouteBuilder<T> extends StatelessWidget {
   const IndexedRouteBuilder({
     super.key,
@@ -170,15 +176,25 @@ class IndexedRouteBuilder<T> extends StatelessWidget {
   final List<String> routes;
   final NavigatorItemBuilderBuilder builder;
 
-  // Method to get the current index based on the route
-  int _getCurrentIndex(String currentLocation) {
-    for (int i = 0; i < routes.length; i++) {
-      if (currentLocation.startsWith(routes[i])) {
-        return i;
+  int _getCurrentIndex(String location) {
+    var index = 0, longest = -1;
+    for (var i = 0; i < routes.length; i++) {
+      var route = routes[i];
+      if (route.endsWith('/')) route = route.substring(0, route.length - 1);
+      if (route.length > longest && _isIn(location, route)) {
+        index = i;
+        longest = route.length;
       }
     }
-    return 0; // default index
+    return index;
   }
+
+  /// Whether [location] starts with [route] and [route] ends there at the
+  /// end of a segment (or of a query parameter).
+  static bool _isIn(String location, String route) =>
+      location.startsWith(route) &&
+      (location.length == route.length ||
+          '/?&#'.contains(location[route.length]));
 
   @override
   Widget build(BuildContext context) {
