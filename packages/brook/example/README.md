@@ -1,6 +1,6 @@
 # Brook examples
 
-One app, six small demos, each a few files you can copy from. Every demo has widget tests in [test/](test/), with the backends swapped through `Dep.overrideWith`.
+One app, seven small demos, each a few files you can copy from. Every demo has widget tests in [test/](test/), with the backends swapped through `Dep.overrideWith`.
 
 ```bash
 cd packages/brook/example
@@ -16,6 +16,7 @@ flutter test
 | Weather | `RxFuture`: loading, success, error and retry; switching cities fast keeps only the newest answer | [weather/](lib/demos/weather/) |
 | Account | a page `redirect` that sends signed-out visitors to the login page and back, sign-in as an `RxCommand` | [account/](lib/demos/account/) |
 | Language and theme | `Brook.updateLocale`, CLDR plurals, native digits, right-to-left chosen by the app (`directionFor`), `Brook.changeThemeMode` | [settings/](lib/demos/settings/) |
+| Page transitions | every `Transition` to tap through, at normal speed or in slow motion, with the swipe back | [transitions/](lib/demos/transitions/) |
 
 The app itself is in [lib/app/](lib/app/): the pages and their bindings ([app.dart](lib/app/app.dart)), the addresses ([routes.dart](lib/app/routes.dart)), the dictionaries in English, German and Persian ([translations.dart](lib/app/translations.dart)), and a home grid that adapts to the window ([home_page.dart](lib/app/home_page.dart), `context.responsive`).
 

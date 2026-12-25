@@ -1041,7 +1041,7 @@ class BrookDelegate extends RouterDelegate<Uri>
       curve: curve ?? Brook.defaultTransitionCurve,
       fullscreenDialog: fullscreenDialog,
       bindings: bindings,
-      transitionDuration: duration ?? Brook.defaultTransitionDuration,
+      transitionDuration: duration,
       preventDuplicates: preventDuplicates,
       preventDuplicateHandlingMode: preventDuplicateHandlingMode,
     );

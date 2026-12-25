@@ -11,6 +11,7 @@ import '../demos/shop/cart_page.dart';
 import '../demos/shop/product_page.dart';
 import '../demos/shop/shop_page.dart';
 import '../demos/todos/todos_page.dart';
+import '../demos/transitions/transitions_page.dart';
 import '../demos/weather/weather_page.dart';
 import 'home_page.dart';
 import 'routes.dart';
@@ -68,6 +69,11 @@ class ExampleApp extends StatelessWidget {
         ),
         BrookPage(name: Routes.login, page: () => const LoginPage()),
         BrookPage(name: Routes.settings, page: () => const SettingsPage()),
+        BrookPage(
+          name: Routes.transitions,
+          page: () => const TransitionsPage(),
+          binding: TransitionsBinding(),
+        ),
       ],
     );
   }

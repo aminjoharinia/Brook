@@ -15,6 +15,7 @@ abstract final class Routes {
   static const account = '/account';
   static const login = '/login';
   static const settings = '/settings';
+  static const transitions = '/transitions';
 }
 
 const productRoute = BrookRoute<Product>('/shop/product/:id');

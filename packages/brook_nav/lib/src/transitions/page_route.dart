@@ -1,8 +1,12 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'package:brook_state/brook_state.dart';
 import 'package:brook_nav/brook_nav.dart';
+
+import '../app/brook_root.dart';
+import 'motion_transitions.dart';
 
 class BrookPageRoute<T> extends PageRoute<T>
     with BrookPageRouteTransitionMixin<T> {
@@ -74,6 +78,112 @@ class BrookPageRoute<T> extends PageRoute<T>
     _child = null;
     _scope?.close();
     _scope = null;
+  }
+
+  /// Where [Transition.tapReveal] and [Transition.liquid] start from.
+  Alignment? _tapped;
+
+  @override
+  void install() {
+    super.install();
+    // Not the bare name: that is Brook's own `navigator`, the root one.
+    _tapped = TapOrigin.take(this.navigator!);
+  }
+
+  /// The transition this page moves with; null for a custom one.
+  Transition? get _moving {
+    if (customTransition != null) return null;
+    if (transition != null || fullscreenDialog) return transition;
+    return BrookRootState.maybeController?.defaultTransition;
+  }
+
+  /// [value] of the animation, with the curve. A finger moves the page
+  /// evenly; a page that names no curve (they are linear) gets a softer one.
+  double _progress(double value) {
+    if (popGestureInProgress) return value;
+    final own = curve;
+    final used = own == null || own == Curves.linear
+        ? Curves.easeInOutCubic
+        : own;
+    return used.transform(value.clamp(0, 1));
+  }
+
+  /// This page [value] of the way in, for the transitions of
+  /// `motion_transitions.dart`.
+  @internal
+  Widget buildMotion(double value, Widget child) {
+    final progress = _progress(value);
+    final origin = alignment ?? _tapped ?? Alignment.center;
+    return switch (_moving) {
+      Transition.tapReveal => TapRevealTransition(
+        progress: progress,
+        origin: origin,
+        child: child,
+      ),
+      Transition.liquid => LiquidTransition(
+        progress: progress,
+        origin: origin,
+        child: child,
+      ),
+      Transition.depth => DepthTransition(progress: progress, child: child),
+      _ => child,
+    };
+  }
+
+  /// The page above this one, also while it leaves.
+  BrookPageRoute<dynamic>? _pageAbove;
+
+  void _setAbove(Route<dynamic>? next) {
+    _pageAbove = next is BrookPageRoute && canTransitionTo(next) ? next : null;
+  }
+
+  @override
+  void didChangeNext(Route<dynamic>? nextRoute) {
+    _setAbove(nextRoute);
+    super.didChangeNext(nextRoute);
+  }
+
+  @override
+  void didPopNext(Route<dynamic> nextRoute) {
+    _setAbove(nextRoute);
+    super.didPopNext(nextRoute);
+  }
+
+  /// A page opening above with one of the `motion_transitions.dart` decides
+  /// how this one moves, whatever transition this one has: it stays in place
+  /// under a circle, drifts from a wave, sinks under a sheet.
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final above = _pageAbove;
+    final below = switch (above?._moving) {
+      Transition.tapReveal => TapRevealTransition.below,
+      Transition.liquid => LiquidTransition.below,
+      Transition.depth => DepthTransition.below,
+      _ => null,
+    };
+    if (below == null || secondaryAnimation.isDismissed) {
+      return super.buildTransitions(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
+    }
+    return below(
+      context,
+      above!._progress(secondaryAnimation.value),
+      super.buildTransitions(
+        context,
+        animation,
+        kAlwaysDismissedAnimation,
+        child,
+      ),
+    );
   }
 
   bool _handledPopInternally = false;

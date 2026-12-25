@@ -1,11 +1,14 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/locales.dart';
 import 'package:brook_state/brook_state.dart';
 import 'package:brook_nav/brook_nav.dart';
+
+import '../transitions/motion_transitions.dart';
 
 class ConfigData {
   final ValueChanged<Routing?>? routingCallback;
@@ -346,12 +349,16 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
 
   late ConfigData config;
 
+  // One of its own for each root: a new app starts before the old one ends.
+  void _onPointer(PointerEvent event) => TapOrigin.handle(event);
+
   @override
   void initState() {
     config = widget.config;
     _applyPendingTheme();
     BrookRootState._controller = this;
     Engine.instance.addObserver(this);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
     onInit();
     super.initState();
   }
@@ -464,6 +471,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   /// find them, as in GetX 4. Tests clear everything with `Brook.reset()`.
   void onClose() {
     _home.dispose();
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     config.routerDelegate?.removeListener(_onStackChange);
     BrookOverlays.changes.removeListener(_onOverlayChange);
     // A BrookApp replaced by another one (a new key in the same place, as in
@@ -471,6 +479,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     // the shared root and overlay count are the new app's by then.
     if (identical(_controller, this)) {
       BrookOverlays.reset();
+      TapOrigin.clear();
       _controller = null;
     }
     config.onDispose?.call();
@@ -613,6 +622,17 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   Transition? get defaultTransition =>
       config.defaultTransition ??
       (config.customTransition == null ? getThemeTransition() : null);
+
+  /// How long a page with this [transition] takes when it names no duration:
+  /// the app's `transitionDuration`, else what suits the transition. Without
+  /// one, that of [defaultTransition] if the page uses it ([isDefault]).
+  Duration transitionDurationFor(
+    Transition? transition, {
+    bool isDefault = true,
+  }) =>
+      config.transitionDuration ??
+      motionDuration(transition ?? (isDefault ? defaultTransition : null)) ??
+      config.defaultTransitionDuration;
 
   /// The [Transition] for the `pageTransitionsTheme` of the app's current
   /// theme. Null when it has a builder of its own for the platform: the

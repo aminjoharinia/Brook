@@ -28,6 +28,12 @@ const _demos = [
   ),
   _Demo(Routes.account, Icons.lock_outline, 'demo_account', 'demo_account_sub'),
   _Demo(Routes.settings, Icons.translate, 'demo_settings', 'demo_settings_sub'),
+  _Demo(
+    Routes.transitions,
+    Icons.animation,
+    'demo_transitions',
+    'demo_transitions_sub',
+  ),
 ];
 
 /// The list of demos: one column on a phone, two on a tablet, three on a

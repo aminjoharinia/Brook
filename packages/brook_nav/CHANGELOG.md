@@ -2,6 +2,12 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.6.0
+
+- New: three page transitions, for `transition:` of a page and `defaultTransition:` of the app. `Transition.tapReveal` opens the page as a circle from the place that was tapped. `Transition.liquid` lets it flow in as a wave, highest where the tap was. `Transition.depth` raises it as a sheet while the page under it sinks back.
+- They follow the swipe back, take 450 to 700 ms unless a duration is given, and ease in and out unless the page has a `curve`. `alignment:` of the page sets the place `tapReveal` and `liquid` start from; without it or a tap, that is the center.
+- A `switch` over all values of `Transition` needs the three new ones, or a default.
+
 ## 3.5.1
 
 - Fix: `SnackbarController.close` threw for a snackbar still waiting for its turn (now never shown), for one already closed (now does nothing), and later on after `close(withAnimations: false)`, when the snackbar's timer ran out.

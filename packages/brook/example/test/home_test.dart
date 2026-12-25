@@ -13,6 +13,7 @@ void main() {
       'Weather',
       'Account',
       'Language and theme',
+      'Page transitions',
     ]) {
       expect(find.text(title), findsOneWidget);
     }

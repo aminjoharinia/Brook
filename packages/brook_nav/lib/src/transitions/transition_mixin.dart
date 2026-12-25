@@ -809,6 +809,26 @@ Cannot read the previousTitle for a route that has not yet been installed''');
             ),
           );
 
+        case Transition.tapReveal:
+        case Transition.liquid:
+        case Transition.depth:
+          return route.buildMotion(
+            iosAnimation.value,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
+
         default:
           final customTransition = BrookRoot.of(context)
               .config

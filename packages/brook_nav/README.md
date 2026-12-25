@@ -85,6 +85,26 @@ BrookPage(
 
 The outlet shows the pages of the current address below `parent` (all levels, or `levels:`). A pop inside it moves the address up a level and the URL follows. `Brook.currentRoute` is the full address. `id:` / `Brook.nestedKey` are for independent navigators with their own history.
 
+## Transitions
+
+`transition:` on a page or in `Brook.to`, `defaultTransition:` for the whole app:
+
+```dart
+BrookPage(
+  name: '/photo/:id',
+  transition: Transition.tapReveal,
+  page: () => const Photo(),
+)
+```
+
+- Slides: `rightToLeft`, `leftToRight`, `upToDown`, `downToUp`, `rightToLeftWithFade`, `leftToRightWithFade`, `cupertino`.
+- Fades: `fade` (rising), `fadeIn`.
+- Growing: `zoom`, `topLevel`, `size`, `circularReveal` (from the center), `tapReveal` (from the place tapped).
+- `liquid`: a wave, highest where the tap was. `depth`: a sheet rises and the page under it sinks back.
+- `native` (Flutter's for the platform), `noTransition`.
+
+`tapReveal` and `liquid` start from the page's `alignment:` instead, when it has one. For one of your own, extend `CustomTransition` and pass it as `customTransition:`.
+
 ## Overlays
 
 `Brook.dialog`, `defaultDialog`, `generalDialog`, `bottomSheet`, `snackbar` / `rawSnackbar`, `showOverlay`. `Brook.back()` and the system back button close a snackbar, then a dialog or sheet (on the root navigator, then on an outlet's), then the page; the last page stays. `back(times: n)` counts each dialog or sheet as a step. `Brook.isDialogOpen` / `isBottomSheetOpen` count the open ones on any navigator; `closeDialog` / `closeBottomSheet` close the newest one and `closeAllDialogs` / `closeAllBottomSheets` all of them, whatever is above; those under a page opened later stay.

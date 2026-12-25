@@ -1,0 +1,205 @@
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+
+import 'circular_reveal_clipper.dart';
+import 'transition.dart';
+
+/// Where the screen was last touched, until a page takes it: the place
+/// [Transition.tapReveal] and [Transition.liquid] start from.
+abstract final class TapOrigin {
+  static Offset? _last;
+
+  /// Hears every pointer of the app; [BrookRoot] registers it.
+  static void handle(PointerEvent event) {
+    if (event is PointerDownEvent) _last = event.position;
+  }
+
+  /// The last touch as a place in [navigator], for the page opening in it.
+  /// Null without a touch since the page before, or before the first layout.
+  ///
+  /// Each touch is used once: a page opened later by code (a timer, a link)
+  /// has nothing to do with it.
+  static Alignment? take(NavigatorState navigator) {
+    final last = _last;
+    _last = null;
+    final box = navigator.context.findRenderObject();
+    if (last == null || box is! RenderBox || !box.hasSize || box.size.isEmpty) {
+      return null;
+    }
+    final place = box.globalToLocal(last);
+    return Alignment(
+      place.dx / box.size.width * 2 - 1,
+      place.dy / box.size.height * 2 - 1,
+    );
+  }
+
+  static void clear() => _last = null;
+}
+
+/// How long these transitions take when nothing else says so. The others take
+/// 300 ms, too short to see a wave. Null for the others.
+Duration? motionDuration(Transition? transition) => switch (transition) {
+  Transition.tapReveal => const Duration(milliseconds: 450),
+  Transition.liquid => const Duration(milliseconds: 700),
+  Transition.depth => const Duration(milliseconds: 450),
+  _ => null,
+};
+
+/// The page opens as a circle, growing from [origin].
+class TapRevealTransition extends StatelessWidget {
+  const TapRevealTransition({
+    super.key,
+    required this.progress,
+    required this.origin,
+    required this.child,
+  });
+
+  /// From 0 (not there yet) to 1 (the whole page).
+  final double progress;
+  final Alignment origin;
+  final Widget child;
+
+  /// The page under it stays as it is.
+  static Widget below(BuildContext context, double progress, Widget child) =>
+      child;
+
+  @override
+  Widget build(BuildContext context) => ClipPath(
+    clipBehavior: progress >= 1 ? Clip.none : Clip.antiAlias,
+    clipper: CircularRevealClipper(
+      fraction: progress.clamp(0, 1),
+      centerAlignment: origin,
+      minRadius: 0,
+    ),
+    child: child,
+  );
+}
+
+/// The page flows in from the end edge, in a wave that is highest at the
+/// height of [origin].
+class LiquidTransition extends StatelessWidget {
+  const LiquidTransition({
+    super.key,
+    required this.progress,
+    required this.origin,
+    required this.child,
+  });
+
+  /// From 0 (not there yet) to 1 (the whole page).
+  final double progress;
+  final Alignment origin;
+  final Widget child;
+
+  /// The page under it drifts away from the wave.
+  static Widget below(BuildContext context, double progress, Widget child) {
+    final toStart = Directionality.of(context) == TextDirection.ltr ? -1 : 1;
+    return FractionalTranslation(
+      translation: Offset(.14 * progress * toStart, 0),
+      child: child,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ClipPath(
+    clipBehavior: progress >= 1 ? Clip.none : Clip.antiAlias,
+    clipper: LiquidClipper(
+      progress: progress.clamp(0, 1),
+      crest: ((origin.y + 1) / 2).clamp(0, 1),
+      fromRight: Directionality.of(context) == TextDirection.ltr,
+    ),
+    child: child,
+  );
+}
+
+/// The part of a page a wave has reached. See [LiquidTransition].
+class LiquidClipper extends CustomClipper<Path> {
+  const LiquidClipper({
+    required this.progress,
+    required this.crest,
+    required this.fromRight,
+  });
+
+  final double progress;
+
+  /// The height of the wave's tip, from 0 (top) to 1 (bottom).
+  final double crest;
+  final bool fromRight;
+
+  static const _steps = 60;
+
+  /// How much of the width the page covers at [y] (0 to 1).
+  double coverAt(double y) {
+    final distance = (y - crest) / .2;
+    final wave = math.exp(-distance * distance);
+    return (progress + .48 * math.sin(math.pi * progress) * wave).clamp(0, 1);
+  }
+
+  @override
+  Path getClip(Size size) {
+    if (progress >= 1) return Path()..addRect(Offset.zero & size);
+    if (progress <= 0) return Path();
+    final edge = fromRight ? size.width : 0.0;
+    final path = Path()..moveTo(edge, 0);
+    for (var i = 0; i <= _steps; i++) {
+      final y = i / _steps;
+      final cover = coverAt(y) * size.width;
+      path.lineTo(fromRight ? size.width - cover : cover, y * size.height);
+    }
+    return path
+      ..lineTo(edge, size.height)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(LiquidClipper oldClipper) =>
+      progress != oldClipper.progress ||
+      crest != oldClipper.crest ||
+      fromRight != oldClipper.fromRight;
+}
+
+/// The page rises as a sheet, and the one under it sinks back.
+class DepthTransition extends StatelessWidget {
+  const DepthTransition({
+    super.key,
+    required this.progress,
+    required this.child,
+  });
+
+  /// From 0 (not there yet) to 1 (the whole page).
+  final double progress;
+  final Widget child;
+
+  static const _radius = 28.0;
+
+  /// The page under it: smaller, darker and with round corners.
+  static Widget below(BuildContext context, double progress, Widget child) =>
+      ColoredBox(
+        color: const Color(0xFF000000),
+        child: Transform.scale(
+          scale: 1 - .1 * progress,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_radius * progress),
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                color: Color.fromRGBO(0, 0, 0, (.35 * progress).clamp(0, 1)),
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => FractionalTranslation(
+    translation: Offset(0, 1 - progress),
+    child: ClipRRect(
+      clipBehavior: progress >= 1 ? Clip.none : Clip.antiAlias,
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(_radius * (1 - progress).clamp(0, 1)),
+      ),
+      child: child,
+    ),
+  );
+}
