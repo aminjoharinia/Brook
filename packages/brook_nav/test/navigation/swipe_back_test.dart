@@ -210,6 +210,55 @@ void main() {
       expect(t.getCenter(find.text('list')).dx, 400);
     });
 
+    testWidgets('with a page under the shell, still goes to the list first', (
+      t,
+    ) async {
+      await pump(t, shell());
+      Brook.toNamed('/shell/list');
+      await t.pumpAndSettle();
+      Brook.toNamed('/shell/list/item');
+      await t.pumpAndSettle();
+      await swipe(t);
+      expect(current(), '/shell/list');
+      expect(find.text('item'), findsNothing);
+      expect(t.getCenter(find.text('list')).dx, 400);
+      // Nothing left in the outlet: now the shell goes.
+      await swipe(t);
+      expect(current(), '/');
+      expect(find.text('list'), findsNothing);
+      expect(t.getCenter(find.text('home')).dx, 400);
+    });
+
+    testWidgets('a PopScope in the outlet keeps the shell too', (t) async {
+      await pump(t, [
+        BrookPage(
+          name: '/shell',
+          popGesture: true,
+          participatesInRootNavigator: true,
+          transition: Transition.cupertino,
+          page: () => Scaffold(body: BrookRouterOutlet(parent: '/shell')),
+          children: [
+            BrookPage(
+              name: '/list',
+              page: () => text('list'),
+              children: [
+                BrookPage(
+                  name: '/form',
+                  popGesture: true,
+                  page: () => PopScope(canPop: false, child: text('form')),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ]);
+      Brook.toNamed('/shell/list/form');
+      await t.pumpAndSettle();
+      await swipe(t);
+      expect(current(), '/shell/list/form');
+      expect(t.getCenter(find.text('form')).dx, 400);
+    });
+
     testWidgets('of the shell itself, goes to the page under the shell', (
       t,
     ) async {

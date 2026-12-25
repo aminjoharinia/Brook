@@ -2,6 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.5.1
+
+- Fix: `trCount` uses the current language's text for the key when that language has no plural forms. It took the forms of the fallback language first, so a French app could show "3 items".
+
 ## 3.5.0
 
 - Fix: plural forms of numbers Dart prints with an exponent (`1.5e-7`, `1.5e21`) threw a `FormatException`.

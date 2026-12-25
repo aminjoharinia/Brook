@@ -500,10 +500,11 @@ extension BrookNavigationExt on BrookInterface {
   bool? get defaultPopGesture => _getxController.defaultPopGesture;
   bool get defaultOpaqueRoute => _getxController.defaultOpaqueRoute;
 
-  Transition? get defaultTransition => _getxController.defaultTransition;
+  Transition? get defaultTransition => rootController.defaultTransition;
 
   Duration get defaultTransitionDuration {
-    return _getxController.defaultTransitionDuration;
+    return _getxController.transitionDuration ??
+        _getxController.defaultTransitionDuration;
   }
 
   Curve get defaultTransitionCurve => _getxController.defaultTransitionCurve;

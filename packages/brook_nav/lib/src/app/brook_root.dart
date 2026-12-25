@@ -583,10 +583,6 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     Brook.isLogEnable = config.enableLog ?? kDebugMode;
     Brook.log = config.logWriterCallback ?? defaultLogWriterCallback;
 
-    if (config.defaultTransition == null) {
-      config = config.copyWith(defaultTransition: getThemeTransition());
-    }
-
     // defaultOpaqueRoute = config.opaqueRoute ?? true;
     // defaultPopGesture = config.popGesture ?? (iOS);
     // defaultTransitionDuration =
@@ -612,22 +608,42 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     config.onReady?.call();
   }
 
+  /// The transition of pages that name none: the app's `defaultTransition`,
+  /// else its `customTransition` (null here), else the theme's.
+  Transition? get defaultTransition =>
+      config.defaultTransition ??
+      (config.customTransition == null ? getThemeTransition() : null);
+
+  /// The [Transition] for the `pageTransitionsTheme` of the app's current
+  /// theme. Null when it has a builder of its own for the platform: the
+  /// pages then use that builder as it is.
   Transition? getThemeTransition() {
-    final platform = Theme.of(context).platform;
-    final matchingTransition =
-        Brook.theme.pageTransitionsTheme.builders[platform];
-    switch (matchingTransition) {
-      case CupertinoPageTransitionsBuilder():
-        return Transition.cupertino;
-      case ZoomPageTransitionsBuilder():
-        return Transition.zoom;
-      case FadeUpwardsPageTransitionsBuilder():
-        return Transition.fade;
-      case OpenUpwardsPageTransitionsBuilder():
-        return Transition.native;
-      default:
-        return null;
-    }
+    // From the config: this widget is above the app's Theme.
+    final theme = _currentTheme;
+    final platform = theme?.platform ?? defaultTargetPlatform;
+    const defaults = PageTransitionsTheme();
+    final builder =
+        (theme?.pageTransitionsTheme ?? defaults).builders[platform];
+    return switch (builder) {
+      CupertinoPageTransitionsBuilder() => Transition.cupertino,
+      FadeUpwardsPageTransitionsBuilder() => Transition.fade,
+      ZoomPageTransitionsBuilder()
+          when builder == defaults.builders[platform] =>
+        Transition.zoom,
+      _ => null,
+    };
+  }
+
+  /// The theme the app shows, null for Flutter's default one.
+  ThemeData? get _currentTheme {
+    final dark = switch (config.themeMode) {
+      ThemeMode.dark => true,
+      ThemeMode.light => false,
+      _ =>
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+            Brightness.dark,
+    };
+    return dark ? config.darkTheme ?? config.theme : config.theme;
   }
 
   bool get _followsDevice => config.followDeviceLocale ?? config.locale == null;

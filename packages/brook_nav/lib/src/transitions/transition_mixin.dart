@@ -821,7 +821,19 @@ Cannot read the previousTitle for a route that has not yet been installed''');
               route.alignment,
               animation,
               secondaryAnimation,
-              child,
+              BrookBackGestureDetector<T>(
+                popGestureEnable: () =>
+                    _isPopGestureEnabled(route, canSwipe(route), context),
+                onStartPopGesture: () {
+                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                  return _startPopGesture(route);
+                },
+                limitedSwipe: limitedSwipe,
+                gestureWidth:
+                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+                initialOffset: initialOffset,
+                child: child,
+              ),
             );
           }
 
@@ -899,6 +911,13 @@ Cannot read the previousTitle for a route that has not yet been installed''');
 
     // Don't perfome swipe if canSwipe be false
     if (!canSwipe) return false;
+
+    // A shell lies under the finger too, but the page in its outlet goes back
+    // first, as with `Brook.back()`.
+    final delegate = Router.maybeOf(route.navigator!.context)?.routerDelegate;
+    if (delegate is BrookDelegate && delegate.outletCanPopIn(route)) {
+      return false;
+    }
 
     // Looks like a back gesture would be welcome!
     return true;

@@ -2,6 +2,8 @@
 // the one under it.
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,4 +72,78 @@ void main() {
     await t.pumpAndSettle();
     expect(routeOf('B').previousTitle.value, 'A');
   });
+
+  group("the theme's own page transition", () {
+    ThemeData theme(PageTransitionsBuilder builder) => ThemeData(
+      platform: TargetPlatform.iOS,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {TargetPlatform.iOS: builder},
+      ),
+    );
+    const fade = FadeUpwardsPageTransitionsBuilder();
+    const cupertino = CupertinoPageTransitionsBuilder();
+    const home = Scaffold(body: Text('home'));
+
+    testWidgets('is the default one on iOS', (t) async {
+      await t.pumpWidget(BrookApp(theme: theme(fade), home: home));
+      expect(Brook.defaultTransition, Transition.fade);
+      Brook.changeTheme(theme(cupertino));
+      expect(Brook.defaultTransition, Transition.cupertino);
+      await t.pumpAndSettle();
+    });
+
+    testWidgets('is used as it is when Brook has no such one', (t) async {
+      await t.pumpWidget(BrookApp(theme: theme(const _Marked()), home: home));
+      await t.pumpAndSettle();
+      expect(Brook.defaultTransition, isNull);
+      Brook.to(() => const Scaffold(body: Text('a')));
+      await t.pumpAndSettle();
+      expect(
+        find.ancestor(of: find.text('a'), matching: find.byKey(_Marked.key)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('comes from the dark theme in dark mode', (t) async {
+      await t.pumpWidget(
+        BrookApp(
+          theme: theme(cupertino),
+          darkTheme: theme(fade),
+          themeMode: ThemeMode.dark,
+          home: home,
+        ),
+      );
+      expect(Brook.defaultTransition, Transition.fade);
+      Brook.changeThemeMode(ThemeMode.light);
+      expect(Brook.defaultTransition, Transition.cupertino);
+      await t.pumpAndSettle();
+    });
+
+    testWidgets("gives way to the app's defaultTransition", (t) async {
+      await t.pumpWidget(
+        BrookApp(
+          theme: theme(fade),
+          defaultTransition: Transition.zoom,
+          home: home,
+        ),
+      );
+      expect(Brook.defaultTransition, Transition.zoom);
+      await t.pumpAndSettle();
+    });
+  });
+}
+
+class _Marked extends PageTransitionsBuilder {
+  const _Marked();
+
+  static const key = Key('marked');
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T>? route,
+    BuildContext? context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => KeyedSubtree(key: key, child: child);
 }

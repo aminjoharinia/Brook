@@ -52,17 +52,22 @@ extension ExtensionBottomSheet on BrookInterface {
     );
   }
 
+  /// Closes the newest open bottom sheet, returning a [result], if provided.
+  /// A dialog above it stays. [id] picks a nested navigator; without it, the
+  /// sheet can be on any.
   void closeBottomSheet<T>({String? id, T? result}) {
-    // Stop if there is no bottomsheet open
-    if (isBottomSheetOpen == null || !isBottomSheetOpen!) return;
-
-    closeOverlay(id: id, result: result);
+    closeOverlaysOf(
+      const {OverlayKind.bottomSheet},
+      all: false,
+      id: id,
+      result: result,
+    );
   }
 
+  /// Closes every open bottom sheet, on the navigator for [id] or (when null)
+  /// on any. Dialogs stay.
   void closeAllBottomSheets({String? id}) {
-    while (isBottomSheetOpen!) {
-      if (!popTopOverlay(id)) break;
-    }
+    closeOverlaysOf(const {OverlayKind.bottomSheet}, all: true, id: id);
   }
 
   /// Whether a bottom sheet is open, on any navigator.

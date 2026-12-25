@@ -87,7 +87,7 @@ The outlet shows the pages of the current address below `parent` (all levels, or
 
 ## Overlays
 
-`Brook.dialog`, `defaultDialog`, `generalDialog`, `bottomSheet`, `snackbar` / `rawSnackbar`, `showOverlay`. `Brook.back()` and the system back button close a snackbar, then a dialog or sheet (on the root navigator, then on an outlet's), then the page; the last page stays. `back(times: n)` counts each dialog or sheet as a step. `Brook.isDialogOpen` / `isBottomSheetOpen` count the open ones on any navigator; `closeAllDialogs` / `closeAllBottomSheets` only pop those.
+`Brook.dialog`, `defaultDialog`, `generalDialog`, `bottomSheet`, `snackbar` / `rawSnackbar`, `showOverlay`. `Brook.back()` and the system back button close a snackbar, then a dialog or sheet (on the root navigator, then on an outlet's), then the page; the last page stays. `back(times: n)` counts each dialog or sheet as a step. `Brook.isDialogOpen` / `isBottomSheetOpen` count the open ones on any navigator; `closeDialog` / `closeBottomSheet` close the newest one and `closeAllDialogs` / `closeAllBottomSheets` all of them, whatever is above; those under a page opened later stay.
 
 ## Tests
 

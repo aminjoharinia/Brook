@@ -747,6 +747,27 @@ class BrookDelegate extends RouterDelegate<Uri>
     return null;
   }
 
+  /// Whether an outlet inside [page] (a shell) has something of its own to
+  /// go back to: a page above another one, a dialog or an open drawer. A
+  /// swipe back belongs to it then, not to the shell.
+  bool outletCanPopIn(ModalRoute<Object?> page) {
+    final shell = page.subtreeContext;
+    if (shell == null) return false;
+    for (final key in _outletNavigators) {
+      final navigator = key.currentState;
+      if (navigator == null || !navigator.canPop() || !_showsTopEntry(key)) {
+        continue;
+      }
+      var inside = false;
+      navigator.context.visitAncestorElements((element) {
+        inside = identical(element, shell);
+        return !inside;
+      });
+      if (inside) return true;
+    }
+    return false;
+  }
+
   /// Asks the dialog or sheet on top to close ([NavigatorState.maybePop],
   /// so a `PopScope` can refuse). True when there was one, even if it
   /// refused: the page under it stays.
