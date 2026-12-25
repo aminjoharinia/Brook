@@ -479,6 +479,18 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   }
 
   @override
+  void deactivate() {
+    config.snackBarQueue.pause();
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    config.snackBarQueue.resume();
+  }
+
+  @override
   void dispose() {
     onClose();
     super.dispose();

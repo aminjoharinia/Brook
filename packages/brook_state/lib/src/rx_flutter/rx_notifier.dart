@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/brook_state.dart';
 
+import '../rx/rx_types/plain_json.dart';
 import '../simple/list_notifier.dart';
 import 'rebuild_trace.dart';
 
@@ -298,7 +299,10 @@ class Value<T> extends ListNotifier
   @override
   String toString() => value.toString();
 
-  dynamic toJson() => (value as dynamic)?.toJson();
+  dynamic toJson() {
+    final value = this.value;
+    return isPlainJson(value) ? value : (value as dynamic).toJson();
+  }
 }
 
 /// BrookNotifier has a native status and state implementation, with the

@@ -6,6 +6,11 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 
 - Fix: `RxMap.assignAll` copies the map it is given. Editing the `RxMap` afterwards changed that map too, or threw when it was `const`.
 - Fix: an edit of an `RxList`, `RxMap` or `RxSet` that changes nothing (removing an item that is not there, `addAll([])`, clearing an empty one) no longer notifies. It rebuilt widgets, and an `RxHistory` dropped its redo steps.
+- Fix: `ScrollMixin` loads again after an `onEndScroll` or `onTopScroll` that threw. One failed load stopped it for good.
+- Fix: closing a scope (or `Brook.reset()`) closes everything in it even if one `onClose` throws. The others stayed open. The error is still thrown, at the end.
+- Fix: an `RxMap` read with a key it cannot hold (null, or of another type) gives null, as a `Map` does. It threw.
+- Fix: `toJson()` of an Rx holding a number, string, bool, list or map returns that value. It threw, so `jsonEncode` of `3.obs` did too.
+- Fix: `addAll`, `insertAll` or `setAll` given an iterable that throws part-way notifies about the items it did store. The screen kept showing the old ones.
 
 ## 3.5.0
 

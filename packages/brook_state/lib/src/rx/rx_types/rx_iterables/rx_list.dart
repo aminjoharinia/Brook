@@ -76,12 +76,16 @@ class RxList<E> extends BrookListenable<List<E>>
   }
 
   /// Runs [edit] on the backing list and notifies if it added or removed
-  /// anything. Only for edits that cannot change it at the same length.
+  /// anything, also when [edit] throws part-way. Only for edits that cannot
+  /// change it at the same length.
   void _resize(void Function(List<E> list) edit) {
     final list = peek;
     final before = list.length;
-    edit(list);
-    if (list.length != before) notifyChange();
+    try {
+      edit(list);
+    } finally {
+      if (list.length != before) notifyChange();
+    }
   }
 
   @override
@@ -150,8 +154,11 @@ class RxList<E> extends BrookListenable<List<E>>
 
   @override
   void setAll(int index, Iterable<E> iterable) {
-    peek.setAll(index, _snapshot(iterable));
-    notifyChange();
+    try {
+      peek.setAll(index, _snapshot(iterable));
+    } finally {
+      notifyChange(); // it may have thrown part-way
+    }
   }
 
   @override

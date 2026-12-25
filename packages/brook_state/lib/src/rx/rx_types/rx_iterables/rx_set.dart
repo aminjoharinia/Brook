@@ -17,12 +17,16 @@ class RxSet<E> extends BrookListenable<Set<E>>
   }
 
   /// Runs [edit] on the backing set and notifies if it added or removed
-  /// anything. Only for edits that cannot change it at the same length.
+  /// anything, also when [edit] throws part-way. Only for edits that cannot
+  /// change it at the same length.
   void _resize(void Function(Set<E> set) edit) {
     final set = peek;
     final before = set.length;
-    edit(set);
-    if (set.length != before) notifyChange();
+    try {
+      edit(set);
+    } finally {
+      if (set.length != before) notifyChange();
+    }
   }
 
   @override

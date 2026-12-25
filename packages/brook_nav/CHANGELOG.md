@@ -5,6 +5,9 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 ## 3.5.1
 
 - Fix: `SnackbarController.close` threw for a snackbar still waiting for its turn (now never shown), for one already closed (now does nothing), and later on after `close(withAnimations: false)`, when the snackbar's timer ran out.
+- Fix: removing (or replacing) a `BrookApp` while a snackbar shows no longer throws. The snackbar was disposed twice, and the app's own cleanup did not finish.
+- Fix: `cancelAllSnackbars` completes the `future` of the snackbars still waiting, and one shown while the current one slides out stays known to `isSnackbarOpen` and `closeCurrentSnackbar`.
+- Fix: `parameters:` added to an address keep its repeated query values (`/s?tag=a&tag=b` lost `tag=a`).
 
 ## 3.5.0
 

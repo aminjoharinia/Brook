@@ -30,7 +30,7 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
 
   @override
   V? operator [](Object? key) {
-    return value[key as K];
+    return value[key];
   }
 
   /// Notifies only when [value] is new for [key]: storing back the value
@@ -48,12 +48,16 @@ class RxMap<K, V> extends BrookListenable<Map<K, V>>
   }
 
   /// Runs [edit] on the backing map and notifies if it added or removed
-  /// anything. Only for edits that cannot change it at the same length.
+  /// anything, also when [edit] throws part-way. Only for edits that cannot
+  /// change it at the same length.
   void _resize(void Function(Map<K, V> map) edit) {
     final map = peek;
     final before = map.length;
-    edit(map);
-    if (map.length != before) notifyChange();
+    try {
+      edit(map);
+    } finally {
+      if (map.length != before) notifyChange();
+    }
   }
 
   @override

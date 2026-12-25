@@ -77,6 +77,30 @@ class SnackbarController {
     _transitionCompleter.complete();
   }
 
+  /// Closed at once, shown or not, without its queue.
+  void _dispose() {
+    if (_isClosed) return;
+    _shown ? _removeOverlay() : _transitionCompleter.complete();
+  }
+
+  bool get _isAnimating => _shown && !_isClosed && _controller.isAnimating;
+
+  bool _paused = false;
+
+  void _pause() {
+    if (!_isAnimating) return;
+    _paused = true;
+    _controller.stop();
+  }
+
+  void _resume() {
+    if (!_paused || _isClosed) return;
+    _paused = false;
+    _controller.status == AnimationStatus.reverse
+        ? _controller.reverse()
+        : _controller.forward();
+  }
+
   /// Adds BrookSnackBar to a view queue.
   /// Only one BrookSnackBar will be displayed at a time, and this method returns
   /// a future to when the snackbar disappears.
@@ -402,23 +426,40 @@ class SnackBarQueue {
     // Drop the waiting ones first: closing the current snackbar lets the
     // queue start the next job, which used to show one more snackbar.
     _queue.cancelAllJobs();
-    await _currentSnackbar?.close();
-    _snackbarList.clear();
+    // Only the ones here now: one shown while the current one closes stays.
+    final closing = List.of(_snackbarList);
+    for (final snackbar in closing) {
+      if (!snackbar._shown) snackbar._drop();
+    }
+    for (final snackbar in closing) {
+      await snackbar.close();
+      _snackbarList.remove(snackbar);
+    }
   }
 
   void disposeControllers() {
-    if (_currentSnackbar != null) {
-      _currentSnackbar?._removeOverlay();
-      _currentSnackbar?._controller.dispose();
-      _snackbarList.remove(_currentSnackbar);
-    }
-
+    // The waiting ones first: closing the current one starts the next.
     _queue.cancelAllJobs();
-
-    for (var element in _snackbarList) {
-      element._controller.dispose();
-    }
+    final closing = List.of(_snackbarList);
     _snackbarList.clear();
+    for (final snackbar in closing) {
+      snackbar._dispose();
+    }
+  }
+
+  /// Stops the animation while the app is out of the tree: the overlay that
+  /// ticks it is disposed before [disposeControllers] is called.
+  void pause() {
+    for (final snackbar in _snackbarList) {
+      snackbar._pause();
+    }
+  }
+
+  /// Goes on after [pause]: the app was moved in the tree, not removed.
+  void resume() {
+    for (final snackbar in _snackbarList) {
+      snackbar._resume();
+    }
   }
 
   Future<void> closeCurrentJob() async {

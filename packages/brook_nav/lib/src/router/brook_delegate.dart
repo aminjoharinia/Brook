@@ -1258,7 +1258,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     if (!RouteTable.isWellFormed(location)) return location;
     final uri = Uri.parse(location);
     return uri
-        .replace(queryParameters: {...uri.queryParameters, ...parameters})
+        .replace(queryParameters: {...uri.queryParametersAll, ...parameters})
         .toString();
   }
 
