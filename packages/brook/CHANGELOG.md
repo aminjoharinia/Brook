@@ -2,6 +2,13 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.5.0
+
+- Navigation: the system back button asks a page's `PopScope`, closes an open drawer first, and no longer closes the app while a drawer is open on the first page. A slow async redirect does not block going back or `offAll`. Addresses that cannot be decoded open the unknown page, and parameters with special characters survive going up a level. See the [brook_nav changelog](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_nav/CHANGELOG.md).
+- State: an `RxCommand` run after `cancel()` settles, and data given by `setData` before the first load follows its sources; it is now confirmed by one load when first shown. See the [brook_state changelog](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/CHANGELOG.md).
+- Translations: plurals of very small and very large numbers no longer throw; Slovenian plural rules.
+- `brook_lints` has a command that checks a whole project: see its [README](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_lints/README.md#checking-a-whole-project-ci).
+
 ## 3.4.0
 
 - Re-exports brook_state 3.4.0: `Brook.traceRebuilds = .changes` prints why a widget rebuilt (debug builds), and a controller first made inside an `Obx` no longer subscribes it to what the controller's `onInit` reads. An `Obx` that itself reads no Rx, and only worked because of that, now throws `ObxError` on its first build: see the [brook_state changelog](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/CHANGELOG.md).

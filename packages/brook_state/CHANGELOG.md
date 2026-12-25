@@ -2,10 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
-## Unreleased
+## 3.5.0
 
 - Fix: an `RxCommand` run after `cancel()` settles when it is done. While the cancelled action was still running, the status stayed loading (`droppable` and `concurrent`).
-- Fix: an `AsyncComputed` / `AsyncFamily` entry given data by `setData` before its first load follows its sources. It never loaded again by itself, since only running the loader tells what it depends on. The data is shown at once, as before, and now confirmed by one load in the background when it is first listened to. A plain read still loads nothing.
+- Fix: an `AsyncComputed` / `AsyncFamily` entry given data by `setData` before its first load follows its sources. It never loaded again by itself, since only running the loader tells what it depends on. The data is shown at once, as before, and now confirmed by one load in the background when it is first listened to. A plain read still loads nothing. If that load fails, `when` builds `error` unless `skipError: true`.
 
 ## 3.4.0
 

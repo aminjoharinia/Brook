@@ -6,7 +6,7 @@ the top of your project (nested options files cannot enable plugins).
 ```yaml
 plugins:
   brook_lints:
-    version: ^3.4.0
+    version: ^3.5.0
     diagnostics:
       brook_discarded_worker: true # the one opt-in rule
 ```
