@@ -18,8 +18,13 @@ class CircularRevealClipper extends CustomClipper<Path> {
     this.maxRadius,
   });
 
+  /// Without a [maxRadius] the circle grows to the corners farthest from
+  /// its center, and nothing is cut off at the end.
   @override
   Path getClip(Size size) {
+    if (this.maxRadius == null && fraction >= 1) {
+      return Path()..addRect(Offset.zero & size);
+    }
     final center =
         centerAlignment?.alongSize(size) ??
         centerOffset ??

@@ -648,7 +648,13 @@ class BrookDelegate extends RouterDelegate<Uri>
           break;
         }
       }
-      if (entry == null) return;
+      if (entry == null) {
+        // A shell: every page opened in it leaves with it.
+        _commit(
+          _stack.popUntil((e) => !e.branch.any((p) => p.key == page.key)),
+        );
+        return;
+      }
       if (_stack.length == 1) {
         // The last page stays; the navigator gets it back.
         _notify();
@@ -866,6 +872,13 @@ class BrookDelegate extends RouterDelegate<Uri>
     // An address that came from the browser is taken back.
     _notify();
     return true;
+  }
+
+  /// Cancels every navigation still waiting for its redirect; their futures
+  /// complete with null. A swipe back does so, since the page under the
+  /// finger leaves at once.
+  void cancelWaitingNavigations() {
+    while (_cancelWaiting()) {}
   }
 
   FutureOr<void> _popHistory(Object? result) {

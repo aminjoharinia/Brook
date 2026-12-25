@@ -12,6 +12,13 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - Fix: `IndexedRouteBuilder` picks the longest route the address is in, by whole segments. `/` won over every route after it, and `/homework` counted as `/home`.
 - Fix: a link to the root of the site with its host (`https://example.com/`) opens `initialRoute`, as `/` does.
 - Fix: `Brook.defaultDialog` no longer adds its buttons to the `actions` list it is given. A list used again collected them, and a `const` one threw.
+- Fix: a swipe back closes the page under the finger. With a snackbar open or a page waiting for its redirect, or in nested pages, the page could stay where the finger left it, off screen. A waiting page is cancelled. A swipe that ends after code closed the page, or opened another one over it, no longer changes that.
+- Fix: a page replaced during a swipe back no longer stops later swipes from working.
+- Fix: a shell page closed by its navigator (a swipe, `Navigator.pop`) takes the pages opened in it off the history.
+- Fix: `borderColor:` of a snackbar without `borderWidth:` threw. The border is 1 wide.
+- Fix: `Transition.circularReveal` shows the whole page on large windows. The corners stayed cut off beyond a radius of 800.
+- Fix: `BrookPageRoute.previousTitle` is the title of the `BrookPage` under it. It was always null.
+- Changed: a snackbar no longer disposes the `progressIndicatorController` it is given, so it can be used again. Dispose it yourself, as any controller you create.
 - Deprecated: `persistent:` of `Brook.bottomSheet` and `isPersistent` of `BrookModalBottomSheetRoute`. They never had an effect.
 
 ## 3.5.0
