@@ -284,10 +284,14 @@ extension RxnBoolExt on Rx<bool?> {
 class Rx<T> extends _RxImpl<T> {
   Rx(super.initial);
 
+  /// The value itself when JSON can hold it (a number, a string, a bool,
+  /// null, a list or a map), else what its own `toJson()` returns.
   @override
   dynamic toJson() {
+    final value = this.value;
+    if (isPlainJson(value)) return value;
     try {
-      return (value as dynamic)?.toJson();
+      return (value as dynamic).toJson();
     } on Exception catch (_) {
       throw '$T has not method [toJson]';
     }
@@ -296,15 +300,6 @@ class Rx<T> extends _RxImpl<T> {
 
 class Rxn<T> extends Rx<T?> {
   Rxn([super.initial]);
-
-  @override
-  dynamic toJson() {
-    try {
-      return (value as dynamic)?.toJson();
-    } on Exception catch (_) {
-      throw '$T has not method [toJson]';
-    }
-  }
 }
 
 extension StringExtension on String {

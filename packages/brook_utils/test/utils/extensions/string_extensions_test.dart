@@ -342,6 +342,23 @@ void main() {
 
       expect(alphaNumeric.isSHA256, false);
     });
+    test('isSHA1 and isSHA256 check the whole string', () {
+      final sha1 = 'aB' * 20, sha256 = 'aB' * 32;
+      final sha1Colons = List.filled(20, 'aB').join(':');
+      final sha256Colons = List.filled(32, 'aB').join(':');
+      for (final s in [sha1, sha1Colons]) {
+        expect(s.isSHA1, true);
+        expect(s.isSHA256, false);
+        expect('x $s'.isSHA1, false);
+        expect('$s y'.isSHA1, false);
+      }
+      for (final s in [sha256, sha256Colons]) {
+        expect(s.isSHA256, true);
+        expect(s.isSHA1, false);
+        expect('x $s'.isSHA256, false);
+        expect('$s y'.isSHA256, false);
+      }
+    });
     test('var.isBinary', () {
       final binaries = [
         '00111100',
@@ -511,6 +528,8 @@ void main() {
       expect('the fox jumped in the water'.camelCase, 'theFoxJumpedInTheWater');
       expect('foo_bar'.camelCase, 'fooBar');
       expect(''.camelCase, null);
+      expect('!!!'.camelCase, '', reason: 'separators only');
+      expect('_-_'.camelCase, '');
     });
 
     test('var.numericOnly()', () {

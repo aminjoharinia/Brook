@@ -1,4 +1,5 @@
 import 'package:brook_core/brook_core.dart';
+import 'package:flutter/foundation.dart';
 
 import '../rx_flutter/rebuild_trace.dart';
 import '../simple/list_notifier.dart';
@@ -234,28 +235,60 @@ class BrookScope {
   /// Closes every instance of this scope (newest first, `permanent` and
   /// services too), then removes it. Closing the root clears it; it stays
   /// usable.
+  ///
+  /// An `onClose` that throws does not keep the others open: its error is
+  /// thrown once everything is closed (further ones are reported with
+  /// `FlutterError.reportError`).
   void close() {
     if (_closed) return;
-    final entries = _entries.values.toList().reversed;
-    for (final e in entries) {
-      e.delete(force: true);
+    _runAll([
+      for (final e in _entries.values.toList().reversed)
+        () => e.delete(force: true),
+      () {
+        _entries.clear();
+        if (identical(this, root) || identical(this, _overrides)) return;
+        _closed = true;
+        _open.remove(this);
+      },
+    ]);
+  }
+
+  /// Runs every one of [steps], then throws the first error, if any.
+  static void _runAll(List<void Function()> steps) {
+    (Object, StackTrace)? first;
+    for (final step in steps) {
+      try {
+        step();
+      } catch (error, stack) {
+        if (first == null) {
+          first = (error, stack);
+          continue;
+        }
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stack,
+            library: 'brook_state',
+            context: ErrorDescription('while closing a BrookScope'),
+          ),
+        );
+      }
     }
-    _entries.clear();
-    if (identical(this, root) || identical(this, _overrides)) return;
-    _closed = true;
-    _open.remove(this);
+    if (first != null) Error.throwWithStackTrace(first.$1, first.$2);
   }
 
   /// Closes the open child scopes (newest first), then empties the root
-  /// and drops the overrides.
+  /// and drops the overrides. Errors: see [close].
   static void resetAll() {
-    for (final s in _open.reversed.toList()) {
-      s.close();
-    }
-    _open.clear();
-    _registering.clear();
-    root.close();
-    clearOverrides();
+    _runAll([
+      for (final s in _open.reversed.toList()) s.close,
+      () {
+        _open.clear();
+        _registering.clear();
+      },
+      root.close,
+      clearOverrides,
+    ]);
   }
 
   // -------------------------------------------------------------------

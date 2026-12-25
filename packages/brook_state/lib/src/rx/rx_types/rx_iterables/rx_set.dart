@@ -16,6 +16,19 @@ class RxSet<E> extends BrookListenable<Set<E>>
     return this;
   }
 
+  /// Runs [edit] on the backing set and notifies if it added or removed
+  /// anything, also when [edit] throws part-way. Only for edits that cannot
+  /// change it at the same length.
+  void _resize(void Function(Set<E> set) edit) {
+    final set = peek;
+    final before = set.length;
+    try {
+      edit(set);
+    } finally {
+      if (set.length != before) notifyChange();
+    }
+  }
+
   @override
   bool add(E value) {
     final hasAdded = peek.add(value);
@@ -60,38 +73,32 @@ class RxSet<E> extends BrookListenable<Set<E>>
     final items = identical(elements, this) || identical(elements, peek)
         ? elements.toList(growable: false)
         : elements;
-    peek.addAll(items);
-    notifyChange();
+    _resize((set) => set.addAll(items));
   }
 
   @override
   void clear() {
-    peek.clear();
-    notifyChange();
+    _resize((set) => set.clear());
   }
 
   @override
   void removeAll(Iterable<Object?> elements) {
-    peek.removeAll(elements.toList(growable: false));
-    notifyChange();
+    _resize((set) => set.removeAll(elements.toList(growable: false)));
   }
 
   @override
   void retainAll(Iterable<Object?> elements) {
-    peek.retainAll(elements.toList(growable: false));
-    notifyChange();
+    _resize((set) => set.retainAll(elements.toList(growable: false)));
   }
 
   @override
   void removeWhere(bool Function(E) test) {
-    peek.removeWhere(test);
-    notifyChange();
+    _resize((set) => set.removeWhere(test));
   }
 
   @override
   void retainWhere(bool Function(E) test) {
-    peek.retainWhere(test);
-    notifyChange();
+    _resize((set) => set.retainWhere(test));
   }
 }
 
@@ -132,6 +139,7 @@ extension SetExtension<E> on Set<E> {
     final next = items.toSet();
     if (this is RxSet<E>) {
       final rx = this as RxSet<E>;
+      if (next.isEmpty && rx.peek.isEmpty) return;
       rx.peek
         ..clear()
         ..addAll(next);

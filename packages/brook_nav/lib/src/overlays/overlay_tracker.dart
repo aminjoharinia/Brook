@@ -3,36 +3,41 @@ import 'package:flutter/widgets.dart';
 /// Kinds of overlay routes [BrookOverlays] counts.
 enum OverlayKind { dialog, bottomSheet }
 
-/// Counts the open dialogs and bottom sheets, on any navigator.
+/// Knows the open dialogs and bottom sheets, on any navigator.
 ///
 /// `Brook.isDialogOpen` / `Brook.isBottomSheetOpen` read these counts, so
 /// they work with any router delegate, without a navigator observer.
 abstract final class BrookOverlays {
-  static int _dialogs = 0;
-  static int _bottomSheets = 0;
+  /// The open ones, oldest first.
+  static final _open = <CountedOverlay<dynamic>>[];
 
   /// Notifies when an overlay opens or closes.
   static final Listenable changes = _changes;
   static final _changes = _Changes();
 
-  static int get dialogs => _dialogs;
-  static int get bottomSheets => _bottomSheets;
+  static int get dialogs => _count(OverlayKind.dialog);
+  static int get bottomSheets => _count(OverlayKind.bottomSheet);
 
-  static void _change(OverlayKind kind, int by) {
-    switch (kind) {
-      case OverlayKind.dialog:
-        _dialogs = (_dialogs + by).clamp(0, 1 << 30);
-      case OverlayKind.bottomSheet:
-        _bottomSheets = (_bottomSheets + by).clamp(0, 1 << 30);
-    }
-    _changes.notify();
-  }
+  static int _count(OverlayKind kind) =>
+      _open.where((route) => route.overlayKind == kind).length;
 
-  /// Forgets every count (the app was torn down).
-  static void reset() {
-    _dialogs = 0;
-    _bottomSheets = 0;
-  }
+  /// The open overlays of these [kinds], newest first, on [navigator] or (when
+  /// null) on any. Those under a page opened later are left out: closing
+  /// overlays from that page does not reach them.
+  static List<CountedOverlay<dynamic>> open(
+    Set<OverlayKind> kinds, {
+    NavigatorState? navigator,
+  }) => [
+    for (final route in _open.reversed)
+      if (kinds.contains(route.overlayKind) &&
+          route.isActive &&
+          (navigator == null || identical(route.navigator, navigator)) &&
+          !route._isUnderPage)
+        route,
+  ];
+
+  /// Forgets every overlay (the app was torn down).
+  static void reset() => _open.clear();
 }
 
 class _Changes extends ChangeNotifier {
@@ -46,19 +51,45 @@ mixin CountedOverlay<T> on Route<T> {
 
   bool _counted = false;
 
+  /// The route above this one, as the navigator tells it.
+  Route<dynamic>? _above;
+
+  @override
+  void didChangeNext(Route<dynamic>? nextRoute) {
+    _above = nextRoute;
+    super.didChangeNext(nextRoute);
+  }
+
+  // Called instead of didChangeNext when the one above goes and none is left.
+  @override
+  void didPopNext(Route<dynamic> nextRoute) {
+    _above = null;
+    super.didPopNext(nextRoute);
+  }
+
+  bool get _isUnderPage {
+    var above = _above;
+    while (above is CountedOverlay) {
+      above = above._above;
+    }
+    return above != null && above is! PopupRoute;
+  }
+
   @override
   void install() {
     super.install();
     if (!_counted) {
       _counted = true;
-      BrookOverlays._change(overlayKind, 1);
+      BrookOverlays._open.add(this);
+      BrookOverlays._changes.notify();
     }
   }
 
   void _uncount() {
     if (!_counted) return;
     _counted = false;
-    BrookOverlays._change(overlayKind, -1);
+    BrookOverlays._open.remove(this);
+    BrookOverlays._changes.notify();
   }
 
   @override

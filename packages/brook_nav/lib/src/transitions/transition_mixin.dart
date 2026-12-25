@@ -51,10 +51,24 @@ class BrookBackGestureDetectorState<T>
     extends State<BrookBackGestureDetector<T>> {
   BrookBackGestureController<T>? _backGestureController;
 
+  /// The last one started: it may still be moving the page after the drag.
+  BrookBackGestureController<T>? _lastGesture;
+
+  @override
+  void dispose() {
+    // The page went during the swipe, or before it had settled: the
+    // navigator would wait for its end forever, and allow no other one.
+    final gesture = _lastGesture;
+    if (gesture != null && !gesture._stopped) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => gesture._stop());
+    }
+    super.dispose();
+  }
+
   void _handleDragStart(DragStartDetails details) {
     assert(mounted);
     assert(_backGestureController == null);
-    _backGestureController = widget.onStartPopGesture();
+    _backGestureController = _lastGesture = widget.onStartPopGesture();
   }
 
   void _handleDragUpdate(DragUpdateDetails details) {
@@ -156,6 +170,7 @@ class BrookBackGestureController<T> {
   BrookBackGestureController({
     required this.navigator,
     required this.controller,
+    this.route,
   }) {
     navigator.didStartUserGesture();
   }
@@ -163,9 +178,24 @@ class BrookBackGestureController<T> {
   final AnimationController controller;
   final NavigatorState navigator;
 
+  /// The page being swiped. With it, a page that code closes or covers
+  /// during the swipe is left to that navigation.
+  final Route<T>? route;
+
+  bool _stopped = false;
+
+  /// Tells the navigator that the swipe is over, once.
+  void _stop() {
+    if (_stopped) return;
+    _stopped = true;
+    if (navigator.mounted) navigator.didStopUserGesture();
+  }
+
   /// The drag gesture has changed by [delta]. The total range of the
   /// drag should be 0.0 to 1.0.
   void dragUpdate(double delta) {
+    // Closed meanwhile: it is on its way out by itself.
+    if (route?.isActive == false) return;
     controller.value -= delta;
   }
 
@@ -179,12 +209,18 @@ class BrookBackGestureController<T> {
     // This curve has been determined through rigorously eyeballing native iOS
     // animations.
     const Curve animationCurve = Curves.fastLinearToSlowEaseIn;
+    final isCurrent = route?.isCurrent ?? true;
     final bool animateForward;
 
+    if (!isCurrent) {
+      // Closed or covered by another page meanwhile: a page still on the
+      // stack goes back to its place, however far it was swiped.
+      animateForward = route!.isActive;
+    }
     // If the user releases the page before mid screen with sufficient velocity,
     // or after mid screen, we should animate the page out. Otherwise, the page
     // should be animated back in.
-    if (velocity.abs() >= _kMinFlingVelocity) {
+    else if (velocity.abs() >= _kMinFlingVelocity) {
       animateForward = velocity <= 0;
     } else {
       animateForward = controller.value > 0.5;
@@ -208,8 +244,14 @@ class BrookBackGestureController<T> {
         curve: animationCurve,
       );
     } else {
-      // This route is destined to pop at this point. Reuse navigator's pop.
-      Brook.back();
+      // This route is destined to pop at this point. Reuse navigator's pop:
+      // `Brook.back()` closes a snackbar first, or only cancels a page still
+      // waiting for its redirect, and this one would stay where it is.
+      if (isCurrent) {
+        final delegate = Router.maybeOf(navigator.context)?.routerDelegate;
+        if (delegate is BrookDelegate) delegate.cancelWaitingNavigations();
+        navigator.pop();
+      }
 
       // The popping may have finished inline if already at the
       // target destination.
@@ -234,12 +276,12 @@ class BrookBackGestureController<T> {
       // depends on userGestureInProgress.
       late AnimationStatusListener animationStatusCallback;
       animationStatusCallback = (status) {
-        navigator.didStopUserGesture();
+        _stop();
         controller.removeStatusListener(animationStatusCallback);
       };
       controller.addStatusListener(animationStatusCallback);
     } else {
-      navigator.didStopUserGesture();
+      _stop();
     }
   }
 }
@@ -273,7 +315,7 @@ mixin BrookPageRouteTransitionMixin<T> on PageRoute<T> {
   ///
   /// The [ValueListenable] itself will be null before the route is installed.
   /// Its content value will be null if the previous route has no title or
-  /// is not a [CupertinoPageRoute].
+  /// is neither a [BrookPageRoute] nor a [CupertinoPageRoute].
   ///
   /// See also:
   ///
@@ -283,6 +325,12 @@ mixin BrookPageRouteTransitionMixin<T> on PageRoute<T> {
     assert(_previousTitle != null, '''
 Cannot read the previousTitle for a route that has not yet been installed''');
     return _previousTitle!;
+  }
+
+  @override
+  void dispose() {
+    _previousTitle?.dispose();
+    super.dispose();
   }
 
   bool get showCupertinoParallax;
@@ -352,9 +400,11 @@ Cannot read the previousTitle for a route that has not yet been installed''');
 
   @override
   void didChangePrevious(Route<dynamic>? previousRoute) {
-    final previousTitleString = previousRoute is CupertinoRouteTransitionMixin
-        ? previousRoute.title
-        : null;
+    final previousTitleString = switch (previousRoute) {
+      BrookPageRouteTransitionMixin(:final title) => title,
+      CupertinoRouteTransitionMixin(:final title) => title,
+      _ => null,
+    };
     if (_previousTitle == null) {
       _previousTitle = ValueNotifier<String?>(previousTitleString);
     } else {
@@ -771,7 +821,19 @@ Cannot read the previousTitle for a route that has not yet been installed''');
               route.alignment,
               animation,
               secondaryAnimation,
-              child,
+              BrookBackGestureDetector<T>(
+                popGestureEnable: () =>
+                    _isPopGestureEnabled(route, canSwipe(route), context),
+                onStartPopGesture: () {
+                  assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                  return _startPopGesture(route);
+                },
+                limitedSwipe: limitedSwipe,
+                gestureWidth:
+                    route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+                initialOffset: initialOffset,
+                child: child,
+              ),
             );
           }
 
@@ -850,6 +912,13 @@ Cannot read the previousTitle for a route that has not yet been installed''');
     // Don't perfome swipe if canSwipe be false
     if (!canSwipe) return false;
 
+    // A shell lies under the finger too, but the page in its outlet goes back
+    // first, as with `Brook.back()`.
+    final delegate = Router.maybeOf(route.navigator!.context)?.routerDelegate;
+    if (delegate is BrookDelegate && delegate.outletCanPopIn(route)) {
+      return false;
+    }
+
     // Looks like a back gesture would be welcome!
     return true;
   }
@@ -858,6 +927,7 @@ Cannot read the previousTitle for a route that has not yet been installed''');
     return BrookBackGestureController<T>(
       navigator: route.navigator!,
       controller: route.controller!, // protected access
+      route: route,
     );
   }
 }

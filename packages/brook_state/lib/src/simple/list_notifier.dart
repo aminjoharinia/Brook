@@ -59,9 +59,10 @@ mixin ListNotifierSingleMixin on Listenable {
   bool containsListener(BrookStateUpdate listener) =>
       _indexOfListener(listener) >= 0;
 
+  /// Does nothing once disposed, as with `ChangeNotifier`: a widget may go
+  /// after the value it listened to.
   @override
   void removeListener(VoidCallback listener) {
-    assert(_debugAssertNotDisposed());
     final index = _indexOfListener(listener);
     if (index >= 0) _removeEntry(_updaters![index]!);
   }

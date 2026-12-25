@@ -127,7 +127,8 @@ extension ExtensionDialog on BrookInterface {
   }) {
     var leanCancel = onCancel != null || textCancel != null;
     var leanConfirm = onConfirm != null || textConfirm != null;
-    actions ??= [];
+    // A copy: the caller's list may be const, or used again.
+    actions = [...?actions];
 
     if (cancel != null) {
       actions.add(cancel);
@@ -252,18 +253,22 @@ extension ExtensionDialog on BrookInterface {
     );
   }
 
+  /// Closes every open dialog, on the navigator for [id] or (when null) on
+  /// any. Bottom sheets stay.
   void closeAllDialogs({String? id}) {
-    while (isDialogOpen!) {
-      if (!popTopOverlay(id)) break;
-    }
+    closeOverlaysOf(const {OverlayKind.dialog}, all: true, id: id);
   }
 
-  /// Close the currently open dialog, returning a [result], if provided
+  /// Closes the newest open dialog, returning a [result], if provided. A
+  /// bottom sheet above it stays. [id] picks a nested navigator; without it,
+  /// the dialog can be on any.
   void closeDialog<T>({String? id, T? result}) {
-    // Stop if there is no dialog open
-    if (isDialogOpen == null || !isDialogOpen!) return;
-
-    closeOverlay(id: id, result: result);
+    closeOverlaysOf(
+      const {OverlayKind.dialog},
+      all: false,
+      id: id,
+      result: result,
+    );
   }
 
   /// Whether a dialog is open, on any navigator.

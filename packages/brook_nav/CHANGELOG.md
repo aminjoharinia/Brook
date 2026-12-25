@@ -2,6 +2,34 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.5.1
+
+- Fix: `SnackbarController.close` threw for a snackbar still waiting for its turn (now never shown), for one already closed (now does nothing), and later on after `close(withAnimations: false)`, when the snackbar's timer ran out.
+- Fix: removing (or replacing) a `BrookApp` while a snackbar shows no longer throws. The snackbar was disposed twice, and the app's own cleanup did not finish.
+- Fix: `cancelAllSnackbars` completes the `future` of the snackbars still waiting, and one shown while the current one slides out stays known to `isSnackbarOpen` and `closeCurrentSnackbar`.
+- Fix: `parameters:` added to an address keep its repeated query values (`/s?tag=a&tag=b` lost `tag=a`).
+- Fix: `BrookRoute` fills in optional and wildcard segments. `/user/:id?` threw even with an `id`, and `/files/*path` opened the address `/files/*path`. A `*path` without a value now throws an `ArgumentError`, as `:id` does.
+- Fix: `IndexedRouteBuilder` picks the longest route the address is in, by whole segments. `/` won over every route after it, and `/homework` counted as `/home`.
+- Fix: a link to the root of the site with its host (`https://example.com/`) opens `initialRoute`, as `/` does.
+- Fix: `Brook.defaultDialog` no longer adds its buttons to the `actions` list it is given. A list used again collected them, and a `const` one threw.
+- Fix: a swipe back closes the page under the finger. With a snackbar open or a page waiting for its redirect, or in nested pages, the page could stay where the finger left it, off screen. A waiting page is cancelled. A swipe that ends after code closed the page, or opened another one over it, no longer changes that.
+- Fix: a swipe back on a page in a `BrookRouterOutlet` goes to the page under it. With a page under the shell, the swipe took the whole shell away.
+- Fix: a page replaced during a swipe back no longer stops later swipes from working.
+- Fix: a shell page closed by its navigator (a swipe, `Navigator.pop`) takes the pages opened in it off the history.
+- Fix: `borderColor:` of a snackbar without `borderWidth:` threw. The border is 1 wide.
+- Fix: `Transition.circularReveal` shows the whole page on large windows. The corners stayed cut off beyond a radius of 800.
+- Fix: `BrookPageRoute.previousTitle` is the title of the `BrookPage` under it. It was always null.
+- Fix: `closeDialog` and `closeAllDialogs` close dialogs only, and `closeBottomSheet` and `closeAllBottomSheets` sheets only. With a sheet above a dialog, `closeDialog` closed the sheet and gave it the dialog's result.
+- Fix: these, `closeOverlay` and `closeAllOverlays` without an `id` also close what is open on an outlet's navigator, as `isDialogOpen` counts it. They did nothing there.
+- Fix: `Brook.close` uses its `result` (for the newest dialog or sheet it closes) and its `id`. Both were ignored. With `closeAll: false` it closes the snackbar on screen too, unless `closeSnackbar` is false; it never did.
+- Fix: on iOS and macOS, pages follow the `pageTransitionsTheme` of the app's theme, also after `Brook.changeTheme`. It was always the Cupertino transition. On Windows and Linux too, where it was always the zoom.
+- Fix: `Brook.dialog` and `Brook.bottomSheet` work in a `BrookCupertinoApp`. They threw "No MaterialLocalizations found". The labels are English unless the app has a Material localizations delegate.
+- Fix: `transitionDuration` of the app sets how long pages take. It had no effect.
+- Fix: `customTransition` of the app is used on every platform, and keeps the swipe back. Only Android used it. An app with a `defaultTransition` too keeps that one.
+- Changed: a snackbar no longer disposes the `progressIndicatorController` it is given, so it can be used again. Dispose it yourself, as any controller you create.
+- Deprecated: `persistent:` of `Brook.bottomSheet` and `isPersistent` of `BrookModalBottomSheetRoute`. They never had an effect.
+- Deprecated: `defaultGlobalState` of `BrookApp` and `BrookCupertinoApp`. It never had an effect.
+
 ## 3.5.0
 
 - Fix: the system back button asks the `PopScope` (or `Form`) of the page it would close, nested pages included. It closed the page anyway; only dialogs and sheets could refuse. `Brook.back()` still closes without asking.

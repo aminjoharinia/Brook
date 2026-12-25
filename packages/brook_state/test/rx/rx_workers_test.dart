@@ -167,9 +167,14 @@ void main() {
     expect(count, 1);
 
     count = 0;
-    list.removeWhere((element) => element == 2);
+    list.removeWhere((element) => element == 3);
     await Future.delayed(Duration.zero);
     expect(count, 1);
+
+    count = 0;
+    list.removeWhere((element) => element == 3); // gone already
+    await Future.delayed(Duration.zero);
+    expect(count, 0);
 
     count = 0;
     list.retainWhere((element) => element == 1);

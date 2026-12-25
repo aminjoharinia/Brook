@@ -177,6 +177,27 @@ void main() {
       expect('nothing'.trCount(4), 'nothing');
     });
 
+    test('the key itself comes before the forms of the fallback', () {
+      Brook.addTranslations(const {
+        'fr': {'items': '@count trucs'},
+      });
+      Brook.locale = const Locale('fr');
+      Brook.fallbackLocale = const Locale('en', 'US');
+      expect('items'.trCount(3), '3 trucs');
+      // Not in French at all: the fallback's forms.
+      expect('files'.trCount(3, {'dir': '/tmp'}), '3 files in /tmp');
+    });
+
+    test('forms in another dictionary of the language come before the key', () {
+      Brook.addTranslations(const {
+        'fr_CA': {'items': 'trucs'},
+        'fr': {'items.other': '@count trucs'},
+      });
+      Brook.locale = const Locale('fr', 'CA');
+      Brook.fallbackLocale = const Locale('en', 'US');
+      expect('items'.trCount(3), '3 trucs');
+    });
+
     testWidgets('an Obx with trCount follows the locale', (tester) async {
       Brook.locale = const Locale('en', 'US');
       await tester.pumpWidget(

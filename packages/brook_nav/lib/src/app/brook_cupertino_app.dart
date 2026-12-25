@@ -71,7 +71,10 @@ class BrookCupertinoApp extends StatelessWidget {
   final bool? enableLog;
   final LogWriterCallback? logWriterCallback;
   final bool? popGesture;
+
+  /// How long pages that name no duration take. 300 ms when null.
   final Duration? transitionDuration;
+  @Deprecated('It never had an effect. Remove it.')
   final bool? defaultGlobalState;
   final List<BrookPage>? getPages;
   final BrookPage? unknownRoute;
@@ -141,7 +144,7 @@ class BrookCupertinoApp extends StatelessWidget {
     this.logWriterCallback,
     this.popGesture,
     this.transitionDuration,
-    this.defaultGlobalState,
+    @Deprecated('It never had an effect. Remove it.') this.defaultGlobalState,
     this.highContrastTheme,
     this.highContrastDarkTheme,
     this.actions,
@@ -200,7 +203,7 @@ class BrookCupertinoApp extends StatelessWidget {
     this.logWriterCallback,
     this.popGesture,
     this.transitionDuration,
-    this.defaultGlobalState,
+    @Deprecated('It never had an effect. Remove it.') this.defaultGlobalState,
     this.getPages,
     this.navigatorObservers,
     this.unknownRoute,
@@ -275,7 +278,11 @@ class BrookCupertinoApp extends StatelessWidget {
                     localeResolutionCallback != null ||
                     localeListResolutionCallback != null,
               ),
-              localizationsDelegates: localizationsDelegates,
+              // After the app's own, which win.
+              localizationsDelegates: [
+                ...?localizationsDelegates,
+                const _FallbackMaterialLocalizations(),
+              ],
               localeListResolutionCallback: localeListResolutionCallback,
               localeResolutionCallback: localeResolutionCallback,
               supportedLocales: supportedLocales,
@@ -292,4 +299,22 @@ class BrookCupertinoApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Material's texts for `Brook.dialog` and `Brook.bottomSheet`, which a
+/// CupertinoApp has none of: the English ones, in every language, unless the
+/// app gives a delegate of its own (`GlobalMaterialLocalizations.delegate`).
+class _FallbackMaterialLocalizations
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _FallbackMaterialLocalizations();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      DefaultMaterialLocalizations.load(locale);
+
+  @override
+  bool shouldReload(_FallbackMaterialLocalizations old) => false;
 }

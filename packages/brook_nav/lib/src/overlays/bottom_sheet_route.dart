@@ -12,6 +12,7 @@ class BrookModalBottomSheetRoute<T> extends PopupRoute<T>
     this.theme,
     this.barrierLabel,
     this.backgroundColor,
+    @Deprecated('It never had an effect. Remove it; the sheet stays the same.')
     this.isPersistent,
     this.elevation,
     this.shape,
@@ -26,6 +27,7 @@ class BrookModalBottomSheetRoute<T> extends PopupRoute<T>
     this.exitBottomSheetDuration = const Duration(milliseconds: 200),
     this.curve,
   });
+  @Deprecated('It never had an effect.')
   final bool? isPersistent;
   final WidgetBuilder? builder;
   final ThemeData? theme;

@@ -648,7 +648,13 @@ class BrookDelegate extends RouterDelegate<Uri>
           break;
         }
       }
-      if (entry == null) return;
+      if (entry == null) {
+        // A shell: every page opened in it leaves with it.
+        _commit(
+          _stack.popUntil((e) => !e.branch.any((p) => p.key == page.key)),
+        );
+        return;
+      }
       if (_stack.length == 1) {
         // The last page stays; the navigator gets it back.
         _notify();
@@ -739,6 +745,27 @@ class BrookDelegate extends RouterDelegate<Uri>
       }
     }
     return null;
+  }
+
+  /// Whether an outlet inside [page] (a shell) has something of its own to
+  /// go back to: a page above another one, a dialog or an open drawer. A
+  /// swipe back belongs to it then, not to the shell.
+  bool outletCanPopIn(ModalRoute<Object?> page) {
+    final shell = page.subtreeContext;
+    if (shell == null) return false;
+    for (final key in _outletNavigators) {
+      final navigator = key.currentState;
+      if (navigator == null || !navigator.canPop() || !_showsTopEntry(key)) {
+        continue;
+      }
+      var inside = false;
+      navigator.context.visitAncestorElements((element) {
+        inside = identical(element, shell);
+        return !inside;
+      });
+      if (inside) return true;
+    }
+    return false;
   }
 
   /// Asks the dialog or sheet on top to close ([NavigatorState.maybePop],
@@ -866,6 +893,13 @@ class BrookDelegate extends RouterDelegate<Uri>
     // An address that came from the browser is taken back.
     _notify();
     return true;
+  }
+
+  /// Cancels every navigation still waiting for its redirect; their futures
+  /// complete with null. A swipe back does so, since the page under the
+  /// finger leaves at once.
+  void cancelWaitingNavigations() {
+    while (_cancelWaiting()) {}
   }
 
   FutureOr<void> _popHistory(Object? result) {
@@ -1258,7 +1292,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     if (!RouteTable.isWellFormed(location)) return location;
     final uri = Uri.parse(location);
     return uri
-        .replace(queryParameters: {...uri.queryParameters, ...parameters})
+        .replace(queryParameters: {...uri.queryParametersAll, ...parameters})
         .toString();
   }
 

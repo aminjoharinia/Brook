@@ -55,9 +55,7 @@ extension OverlayExt on BrookInterface {
       (!isSnackbarOpen && !isDialogOpen! && !isBottomSheetOpen!);
 
   void closeAllDialogsAndBottomSheets(String? id) {
-    while (isDialogOpen! || isBottomSheetOpen!) {
-      if (!popTopOverlay(id)) break;
-    }
+    closeOverlaysOf(OverlayKind.values.toSet(), all: true, id: id);
   }
 
   /// Close the current overlay returning the [result], if provided
@@ -70,9 +68,12 @@ extension OverlayExt on BrookInterface {
     closeAllSnackbars();
   }
 
-  /// **Navigation.popUntil()** (with predicate) shortcut .<br><br>
+  /// Closes the open snackbars, dialogs and bottom sheets; the flags leave a
+  /// kind open.
   ///
-  /// Close as many routes as defined by [times]
+  /// With [closeAll] false, only the snackbar on screen, the newest dialog and
+  /// the newest bottom sheet close; snackbars waiting for their turn follow.
+  /// The newest dialog or sheet it closes gets the [result].
   ///
   /// [id] is for when you are using nested navigation,
   /// as explained in documentation
@@ -84,28 +85,17 @@ extension OverlayExt on BrookInterface {
     String? id,
     T? result,
   }) {
-    void handleClose(
-      bool closeCondition,
-      Function closeAllFunction,
-      Function closeSingleFunction, [
-      bool? isOpenCondition,
-    ]) {
-      if (closeCondition) {
-        if (closeAll) {
-          closeAllFunction();
-        } else if (isOpenCondition == true) {
-          closeSingleFunction();
-        }
-      }
+    if (closeSnackbar) {
+      closeAll ? closeAllSnackbars() : closeCurrentSnackbar();
     }
-
-    handleClose(closeSnackbar, closeAllSnackbars, closeCurrentSnackbar);
-    handleClose(closeDialog, closeAllDialogs, closeOverlay, isDialogOpen);
-    handleClose(
-      closeBottomSheet,
-      closeAllBottomSheets,
-      closeOverlay,
-      isBottomSheetOpen,
+    closeOverlaysOf(
+      {
+        if (closeDialog) OverlayKind.dialog,
+        if (closeBottomSheet) OverlayKind.bottomSheet,
+      },
+      all: closeAll,
+      id: id,
+      result: result,
     );
   }
 }

@@ -32,19 +32,27 @@ extension LocaleLookup on BrookLocales {
 
   /// The plural form of [key] for [count]: in each dictionary of the chain,
   /// `key.zero` when [count] is 0 (any language), then `key.<category>` by
-  /// that dictionary's language rules, then `key.other`. Null when no
-  /// dictionary has a form.
+  /// that dictionary's language rules, then `key.other`. A language with no
+  /// form gives its text for [key] itself, before the next language (the
+  /// fallback) is asked. Null when no dictionary has any of them.
   String? lookupPlural(String key, num count) {
     version.value;
+    String? language, plain;
     for (final entry in chain) {
       final dict = entry.dict;
+      final entryLanguage = LocaleKey.parse(entry.key).language;
+      if (entryLanguage != language) {
+        if (plain != null) return plain;
+        language = entryLanguage;
+      }
       String? value;
       if (count == 0) value = dict['$key.zero'];
       value ??= dict['$key.${pluralCategory(entry.key, count).name}'];
       value ??= dict['$key.other'];
       if (value != null) return value;
+      plain ??= dict[key];
     }
-    return null;
+    return plain;
   }
 
   /// The plural category of [count] in the language [key] is translated

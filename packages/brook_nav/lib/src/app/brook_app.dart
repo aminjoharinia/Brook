@@ -81,7 +81,10 @@ class BrookApp extends StatelessWidget {
   final bool? enableLog;
   final LogWriterCallback? logWriterCallback;
   final bool? popGesture;
+
+  /// How long pages that name no duration take. 300 ms when null.
   final Duration? transitionDuration;
+  @Deprecated('It never had an effect. Remove it.')
   final bool? defaultGlobalState;
   final List<BrookPage>? getPages;
   final BrookPage? unknownRoute;
@@ -151,7 +154,7 @@ class BrookApp extends StatelessWidget {
     this.logWriterCallback,
     this.popGesture,
     this.transitionDuration,
-    this.defaultGlobalState,
+    @Deprecated('It never had an effect. Remove it.') this.defaultGlobalState,
     this.unknownRoute,
     this.redirect,
     this.highContrastTheme,
@@ -216,7 +219,7 @@ class BrookApp extends StatelessWidget {
     this.logWriterCallback,
     this.popGesture,
     this.transitionDuration,
-    this.defaultGlobalState,
+    @Deprecated('It never had an effect. Remove it.') this.defaultGlobalState,
     this.getPages,
     this.navigatorObservers,
     this.unknownRoute,

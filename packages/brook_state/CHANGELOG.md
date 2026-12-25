@@ -2,6 +2,18 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.5.1
+
+- Fix: `RxMap.assignAll` copies the map it is given. Editing the `RxMap` afterwards changed that map too, or threw when it was `const`.
+- Fix: an edit of an `RxList`, `RxMap` or `RxSet` that changes nothing (removing an item that is not there, `addAll([])`, clearing an empty one) no longer notifies. It rebuilt widgets, and an `RxHistory` dropped its redo steps.
+- Fix: `ScrollMixin` loads again after an `onEndScroll` or `onTopScroll` that threw. One failed load stopped it for good.
+- Fix: closing a scope (or `Brook.reset()`) closes everything in it even if one `onClose` throws. The others stayed open. The error is still thrown, at the end.
+- Fix: an `RxMap` read with a key it cannot hold (null, or of another type) gives null, as a `Map` does. It threw.
+- Fix: `toJson()` of an Rx holding a number, string, bool, list or map returns that value. It threw, so `jsonEncode` of `3.obs` did too.
+- Fix: `addAll`, `insertAll` or `setAll` given an iterable that throws part-way notifies about the items it did store. The screen kept showing the old ones.
+- Fix: removing a listener from a closed Rx or a disposed `Computed` does nothing, as with Flutter's `ChangeNotifier`. In debug builds it threw when a `ValueListenableBuilder` went away after the value it showed.
+- Fix: `RxList.reorder` with an index out of range throws before it changes the list (it lost the item), and one that moves nothing no longer notifies.
+
 ## 3.5.0
 
 - Fix: an `RxCommand` run after `cancel()` settles when it is done. While the cancelled action was still running, the status stayed loading (`droppable` and `concurrent`).

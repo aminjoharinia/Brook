@@ -93,7 +93,8 @@ class BrookSnackBar extends StatefulWidget {
   final bool showProgressIndicator;
 
   /// An optional [AnimationController] when you want to control the
-  /// progress of your [LinearProgressIndicator].
+  /// progress of your [LinearProgressIndicator]. It stays yours: dispose it
+  /// when you no longer need it.
   final AnimationController? progressIndicatorController;
 
   /// A [LinearProgressIndicator] configuration parameter.
@@ -129,7 +130,8 @@ class BrookSnackBar extends StatefulWidget {
   /// or [leftBarIndicatorColor].
   final Color? borderColor;
 
-  /// Changes the width of the border if [borderColor] is specified
+  /// Changes the width of the border if [borderColor] is specified (1 when
+  /// null)
   final double? borderWidth;
 
   /// Snack can be based on [SnackPosition.TOP] or on [SnackPosition.BOTTOM]
@@ -244,7 +246,7 @@ class BrookSnackBarState extends State<BrookSnackBar>
 
   final Completer<Size> _boxHeightCompleter = Completer<Size>();
 
-  late CurvedAnimation _progressAnimation;
+  CurvedAnimation? _progressAnimation;
 
   final _backgroundBoxKey = GlobalKey();
 
@@ -334,7 +336,8 @@ class BrookSnackBarState extends State<BrookSnackBar>
   void dispose() {
     _fadeController?.dispose();
     widget.progressIndicatorController?.removeListener(_updateProgress);
-    widget.progressIndicatorController?.dispose();
+    // The controller itself is the caller's to dispose.
+    _progressAnimation?.dispose();
 
     _focusAttachment.detach();
     _focusNode!.dispose();
@@ -445,7 +448,10 @@ You need to either use message[String], or messageText[Widget] or define a userI
         boxShadow: widget.boxShadows,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         border: widget.borderColor != null
-            ? Border.all(color: widget.borderColor!, width: widget.borderWidth!)
+            ? Border.all(
+                color: widget.borderColor!,
+                width: widget.borderWidth ?? 1.0,
+              )
             : null,
       ),
       child: Padding(
@@ -483,7 +489,10 @@ You need to either use message[String], or messageText[Widget] or define a userI
         boxShadow: widget.boxShadows,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         border: widget.borderColor != null
-            ? Border.all(color: widget.borderColor!, width: widget.borderWidth!)
+            ? Border.all(
+                color: widget.borderColor!,
+                width: widget.borderWidth ?? 1.0,
+              )
             : null,
       ),
       child: Column(
@@ -491,9 +500,7 @@ You need to either use message[String], or messageText[Widget] or define a userI
         children: [
           widget.showProgressIndicator
               ? LinearProgressIndicator(
-                  value: widget.progressIndicatorController != null
-                      ? _progressAnimation.value
-                      : null,
+                  value: _progressAnimation?.value,
                   backgroundColor: widget.progressIndicatorBackgroundColor,
                   valueColor: widget.progressIndicatorValueColor,
                 )

@@ -32,6 +32,6 @@ void main() {
     expect(find.text('third'), findsOneWidget);
     await t.pump(const Duration(seconds: 2));
     await t.pumpAndSettle();
-    expect(secondDone, false);
+    expect(secondDone, true); // cancelled: closed without being shown
   });
 }

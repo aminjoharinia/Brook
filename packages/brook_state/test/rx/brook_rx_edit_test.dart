@@ -124,6 +124,30 @@ void main() {
       expect(map['tags'], isEmpty);
     });
 
+    test('reorder out of range throws and keeps every item', () {
+      final list = [1, 2, 3].obs;
+      var calls = 0;
+      list.addListener(() => calls++);
+      expect(() => list.reorder(0, 9), throwsRangeError);
+      expect(() => list.reorder(1, -1), throwsRangeError);
+      expect(() => list.reorder(3, 0), throwsRangeError);
+      expect(list, [1, 2, 3]);
+      expect(calls, 0);
+    });
+
+    test('reorder to the same place does not notify', () {
+      final list = [1, 2, 3].obs;
+      var calls = 0;
+      list.addListener(() => calls++);
+      list.reorder(1, 1);
+      list.reorder(1, 2); // before the item after it: where it is
+      expect(list, [1, 2, 3]);
+      expect(calls, 0);
+      list.reorder(2, 0);
+      expect(list, [3, 1, 2]);
+      expect(calls, 1);
+    });
+
     // Apps' maps are often `{}.obs` (RxMap<dynamic, dynamic>).
     test('RxMap entry edits work on untyped and non-String keys', () {
       final untyped = {}.obs;
