@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:brook_state/brook_state.dart';
 
 import '../routing/brook_page.dart';
+import '../transitions/custom_transition.dart';
 import '../transitions/transition.dart';
 
 /// Enables the user to customize the intended pop behavior
@@ -50,6 +51,7 @@ mixin BrookNavigation {
     Widget Function() page, {
     bool? opaque,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     String? id,
@@ -72,6 +74,7 @@ mixin BrookNavigation {
     Widget Function() page, {
     bool? opaque,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     String? id,
@@ -96,6 +99,7 @@ mixin BrookNavigation {
     List<Binding> bindings = const [],
     bool fullscreenDialog = false,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     bool showCupertinoParallax = true,

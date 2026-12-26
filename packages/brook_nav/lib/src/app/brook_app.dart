@@ -74,6 +74,12 @@ class BrookApp extends StatelessWidget {
   final bool debugShowMaterialGrid;
   final ValueChanged<Routing?>? routingCallback;
   final Transition? defaultTransition;
+
+  /// Each page that names no transition opens with one of these, picked anew
+  /// for every page and never the same twice in a row; it goes back the way it
+  /// came. [Transition.all] has every one. Wins over [defaultTransition] and
+  /// [customTransition].
+  final List<Transition>? randomTransitions;
   final bool? opaqueRoute;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
@@ -148,6 +154,7 @@ class BrookApp extends StatelessWidget {
     this.onDispose,
     this.routingCallback,
     this.defaultTransition,
+    this.randomTransitions,
     this.getPages,
     this.opaqueRoute,
     this.enableLog = kDebugMode,
@@ -211,6 +218,7 @@ class BrookApp extends StatelessWidget {
     this.fallbackLocale,
     this.routingCallback,
     this.defaultTransition,
+    this.randomTransitions,
     this.opaqueRoute,
     this.onInit,
     this.onReady,
@@ -239,6 +247,7 @@ class BrookApp extends StatelessWidget {
         customTransition: customTransition,
         defaultGlobalState: defaultGlobalState,
         defaultTransition: defaultTransition,
+        randomTransitions: randomTransitions,
         enableLog: enableLog,
         fallbackLocale: fallbackLocale,
         getPages: getPages,

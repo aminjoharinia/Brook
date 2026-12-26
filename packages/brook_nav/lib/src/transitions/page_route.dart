@@ -99,12 +99,11 @@ class BrookPageRoute<T> extends PageRoute<T>
 
   /// [value] of the animation, with the curve. A finger moves the page
   /// evenly; a page that names no curve (they are linear) gets a softer one.
-  double _progress(double value) {
+  @internal
+  double motionProgress(double value, {Curve soft = Curves.easeInOutCubic}) {
     if (popGestureInProgress) return value;
     final own = curve;
-    final used = own == null || own == Curves.linear
-        ? Curves.easeInOutCubic
-        : own;
+    final used = own == null || own == Curves.linear ? soft : own;
     return used.transform(value.clamp(0, 1));
   }
 
@@ -112,22 +111,20 @@ class BrookPageRoute<T> extends PageRoute<T>
   /// `motion_transitions.dart`.
   @internal
   Widget buildMotion(double value, Widget child) {
-    final progress = _progress(value);
-    final origin = alignment ?? _tapped ?? Alignment.center;
-    return switch (_moving) {
-      Transition.tapReveal => TapRevealTransition(
-        progress: progress,
-        origin: origin,
-        child: child,
-      ),
-      Transition.liquid => LiquidTransition(
-        progress: progress,
-        origin: origin,
-        child: child,
-      ),
-      Transition.depth => DepthTransition(progress: progress, child: child),
-      _ => child,
-    };
+    return motionPage(_moving, motionProgress(value), motionOrigin, child);
+  }
+
+  /// Where a transition that starts from a place does so.
+  @internal
+  Alignment get motionOrigin => alignment ?? _tapped ?? Alignment.center;
+
+  /// Whether this page opens through an [OutlineTransition], its own or the
+  /// app's.
+  bool get _hasOutline {
+    if (customTransition != null) return customTransition is OutlineTransition;
+    if (_moving != null || fullscreenDialog) return false;
+    return BrookRootState.maybeController?.config.customTransition
+        is OutlineTransition;
   }
 
   /// The page above this one, also while it leaves.
@@ -160,12 +157,9 @@ class BrookPageRoute<T> extends PageRoute<T>
     Widget child,
   ) {
     final above = _pageAbove;
-    final below = switch (above?._moving) {
-      Transition.tapReveal => TapRevealTransition.below,
-      Transition.liquid => LiquidTransition.below,
-      Transition.depth => DepthTransition.below,
-      _ => null,
-    };
+    final below = above != null && above._hasOutline
+        ? TapRevealTransition.below
+        : motionBelow(above?._moving);
     if (below == null || secondaryAnimation.isDismissed) {
       return super.buildTransitions(
         context,
@@ -176,7 +170,7 @@ class BrookPageRoute<T> extends PageRoute<T>
     }
     return below(
       context,
-      above!._progress(secondaryAnimation.value),
+      above!.motionProgress(secondaryAnimation.value),
       super.buildTransitions(
         context,
         animation,

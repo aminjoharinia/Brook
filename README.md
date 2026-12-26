@@ -168,6 +168,79 @@ productRoute.to(phone, path: {'id': phone.id}); // open the page
 final product = productRoute.of(context);       // on the page: a Product, no cast
 ```
 
+### Page transitions
+
+28 to choose from, for one page, one call or the whole app.
+
+```dart
+BrookPage(name: '/photo', page: () => const Photo(), transition: Transition.tapReveal);
+
+Brook.to(() => const Photo(), transition: Transition.cube);
+
+BrookApp(defaultTransition: Transition.liquid, getPages: pages);
+```
+
+| Kind | Names |
+|---|---|
+| Slides | `rightToLeft`, `leftToRight`, `upToDown`, `downToUp`, `rightToLeftWithFade`, `leftToRightWithFade`, `cupertino`, `cupertinoDialog` |
+| Fades | `fade`, `fadeIn` |
+| Growing | `zoom`, `topLevel`, `size`, `circularReveal`, `tapReveal` * |
+| In depth | `depth` *, `cube` *, `swing` * |
+| Through shapes | `liquid` *, `shutters` *, `mosaic` *, `bubbles` *, `drip` *, `star` *, `diaphragm` * |
+| Blur | `focus` * |
+| Other | `native` (Flutter's for the platform), `noTransition` |
+
+\* New in `brook_nav` 3.6.0. `tapReveal`, `liquid`, `mosaic`, `star` and `diaphragm` start from the place that was tapped.
+
+Or a random one for each page, never the same twice in a row (3.6.0):
+
+```dart
+BrookApp(randomTransitions: const [Transition.star, Transition.cube, Transition.drip], getPages: pages);
+
+BrookApp(randomTransitions: Transition.all, getPages: pages); // any of them
+```
+
+### Your own logo as a transition
+
+The next page opens through your logo, growing from the tap (`brook_nav` 3.6.0). Copy the text in `d="..."` from the logo's SVG file:
+
+```dart
+final logoTransition = OutlineTransition.svg(
+  'M50 0 L61 35 H98 L68 57 L79 91 L50 70 L21 91 L32 57 L2 35 H39 Z',
+);
+
+BrookPage(name: '/a', page: () => const A(), customTransition: logoTransition); // one page
+
+Brook.to(() => const A(), customTransition: logoTransition); // one call
+
+BrookApp(customTransition: logoTransition, getPages: pages); // every page
+```
+
+Any Flutter `Path` works too, and both take a size and a duration:
+
+```dart
+final logoTransition = OutlineTransition(
+  logoPath,
+  size: .6, // how large the logo shows before it fills the screen
+  duration: const Duration(milliseconds: 400),
+);
+```
+
+There are ready-made icons for common pages, so the transition tells where it leads. A stroke, a shadow and a fill color make a logo or an icon stand out; each is off unless you set it:
+
+```dart
+final toSettings = OutlineTransition.icon(
+  OutlineIcon.settings,
+  color: Colors.blue, // starts blue, then clears to show the page
+  stroke: const BorderSide(color: Colors.white, width: 3),
+  shadow: Colors.black54,
+);
+```
+
+Icons: `timer`, `settings`, `profile`, `home`, `search`, `cart`, `favorite`, `message`, `notifications`, `camera`.
+
+More: [several paths, holes, what the SVG needs](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_nav/README.md#your-own-logo).
+
 ### Translations
 
 Plurals included, and the language changes while the app runs.

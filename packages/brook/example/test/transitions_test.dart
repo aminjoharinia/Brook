@@ -9,7 +9,7 @@ import 'helpers.dart';
 void main() {
   Future<void> openGallery(WidgetTester t) async {
     // Tall enough for every card.
-    await pumpApp(t, size: const Size(400, 1600));
+    await pumpApp(t, size: const Size(400, 3400));
     await open(t, 'Page transitions');
   }
 
@@ -22,6 +22,22 @@ void main() {
       await t.tap(find.byType(BackButton));
       await t.pumpAndSettle();
       expect(find.byType(TransitionPreviewPage), findsNothing);
+      expect(t.takeException(), isNull);
+    }
+  });
+
+  testWidgets('pages open through the logo and the icons and go back', (
+    t,
+  ) async {
+    await openGallery(t);
+    expect(outlines, hasLength(4 + OutlineIcon.values.length));
+    for (final name in outlines.keys) {
+      await open(t, name);
+      expect(find.byType(TransitionPreviewPage), findsOneWidget);
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
+      expect(find.byType(TransitionPreviewPage), findsNothing);
+      expect(find.byType(TransitionsPage), findsOneWidget);
       expect(t.takeException(), isNull);
     }
   });

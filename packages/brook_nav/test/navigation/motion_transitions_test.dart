@@ -1,11 +1,13 @@
 // Transition.tapReveal, liquid and depth.
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
+import 'package:brook_nav/src/transitions/fun_transitions.dart';
+import 'package:brook_nav/src/transitions/motion_transitions.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const motions = [Transition.tapReveal, Transition.liquid, Transition.depth];
+final motions = Transition.values.skip(Transition.tapReveal.index);
 
 void main() {
   tearDown(Brook.reset);
@@ -99,15 +101,11 @@ void main() {
       }
       // As far as the finger, not along the curve.
       final value = routeOf(t, 'a').animation!.value;
-      final shown = switch (motion) {
-        Transition.tapReveal =>
-          t
-              .widget<TapRevealTransition>(find.byType(TapRevealTransition))
-              .progress,
-        Transition.liquid =>
-          t.widget<LiquidTransition>(find.byType(LiquidTransition)).progress,
-        _ => t.widget<DepthTransition>(find.byType(DepthTransition)).progress,
-      };
+      final shown = t
+          .widget<MotionTransition>(
+            find.byWidgetPredicate((widget) => widget is MotionTransition),
+          )
+          .progress;
       expect(value, lessThan(.5));
       expect(shown, value);
       await gesture.up();
@@ -300,6 +298,65 @@ void main() {
       await t.pumpAndSettle();
       Brook.back();
       await t.pumpAndSettle();
+    }
+  });
+
+  group('shapes', () {
+    final shapes = <String, ShapeClipper Function(double)>{
+      'shutters': ShuttersClipper.new,
+      'shutters from the right': (p) => ShuttersClipper(p, fromRight: true),
+      'mosaic': (p) => MosaicClipper(p, const Alignment(.6, .8)),
+      'bubbles': BubblesClipper.new,
+      'drip': DripClipper.new,
+      'star': (p) => StarClipper(p, const Alignment(-.9, .5)),
+      'diaphragm': (p) => DiaphragmClipper(p, const Alignment(.4, -.7)),
+    };
+    // A phone, a wide window and something tiny.
+    const sizes = [Size(390, 844), Size(1600, 900), Size(48, 30)];
+
+    /// How much of the page is there, by a grid of points.
+    double covered(ShapeClipper clipper, Size size) {
+      final path = clipper.getClip(size);
+      var inside = 0;
+      const n = 30;
+      for (var x = 0; x < n; x++) {
+        for (var y = 0; y < n; y++) {
+          final point = Offset(
+            (x + .5) / n * size.width,
+            (y + .5) / n * size.height,
+          );
+          if (path.contains(point)) inside++;
+        }
+      }
+      return inside / (n * n);
+    }
+
+    shapes.forEach((name, at) {
+      test('$name grows from nothing to everything, without a jump', () {
+        for (final size in sizes) {
+          expect(covered(at(0), size), 0);
+          expect(covered(at(1), size), 1);
+          expect(covered(at(.02), size), lessThan(.15), reason: '$size');
+          // The last frame before the end has no holes left.
+          expect(covered(at(.995), size), 1, reason: '$size');
+          final middle = covered(at(.5), size);
+          expect(middle, inExclusiveRange(.05, .95), reason: '$size');
+        }
+      });
+    });
+  });
+
+  testWidgets('a turned page takes taps where it is once it is there', (
+    t,
+  ) async {
+    for (final motion in [Transition.cube, Transition.swing]) {
+      var taps = 0;
+      await t.pumpWidget(BrookApp(key: UniqueKey(), home: screen('home')));
+      await t.pumpAndSettle();
+      Brook.to(() => screen('b', onTap: () => taps++), transition: motion);
+      await t.pumpAndSettle();
+      await t.tapAt(const Offset(790, 590));
+      expect(taps, 1, reason: '$motion');
     }
   });
 

@@ -4,9 +4,13 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 
 ## 3.6.0
 
-- New: three page transitions, for `transition:` of a page and `defaultTransition:` of the app. `Transition.tapReveal` opens the page as a circle from the place that was tapped. `Transition.liquid` lets it flow in as a wave, highest where the tap was. `Transition.depth` raises it as a sheet while the page under it sinks back.
-- They follow the swipe back, take 450 to 700 ms unless a duration is given, and ease in and out unless the page has a `curve`. `alignment:` of the page sets the place `tapReveal` and `liquid` start from; without it or a tap, that is the center.
-- A `switch` over all values of `Transition` needs the three new ones, or a default.
+- New: twelve page transitions, for `transition:` of a page and `defaultTransition:` of the app. `Transition.tapReveal` opens the page as a circle from the place that was tapped. `Transition.liquid` lets it flow in as a wave, highest where the tap was. `Transition.depth` raises it as a sheet while the page under it sinks back.
+- Also `focus` (blurs from one page to the other), `cube`, `swing` (a door), `shutters`, `mosaic` (tiles in a ripple from the tap), `bubbles`, `drip` (paint running down), `star` (spins open from the tap) and `diaphragm` (the blades of a camera, from the tap).
+- They follow the swipe back, take 450 to 800 ms unless a duration is given, and ease in and out unless the page has a `curve`. `alignment:` of the page sets the place `tapReveal`, `liquid`, `mosaic`, `star` and `diaphragm` start from; without it or a tap, that is the center.
+- New: `OutlineTransition`, for `customTransition:` of a page or of the app: the page opens through a shape of your own, such as a logo. It grows from the tap over the screen, in 500 ms unless a duration is given. `OutlineTransition.svg` takes the `d="..."` text of an SVG path, and `OutlineTransition.icon` one of the `OutlineIcon`s for common pages (`timer`, `settings`, `profile` and more). `stroke`, `shadow` and `color` make the shape stand out.
+- New: `Brook.to`, `off` and `offAll` take a `customTransition:`.
+- New: `randomTransitions:` of the app opens each page with another transition, from a list of yours or `Transition.all`.
+- A `switch` over all values of `Transition` needs the new ones, or a default.
 
 ## 3.5.1
 

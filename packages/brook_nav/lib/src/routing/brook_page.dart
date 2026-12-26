@@ -174,8 +174,16 @@ class BrookPage<T> extends Page<T> {
 
   @override
   Route<T> createRoute(BuildContext context) {
-    final duration = BrookRootState.controller.transitionDurationFor(
+    final app = BrookRootState.controller;
+    // Picked once, here: the page leaves the way it came.
+    final transition =
+        this.transition ??
+        (customTransition == null && !fullscreenDialog
+            ? app.pickRandomTransition()
+            : null);
+    final duration = app.transitionDurationFor(
       customTransition == null ? transition : null,
+      customTransition: customTransition,
       isDefault: customTransition == null && !fullscreenDialog,
     );
     final page = BrookPageRoute<T>(

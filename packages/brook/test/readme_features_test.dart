@@ -1,4 +1,6 @@
 // The README's Features examples, run as tests so they stay true. Keep in step.
+import 'dart:io';
+
 import 'package:brook/brook.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -202,6 +204,68 @@ void main() {
     productRoute.to(phone, path: {'id': phone.id});
     await tester.pumpAndSettle();
     expect(find.text('product 7'), findsOneWidget);
+  });
+
+  test('page transitions: every one is named', () {
+    final readme = File('README.md').readAsStringSync();
+    final section = readme
+        .split('### Page transitions')[1]
+        .split('### Your own logo')[0];
+    final table = section
+        .split('\n')
+        .where((line) => line.startsWith('|'))
+        .join();
+    final names = [
+      for (final match in RegExp('`(\\w+)`').allMatches(table)) match[1]!,
+    ];
+    expect(names..sort(), [for (final t in Transition.values) t.name]..sort());
+    expect(section, contains('${Transition.values.length} to choose from'));
+  });
+
+  testWidgets('a logo as a transition, and a random one', (tester) async {
+    final logoTransition = OutlineTransition.svg(
+      'M50 0 L61 35 H98 L68 57 L79 91 L50 70 L21 91 L32 57 L2 35 H39 Z',
+    );
+    await tester.pumpWidget(
+      BrookApp(
+        randomTransitions: Transition.all,
+        getPages: [
+          BrookPage(name: '/', page: () => const Text('home')),
+          BrookPage(
+            name: '/a',
+            page: () => const Text('a'),
+            customTransition: logoTransition,
+          ),
+          BrookPage(name: '/b', page: () => const Text('b')),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final page in ['a', 'b']) {
+      Brook.toNamed('/$page');
+      await tester.pumpAndSettle();
+      expect(find.text(page), findsOneWidget);
+    }
+    final path = OutlineTransition(
+      logoTransition.outline,
+      size: .6,
+      duration: const Duration(milliseconds: 400),
+    );
+    expect(path.size, .6);
+    final icon = OutlineTransition.icon(
+      OutlineIcon.settings,
+      color: Colors.blue,
+      stroke: const BorderSide(color: Colors.white, width: 3),
+      shadow: Colors.black54,
+    );
+    expect(icon.stroke!.width, 3);
+    final names = File('README.md')
+        .readAsStringSync()
+        .split('\n')
+        .singleWhere((line) => line.startsWith('Icons: '));
+    for (final icon in OutlineIcon.values) {
+      expect(names, contains('`${icon.name}`'));
+    }
   });
 
   testWidgets('translations', (tester) async {

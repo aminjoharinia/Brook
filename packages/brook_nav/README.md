@@ -101,9 +101,108 @@ BrookPage(
 - Fades: `fade` (rising), `fadeIn`.
 - Growing: `zoom`, `topLevel`, `size`, `circularReveal` (from the center), `tapReveal` (from the place tapped).
 - `liquid`: a wave, highest where the tap was. `depth`: a sheet rises and the page under it sinks back.
+- `cube`, `swing` (a door): the page turns in depth.
+- `shutters`, `mosaic` (from the tap), `bubbles`, `drip`, `star` and `diaphragm` (a camera's blades; both from the tap): the page shows through a growing shape.
+- `focus`: one page blurs into the other. Try it on an old phone first; blurring is the costly one.
 - `native` (Flutter's for the platform), `noTransition`.
 
-`tapReveal` and `liquid` start from the page's `alignment:` instead, when it has one. For one of your own, extend `CustomTransition` and pass it as `customTransition:`.
+`tapReveal`, `liquid`, `mosaic`, `star` and `diaphragm` start from the page's `alignment:` instead, when it has one. For one of your own, extend `CustomTransition` and pass it as `customTransition:`.
+
+### A random one each time
+
+`randomTransitions:` of the app opens each page with another transition, never the same twice in a row. Name the ones you want, or take them all:
+
+```dart
+BrookApp(
+  randomTransitions: const [Transition.star, Transition.cube, Transition.liquid],
+  getPages: pages,
+)
+
+BrookApp(randomTransitions: Transition.all, getPages: pages)
+```
+
+- A page goes back with the transition it came with.
+- A page (or `Brook.to`) with a `transition:` or `customTransition:` of its own keeps it, and so does a `fullscreenDialog`. `randomTransitions` wins over the app's `defaultTransition:` and `customTransition:`.
+- `Transition.all` leaves out `noTransition`, `native` and `cupertinoDialog`. An `OutlineTransition` can't be in the list.
+- With names from a server or a setting: `Transition.values.byName('star')`.
+
+### Your own logo
+
+`OutlineTransition` opens the page through any shape, such as your logo. It grows from the tap, or from the page's `alignment:`, until the page is all there.
+
+1. Open the logo's SVG file in a text editor and find its path: `<path d="M50 0 L61 35 ..." />`.
+2. Copy the text in `d="..."` and give it to `OutlineTransition.svg`:
+
+```dart
+// Keep it in a final: it measures the shape once.
+final logoTransition = OutlineTransition.svg(
+  'M50 0 L61 35 H98 L68 57 L79 91 L50 70 L21 91 L32 57 L2 35 H39 Z',
+);
+```
+
+3. Use it for one page, or for every page of the app:
+
+```dart
+BrookPage(name: '/a', page: () => const A(), customTransition: logoTransition)
+
+BrookApp(customTransition: logoTransition, getPages: pages)
+```
+
+`Brook.to`, `off` and `offAll` take it too: `Brook.to(() => const A(), customTransition: logoTransition)`.
+
+| Option | Default | |
+| --- | --- | --- |
+| `size` | `.5` | How large the logo shows before it fills the screen, as a part of the page's shorter side (up to 1). |
+| `duration` | 500 ms | Used when neither the page nor the app has a `transitionDuration`. |
+| `stroke` | none | A line around the shape: `BorderSide(color: Colors.white, width: 3)`. |
+| `shadow` | none | The color of a soft shadow around the shape. |
+| `color` | none | The shape starts filled with this color, which then clears to show the page. |
+| `evenOdd` | `false` | `true` for an SVG with `fill-rule="evenodd"`. Try it too when holes, such as eyes, come out filled. |
+
+- Several `<path>`s: join their texts with a space, `'M10 10 ... Z M40 40 ... Z'`. Each has to start with a capital `M`.
+- The SVG has to have filled shapes. For a logo drawn with lines, use "outline stroke" (or "expand") in the design tool first; a shape without an inside throws a `FlutterError`.
+- Only `<path>`s work: convert circles, rectangles and text to paths, and flatten any `transform`, when you export.
+- The colors of the SVG are not used: the new page shows through the shape. A PNG or JPG does not work.
+
+With a Flutter `Path` instead of the text of an SVG, use `OutlineTransition` itself. The path can be one you draw, or come from a package such as [path_drawing](https://pub.dev/packages/path_drawing), which your app then has to depend on:
+
+```dart
+import 'package:brook_nav/brook_nav.dart';
+import 'package:path_drawing/path_drawing.dart';
+
+final logoTransition = OutlineTransition(
+  parseSvgPathData('M50 0 L100 100 H0 Z'),
+);
+```
+
+Both take the options above; `evenOdd` is only for `.svg`, as a `Path` has its own `fillType`:
+
+```dart
+final logoTransition = OutlineTransition(
+  logoPath,
+  size: .6, // how large the logo shows before it fills the screen
+  duration: const Duration(milliseconds: 400),
+);
+```
+
+### Icons that tell where a page leads
+
+`OutlineTransition.icon` has shapes for common pages, so the next page opens through a gear, a stopwatch or a person:
+
+```dart
+final toSettings = OutlineTransition.icon(
+  OutlineIcon.settings,
+  color: Colors.blue, // each of these three is off without it
+  stroke: const BorderSide(color: Colors.white, width: 3),
+  shadow: Colors.black54,
+);
+
+BrookPage(name: '/settings', page: () => const Settings(), customTransition: toSettings)
+```
+
+`OutlineIcon` has `timer`, `settings`, `profile`, `home`, `search`, `cart`, `favorite`, `message`, `notifications` and `camera`. For any other, pass the path of an SVG icon to `OutlineTransition.svg`; an `IconData` such as `Icons.star` does not work, as Flutter gives no path for it.
+
+A page in nearly the color of the one before hardly shows its shape: `color` helps most then, `stroke` and `shadow` set it apart from the page below. None of them blurs. Keep icons for a few main pages; on every page they get tiring.
 
 ## Overlays
 

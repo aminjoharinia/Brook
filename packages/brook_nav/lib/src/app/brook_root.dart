@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -13,6 +15,7 @@ import '../transitions/motion_transitions.dart';
 class ConfigData {
   final ValueChanged<Routing?>? routingCallback;
   final Transition? defaultTransition;
+  final List<Transition>? randomTransitions;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
   final VoidCallback? onDispose;
@@ -70,6 +73,7 @@ class ConfigData {
   ConfigData({
     required this.routingCallback,
     required this.defaultTransition,
+    this.randomTransitions,
     required this.onInit,
     required this.onReady,
     required this.onDispose,
@@ -115,6 +119,7 @@ class ConfigData {
   ConfigData copyWith({
     ValueChanged<Routing?>? routingCallback,
     Transition? defaultTransition,
+    List<Transition>? randomTransitions,
     VoidCallback? onInit,
     VoidCallback? onReady,
     VoidCallback? onDispose,
@@ -159,6 +164,7 @@ class ConfigData {
     return ConfigData(
       routingCallback: routingCallback ?? this.routingCallback,
       defaultTransition: defaultTransition ?? this.defaultTransition,
+      randomTransitions: randomTransitions ?? this.randomTransitions,
       onInit: onInit ?? this.onInit,
       onReady: onReady ?? this.onReady,
       onDispose: onDispose ?? this.onDispose,
@@ -216,6 +222,7 @@ class ConfigData {
     return other is ConfigData &&
         other.routingCallback == routingCallback &&
         other.defaultTransition == defaultTransition &&
+        listEquals(other.randomTransitions, randomTransitions) &&
         other.onInit == onInit &&
         other.onReady == onReady &&
         other.onDispose == onDispose &&
@@ -263,6 +270,7 @@ class ConfigData {
   int get hashCode {
     return routingCallback.hashCode ^
         defaultTransition.hashCode ^
+        Object.hashAll(randomTransitions ?? const []) ^
         onInit.hashCode ^
         onReady.hashCode ^
         onDispose.hashCode ^
@@ -623,16 +631,42 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
       config.defaultTransition ??
       (config.customTransition == null ? getThemeTransition() : null);
 
+  /// Whether pages that name no transition get one of `randomTransitions`.
+  bool get hasRandomTransitions =>
+      config.randomTransitions?.isNotEmpty ?? false;
+
+  static final _random = math.Random();
+  Transition? _lastRandom;
+
+  /// One of the app's `randomTransitions`, not the one before; null without
+  /// any.
+  Transition? pickRandomTransition() {
+    if (!hasRandomTransitions) return null;
+    final all = config.randomTransitions!.toSet();
+    if (all.length > 1) all.remove(_lastRandom);
+    return _lastRandom = all.elementAt(_random.nextInt(all.length));
+  }
+
   /// How long a page with this [transition] takes when it names no duration:
   /// the app's `transitionDuration`, else what suits the transition. Without
   /// one, that of [defaultTransition] if the page uses it ([isDefault]).
   Duration transitionDurationFor(
     Transition? transition, {
+    CustomTransition? customTransition,
     bool isDefault = true,
   }) =>
       config.transitionDuration ??
+      _outlineDuration(
+        customTransition ??
+            (isDefault && transition == null && defaultTransition == null
+                ? config.customTransition
+                : null),
+      ) ??
       motionDuration(transition ?? (isDefault ? defaultTransition : null)) ??
       config.defaultTransitionDuration;
+
+  static Duration? _outlineDuration(CustomTransition? transition) =>
+      transition is OutlineTransition ? transition.duration : null;
 
   /// The [Transition] for the `pageTransitionsTheme` of the app's current
   /// theme. Null when it has a builder of its own for the platform: the

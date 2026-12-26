@@ -812,6 +812,15 @@ Cannot read the previousTitle for a route that has not yet been installed''');
         case Transition.tapReveal:
         case Transition.liquid:
         case Transition.depth:
+        case Transition.focus:
+        case Transition.cube:
+        case Transition.swing:
+        case Transition.shutters:
+        case Transition.mosaic:
+        case Transition.bubbles:
+        case Transition.drip:
+        case Transition.star:
+        case Transition.diaphragm:
           return route.buildMotion(
             iosAnimation.value,
             BrookBackGestureDetector<T>(

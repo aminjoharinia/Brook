@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'circular_reveal_clipper.dart';
+import 'fun_transitions.dart';
 import 'transition.dart';
 
 /// Where the screen was last touched, until a page takes it: the place
@@ -43,22 +44,104 @@ Duration? motionDuration(Transition? transition) => switch (transition) {
   Transition.tapReveal => const Duration(milliseconds: 450),
   Transition.liquid => const Duration(milliseconds: 700),
   Transition.depth => const Duration(milliseconds: 450),
+  Transition.focus => const Duration(milliseconds: 500),
+  Transition.cube => const Duration(milliseconds: 600),
+  Transition.swing => const Duration(milliseconds: 550),
+  Transition.shutters => const Duration(milliseconds: 600),
+  Transition.mosaic => const Duration(milliseconds: 700),
+  Transition.bubbles => const Duration(milliseconds: 800),
+  Transition.drip => const Duration(milliseconds: 800),
+  Transition.star => const Duration(milliseconds: 600),
+  Transition.diaphragm => const Duration(milliseconds: 600),
   _ => null,
 };
 
-/// The page opens as a circle, growing from [origin].
-class TapRevealTransition extends StatelessWidget {
-  const TapRevealTransition({
+/// [child], [progress] of the way in.
+abstract class MotionTransition extends StatelessWidget {
+  const MotionTransition({
     super.key,
     required this.progress,
-    required this.origin,
     required this.child,
   });
 
   /// From 0 (not there yet) to 1 (the whole page).
   final double progress;
-  final Alignment origin;
   final Widget child;
+}
+
+/// [child] coming in with [transition], which starts from [origin] where it
+/// starts from a place.
+Widget motionPage(
+  Transition? transition,
+  double progress,
+  Alignment origin,
+  Widget child,
+) {
+  ShapeTransition shape(
+    ShapeClipper Function(double progress, TextDirection direction) shape,
+  ) => ShapeTransition(progress: progress, shape: shape, child: child);
+
+  return switch (transition) {
+    Transition.tapReveal => TapRevealTransition(
+      progress: progress,
+      origin: origin,
+      child: child,
+    ),
+    Transition.liquid => LiquidTransition(
+      progress: progress,
+      origin: origin,
+      child: child,
+    ),
+    Transition.depth => DepthTransition(progress: progress, child: child),
+    Transition.focus => FocusTransition(progress: progress, child: child),
+    Transition.cube => CubeTransition(progress: progress, child: child),
+    Transition.swing => SwingTransition(progress: progress, child: child),
+    Transition.shutters => shape(
+      (p, direction) =>
+          ShuttersClipper(p, fromRight: direction == TextDirection.rtl),
+    ),
+    Transition.mosaic => shape((p, _) => MosaicClipper(p, origin)),
+    Transition.bubbles => shape((p, _) => BubblesClipper(p)),
+    Transition.drip => shape((p, _) => DripClipper(p)),
+    Transition.star => shape((p, _) => StarClipper(p, origin)),
+    Transition.diaphragm => DiaphragmTransition(
+      progress: progress,
+      origin: origin,
+      child: child,
+    ),
+    _ => child,
+  };
+}
+
+/// How the page under one with [transition] moves. Null when the transition
+/// leaves that to the page itself.
+Widget Function(BuildContext context, double progress, Widget child)?
+motionBelow(Transition? transition) => switch (transition) {
+  Transition.liquid => LiquidTransition.below,
+  Transition.depth => DepthTransition.below,
+  Transition.focus => FocusTransition.below,
+  Transition.cube => CubeTransition.below,
+  Transition.swing => SwingTransition.below,
+  Transition.tapReveal ||
+  Transition.shutters ||
+  Transition.mosaic ||
+  Transition.bubbles ||
+  Transition.drip ||
+  Transition.star ||
+  Transition.diaphragm => TapRevealTransition.below,
+  _ => null,
+};
+
+/// The page opens as a circle, growing from [origin].
+class TapRevealTransition extends MotionTransition {
+  const TapRevealTransition({
+    super.key,
+    required super.progress,
+    required this.origin,
+    required super.child,
+  });
+
+  final Alignment origin;
 
   /// The page under it stays as it is.
   static Widget below(BuildContext context, double progress, Widget child) =>
@@ -78,18 +161,15 @@ class TapRevealTransition extends StatelessWidget {
 
 /// The page flows in from the end edge, in a wave that is highest at the
 /// height of [origin].
-class LiquidTransition extends StatelessWidget {
+class LiquidTransition extends MotionTransition {
   const LiquidTransition({
     super.key,
-    required this.progress,
+    required super.progress,
     required this.origin,
-    required this.child,
+    required super.child,
   });
 
-  /// From 0 (not there yet) to 1 (the whole page).
-  final double progress;
   final Alignment origin;
-  final Widget child;
 
   /// The page under it drifts away from the wave.
   static Widget below(BuildContext context, double progress, Widget child) {
@@ -159,16 +239,12 @@ class LiquidClipper extends CustomClipper<Path> {
 }
 
 /// The page rises as a sheet, and the one under it sinks back.
-class DepthTransition extends StatelessWidget {
+class DepthTransition extends MotionTransition {
   const DepthTransition({
     super.key,
-    required this.progress,
-    required this.child,
+    required super.progress,
+    required super.child,
   });
-
-  /// From 0 (not there yet) to 1 (the whole page).
-  final double progress;
-  final Widget child;
 
   static const _radius = 28.0;
 

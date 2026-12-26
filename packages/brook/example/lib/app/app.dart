@@ -74,6 +74,14 @@ class ExampleApp extends StatelessWidget {
           page: () => const TransitionsPage(),
           binding: TransitionsBinding(),
         ),
+        for (final MapEntry(key: name, value: (transition, color))
+            in outlines.entries)
+          BrookPage(
+            name: Routes.outline(name),
+            page: () => TransitionPreviewPage(name: name, color: color),
+            customTransition: transition,
+            popGesture: true,
+          ),
       ],
     );
   }
