@@ -40,6 +40,7 @@ final outlines = <String, (OutlineTransition, Color)>{
     icon.name: (
       OutlineTransition.icon(
         icon,
+        animated: true,
         stroke: _stroke,
         shadow: _shadow,
         color: _colorAt(icon.index + 3),

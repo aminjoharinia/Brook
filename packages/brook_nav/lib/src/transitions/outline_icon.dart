@@ -1,11 +1,15 @@
+import 'dart:ui' show Offset;
+
+import 'package:flutter/foundation.dart' show internal;
+
 /// Shapes for the pages many apps have, for `OutlineTransition.icon`. Each is
 /// the path text of an SVG, about 100 by 100.
 enum OutlineIcon {
   /// A stopwatch.
   timer(
     'M40 3H60V13H40Z'
-    'M10 56a40 40 0 0 1 80 0a40 40 0 0 1 -80 0Z'
-    'M50 56H79A29 29 0 0 0 50 27Z',
+    'M10 56a40 40 0 0 1 80 0a40 40 0 0 1 -80 0Z',
+    hand: 'M54.5 29A4.5 4.5 0 0 0 45.5 29V60A4.5 4.5 0 0 0 54.5 60Z',
   ),
 
   /// A gear.
@@ -63,8 +67,22 @@ enum OutlineIcon {
     'M37 56a13 13 0 0 1 26 0a13 13 0 0 1 -26 0Z',
   );
 
-  const OutlineIcon(this.data);
+  const OutlineIcon(this._body, {this.hand});
+
+  final String _body;
+
+  /// The hand of a clock, cut out of the rest. It turns around [pivot].
+  @internal
+  final String? hand;
+
+  /// The middle of the clock's face.
+  @internal
+  static const pivot = Offset(50, 56);
+
+  /// The icon without its [hand].
+  @internal
+  String get body => _body;
 
   /// The text in the `d="..."` of an SVG path.
-  final String data;
+  String get data => hand == null ? _body : '$_body $hand';
 }

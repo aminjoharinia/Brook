@@ -506,10 +506,33 @@ extension BrookNavigationExt on BrookInterface {
   bool? get defaultPopGesture => _getxController.defaultPopGesture;
   bool get defaultOpaqueRoute => _getxController.defaultOpaqueRoute;
 
+  /// How pages that name no transition open: the app's `defaultTransition`, or
+  /// what suits its theme.
+  ///
+  /// Set it to change that while the app runs, from a settings page for
+  /// example; null goes back to the theme's. It ends [randomTransitions].
+  /// Pages that are open already go back the way they came.
   Transition? get defaultTransition => rootController.defaultTransition;
+  set defaultTransition(Transition? transition) => rootController
+    ..appTransition = transition
+    ..randomTransitions = null;
+
+  /// The transitions pages open with in turn, picked at random; null for none.
+  /// Can be set while the app runs, as [defaultTransition] can.
+  List<Transition>? get randomTransitions => rootController.randomTransitions;
+  set randomTransitions(List<Transition>? transitions) =>
+      rootController.randomTransitions = transitions;
+
+  /// Whether pages open with a quick fade, whatever transition they have (one
+  /// with `Transition.noTransition` still has none).
+  ///
+  /// Follows the phone's "reduce motion" setting, unless the app's
+  /// `reduceMotion` or this names a value; set it to null to follow it again.
+  bool get reduceMotion => rootController.reducesMotion;
+  set reduceMotion(bool? reduce) => rootController.reduceMotion = reduce;
 
   Duration get defaultTransitionDuration {
-    return _getxController.transitionDuration ??
+    return rootController.transitionDuration ??
         _getxController.defaultTransitionDuration;
   }
 

@@ -126,6 +126,28 @@ BrookApp(randomTransitions: Transition.all, getPages: pages)
 - `Transition.all` leaves out `noTransition`, `native` and `cupertinoDialog`. An `OutlineTransition` can't be in the list.
 - With names from a server or a setting: `Transition.values.byName('star')`.
 
+### Changing it while the app runs
+
+For a choice in the app's settings, set the default; the next page uses it:
+
+```dart
+Brook.defaultTransition = Transition.cube;    // null: the theme's
+Brook.randomTransitions = Transition.all;     // or a random one each time
+```
+
+The one set last is used. A page that is open already goes back the way it came. Saving the choice is up to the app: read it back into `defaultTransition:` when it starts. A `BrookApp` rebuilt with another `defaultTransition:`, `randomTransitions:`, `transitionDuration:` or `reduceMotion:` changes it too.
+
+### Reduced motion
+
+When the phone is set to reduce motion, pages open with a fade of 150 ms, whatever transition they have, and the page under them stays still. Only `noTransition` keeps having none.
+
+```dart
+Brook.reduceMotion = true;  // a switch of your own; false: never, null: ask the phone
+if (Brook.reduceMotion) ... // whether pages only fade now
+```
+
+`BrookApp(reduceMotion: ...)` sets it from the start. Dialogs, sheets and snackbars are not changed.
+
 ### Your own logo
 
 `OutlineTransition` opens the page through any shape, such as your logo. It grows from the tap, or from the page's `alignment:`, until the page is all there.
@@ -157,6 +179,7 @@ BrookApp(customTransition: logoTransition, getPages: pages)
 | `stroke` | none | A line around the shape: `BorderSide(color: Colors.white, width: 3)`. |
 | `shadow` | none | The color of a soft shadow around the shape. |
 | `color` | none | The shape starts filled with this color, which then clears to show the page. |
+| `spin` | `0` | Turns the shape makes while it is small, clockwise; below 0 the other way. For round logos. |
 | `evenOdd` | `false` | `true` for an SVG with `fill-rule="evenodd"`. Try it too when holes, such as eyes, come out filled. |
 
 - Several `<path>`s: join their texts with a space, `'M10 10 ... Z M40 40 ... Z'`. Each has to start with a capital `M`.
@@ -201,6 +224,8 @@ BrookPage(name: '/settings', page: () => const Settings(), customTransition: toS
 ```
 
 `OutlineIcon` has `timer`, `settings`, `profile`, `home`, `search`, `cart`, `favorite`, `message`, `notifications` and `camera`. For any other, pass the path of an SVG icon to `OutlineTransition.svg`; an `IconData` such as `Icons.star` does not work, as Flutter gives no path for it.
+
+With `animated: true` the gear turns and the hand of the stopwatch goes round while they grow; the other icons have no motion.
 
 A page in nearly the color of the one before hardly shows its shape: `color` helps most then, `stroke` and `shadow` set it apart from the page below. None of them blurs. Keep icons for a few main pages; on every page they get tiring.
 

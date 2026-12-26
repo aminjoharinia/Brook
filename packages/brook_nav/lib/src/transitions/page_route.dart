@@ -16,8 +16,8 @@ class BrookPageRoute<T> extends PageRoute<T>
   /// be null.
   BrookPageRoute({
     super.settings,
-    this.transitionDuration = const Duration(milliseconds: 300),
-    this.reverseTransitionDuration = const Duration(milliseconds: 300),
+    Duration transitionDuration = const Duration(milliseconds: 300),
+    Duration reverseTransitionDuration = const Duration(milliseconds: 300),
     this.opaque = true,
     this.parameter,
     this.gestureWidth,
@@ -37,12 +37,20 @@ class BrookPageRoute<T> extends PageRoute<T>
     this.barrierLabel,
     this.maintainState = true,
     super.fullscreenDialog,
-  }) : bindings = (binding == null) ? bindings : [...bindings, binding];
+  }) : _duration = transitionDuration,
+       _reverseDuration = reverseTransitionDuration,
+       bindings = (binding == null) ? bindings : [...bindings, binding];
+
+  final Duration _duration, _reverseDuration;
 
   @override
-  final Duration transitionDuration;
+  Duration get transitionDuration => _inTime(_duration);
   @override
-  final Duration reverseTransitionDuration;
+  Duration get reverseTransitionDuration => _inTime(_reverseDuration);
+
+  static const _fadeTime = Duration(milliseconds: 150);
+  Duration _inTime(Duration own) =>
+      _reduced && own > _fadeTime ? _fadeTime : own;
 
   final BrookPageBuilder? page;
   final String? routeName;
@@ -83,8 +91,43 @@ class BrookPageRoute<T> extends PageRoute<T>
   /// Where [Transition.tapReveal] and [Transition.liquid] start from.
   Alignment? _tapped;
 
+  /// Whether this page only fades: see `Brook.reduceMotion`. Set when it opens,
+  /// as [_appDefault] is, so that it goes back the way it came.
+  bool _reduced = false;
+
+  /// The app's `defaultTransition` when this page opened.
+  Transition? _appDefault;
+
+  /// The transition this page is shown with; null for that of the app's
+  /// `customTransition` or theme.
+  @internal
+  Transition? get shownTransition {
+    if (_reduced) return Transition.fadeIn;
+    final app = BrookRootState.maybeController;
+    return transition ??
+        _appDefault ??
+        (app == null || app.config.customTransition != null
+            ? null
+            : app.getThemeTransition());
+  }
+
+  /// The page's own custom transition, unless it only fades.
+  @internal
+  CustomTransition? get shownCustomTransition =>
+      _reduced ? null : customTransition;
+
+  /// Whether this page comes up as a full screen dialog does on iOS.
+  @internal
+  bool get showsAsDialog => fullscreenDialog && transition == null && !_reduced;
+
   @override
   void install() {
+    final app = BrookRootState.maybeController;
+    _appDefault = app?.appTransition;
+    _reduced =
+        (app?.reducesMotion ?? false) &&
+        (customTransition != null ||
+            (transition ?? _appDefault) != Transition.noTransition);
     super.install();
     // Not the bare name: that is Brook's own `navigator`, the root one.
     _tapped = TapOrigin.take(this.navigator!);
@@ -92,9 +135,10 @@ class BrookPageRoute<T> extends PageRoute<T>
 
   /// The transition this page moves with; null for a custom one.
   Transition? get _moving {
+    if (_reduced) return Transition.fadeIn;
     if (customTransition != null) return null;
     if (transition != null || fullscreenDialog) return transition;
-    return BrookRootState.maybeController?.defaultTransition;
+    return shownTransition;
   }
 
   /// [value] of the animation, with the curve. A finger moves the page
@@ -121,6 +165,7 @@ class BrookPageRoute<T> extends PageRoute<T>
   /// Whether this page opens through an [OutlineTransition], its own or the
   /// app's.
   bool get _hasOutline {
+    if (_reduced) return false;
     if (customTransition != null) return customTransition is OutlineTransition;
     if (_moving != null || fullscreenDialog) return false;
     return BrookRootState.maybeController?.config.customTransition
@@ -157,7 +202,8 @@ class BrookPageRoute<T> extends PageRoute<T>
     Widget child,
   ) {
     final above = _pageAbove;
-    final below = above != null && above._hasOutline
+    // Under a page that only fades, too.
+    final below = above != null && (above._reduced || above._hasOutline)
         ? TapRevealTransition.below
         : motionBelow(above?._moving);
     if (below == null || secondaryAnimation.isDismissed) {

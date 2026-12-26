@@ -200,6 +200,14 @@ BrookApp(randomTransitions: const [Transition.star, Transition.cube, Transition.
 BrookApp(randomTransitions: Transition.all, getPages: pages); // any of them
 ```
 
+Change it while the app runs, from a settings page for example:
+
+```dart
+Brook.defaultTransition = Transition.cube;
+```
+
+When the phone is set to reduce motion, pages open with a quick fade instead (`reduceMotion:` of the app overrides it).
+
 ### Your own logo as a transition
 
 The next page opens through your logo, growing from the tap (`brook_nav` 3.6.0). Copy the text in `d="..."` from the logo's SVG file:
@@ -231,6 +239,7 @@ There are ready-made icons for common pages, so the transition tells where it le
 ```dart
 final toSettings = OutlineTransition.icon(
   OutlineIcon.settings,
+  animated: true, // the gear turns; the hand of `timer` goes round
   color: Colors.blue, // starts blue, then clears to show the page
   stroke: const BorderSide(color: Colors.white, width: 3),
   shadow: Colors.black54,

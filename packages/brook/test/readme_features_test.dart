@@ -241,6 +241,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    Brook.defaultTransition = Transition.cube;
+    expect(Brook.defaultTransition, Transition.cube);
     for (final page in ['a', 'b']) {
       Brook.toNamed('/$page');
       await tester.pumpAndSettle();

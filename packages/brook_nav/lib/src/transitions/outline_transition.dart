@@ -30,7 +30,10 @@ class OutlineTransition extends CustomTransition {
     this.stroke,
     this.shadow,
     this.color,
-  }) : assert(size > 0 && size <= 1) {
+    this.spin = 0,
+  }) : _body = null,
+       _hand = null,
+       assert(size > 0 && size <= 1) {
     _solid; // measured now, not in the first frame of the transition
   }
 
@@ -49,6 +52,7 @@ class OutlineTransition extends CustomTransition {
     BorderSide? stroke,
     Color? shadow,
     Color? color,
+    double spin = 0,
   }) : this(
          parseSvgPath(data, evenOdd: evenOdd),
          size: size,
@@ -56,25 +60,30 @@ class OutlineTransition extends CustomTransition {
          stroke: stroke,
          shadow: shadow,
          color: color,
+         spin: spin,
        );
 
   /// The outline of a ready-made [icon], which tells where the page leads:
   /// a gear for the settings, a stopwatch for a timer.
+  ///
+  /// With [animated] the icon moves as it grows, if it has a motion: the gear
+  /// of [OutlineIcon.settings] turns, the hand of [OutlineIcon.timer] goes
+  /// round.
   OutlineTransition.icon(
     OutlineIcon icon, {
-    double size = .5,
-    Duration duration = const Duration(milliseconds: 500),
-    BorderSide? stroke,
-    Color? shadow,
-    Color? color,
-  }) : this.svg(
-         icon.data,
-         size: size,
-         duration: duration,
-         stroke: stroke,
-         shadow: shadow,
-         color: color,
-       );
+    this.size = .5,
+    this.duration = const Duration(milliseconds: 500),
+    this.stroke,
+    this.shadow,
+    this.color,
+    bool animated = false,
+  }) : outline = parseSvgPath(icon.data),
+       spin = animated && icon == OutlineIcon.settings ? .75 : 0,
+       _body = animated && icon.hand != null ? parseSvgPath(icon.body) : null,
+       _hand = animated && icon.hand != null ? parseSvgPath(icon.hand!) : null,
+       assert(size > 0 && size <= 1) {
+    _solid;
+  }
 
   /// The shape, in any size and place. It needs a filled part: that is what
   /// covers the screen in the end.
@@ -97,6 +106,14 @@ class OutlineTransition extends CustomTransition {
   /// The outline starts filled with this color, which then clears to show the
   /// page: it reads as an icon whatever the page looks like.
   final Color? color;
+
+  /// How many turns the outline makes around its middle, clockwise (negative:
+  /// the other way), before it is upright and too large to read. For round
+  /// shapes, such as a gear.
+  final double spin;
+
+  /// The outline in two parts, when one of them moves: see [OutlineIcon.hand].
+  final Path? _body, _hand;
 
   late final Rect _bounds = outline.getBounds();
 
@@ -211,6 +228,27 @@ class OutlineClipper extends ShapeClipper {
 
   static const _smallAt = .45;
 
+  /// How much of a turn is still ahead, from 1 to 0. It is over well before the
+  /// outline covers the page: by then a small turn would move all of it.
+  double get _turnLeft =>
+      1 - Curves.easeInOut.transform(((progress - .1) / .65).clamp(0, 1));
+
+  static Matrix4 _turned(double turns, Offset around) =>
+      Matrix4.translationValues(around.dx, around.dy, 0)
+        ..rotateZ(turns * 2 * math.pi)
+        ..multiply(Matrix4.translationValues(-around.dx, -around.dy, 0));
+
+  /// The outline at this moment, in its own size.
+  Path get _shape {
+    final OutlineTransition(:_body, :_hand, :outline) = transition;
+    if (_body == null || _hand == null || _turnLeft == 0) return outline;
+    return Path.from(_body)..addPath(
+      _hand,
+      Offset.zero,
+      matrix4: _turned(-_turnLeft, OutlineIcon.pivot).storage,
+    );
+  }
+
   /// 1 while the outline reads as an icon, then down to 0 as it outgrows that.
   double get asIcon => 1 - ((progress - _smallAt) / .35).clamp(0, 1);
 
@@ -247,12 +285,13 @@ class OutlineClipper extends ShapeClipper {
         large *
         (math.exp(rate * math.min(progress / .98, 1)) - 1) /
         (math.exp(rate) - 1);
-    return transition.outline.transform(
-      (Matrix4.translationValues(place.dx, place.dy, 0)
-            ..multiply(Matrix4.diagonal3Values(scale, scale, 1))
-            ..multiply(Matrix4.translationValues(-center.dx, -center.dy, 0)))
-          .storage,
-    );
+    final matrix = Matrix4.translationValues(place.dx, place.dy, 0)
+      ..multiply(Matrix4.diagonal3Values(scale, scale, 1))
+      ..multiply(Matrix4.translationValues(-center.dx, -center.dy, 0));
+    if (transition.spin != 0 && _turnLeft != 0) {
+      matrix.multiply(_turned(-transition.spin * _turnLeft, bounds.center));
+    }
+    return _shape.transform(matrix.storage);
   }
 }
 

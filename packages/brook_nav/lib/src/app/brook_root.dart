@@ -16,6 +16,7 @@ class ConfigData {
   final ValueChanged<Routing?>? routingCallback;
   final Transition? defaultTransition;
   final List<Transition>? randomTransitions;
+  final bool? reduceMotion;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
   final VoidCallback? onDispose;
@@ -74,6 +75,7 @@ class ConfigData {
     required this.routingCallback,
     required this.defaultTransition,
     this.randomTransitions,
+    this.reduceMotion,
     required this.onInit,
     required this.onReady,
     required this.onDispose,
@@ -120,6 +122,7 @@ class ConfigData {
     ValueChanged<Routing?>? routingCallback,
     Transition? defaultTransition,
     List<Transition>? randomTransitions,
+    bool? reduceMotion,
     VoidCallback? onInit,
     VoidCallback? onReady,
     VoidCallback? onDispose,
@@ -165,6 +168,7 @@ class ConfigData {
       routingCallback: routingCallback ?? this.routingCallback,
       defaultTransition: defaultTransition ?? this.defaultTransition,
       randomTransitions: randomTransitions ?? this.randomTransitions,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
       onInit: onInit ?? this.onInit,
       onReady: onReady ?? this.onReady,
       onDispose: onDispose ?? this.onDispose,
@@ -223,6 +227,7 @@ class ConfigData {
         other.routingCallback == routingCallback &&
         other.defaultTransition == defaultTransition &&
         listEquals(other.randomTransitions, randomTransitions) &&
+        other.reduceMotion == reduceMotion &&
         other.onInit == onInit &&
         other.onReady == onReady &&
         other.onDispose == onDispose &&
@@ -271,6 +276,7 @@ class ConfigData {
     return routingCallback.hashCode ^
         defaultTransition.hashCode ^
         Object.hashAll(randomTransitions ?? const []) ^
+        reduceMotion.hashCode ^
         onInit.hashCode ^
         onReady.hashCode ^
         onDispose.hashCode ^
@@ -363,12 +369,30 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   @override
   void initState() {
     config = widget.config;
+    appTransition = config.defaultTransition;
+    randomTransitions = config.randomTransitions;
+    transitionDuration = config.transitionDuration;
+    reduceMotion = config.reduceMotion;
     _applyPendingTheme();
     BrookRootState._controller = this;
     Engine.instance.addObserver(this);
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
     onInit();
     super.initState();
+  }
+
+  /// What pages opened from now on use: those of the app, until it is rebuilt
+  /// with others or `Brook.defaultTransition = ...` changes them. Not in
+  /// [config], whose `copyWith` can't set one back to null.
+  Transition? appTransition;
+  List<Transition>? randomTransitions;
+  Duration? transitionDuration;
+  bool? reduceMotion;
+
+  /// Whether a page that opens now only fades: see [reduceMotion].
+  bool get reducesMotion {
+    final phone = Engine.instance.platformDispatcher.accessibilityFeatures;
+    return reduceMotion ?? (phone.reduceMotion || phone.disableAnimations);
   }
 
   /// The app's `home`, read by the root page: a rebuilt [BrookApp] with
@@ -393,6 +417,19 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
         darkTheme: next.darkTheme != previous.darkTheme ? next.darkTheme : null,
         themeMode: next.themeMode != previous.themeMode ? next.themeMode : null,
       );
+    }
+    // The same for how pages open. Those open already keep theirs.
+    if (next.defaultTransition != previous.defaultTransition) {
+      appTransition = next.defaultTransition;
+    }
+    if (!listEquals(next.randomTransitions, previous.randomTransitions)) {
+      randomTransitions = next.randomTransitions;
+    }
+    if (next.transitionDuration != previous.transitionDuration) {
+      transitionDuration = next.transitionDuration;
+    }
+    if (next.reduceMotion != previous.reduceMotion) {
+      reduceMotion = next.reduceMotion;
     }
     // The same rule for the language: a changed `locale` / `fallbackLocale`
     // is applied, and one set with `Brook.updateLocale` stays until the app
@@ -628,12 +665,11 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   /// The transition of pages that name none: the app's `defaultTransition`,
   /// else its `customTransition` (null here), else the theme's.
   Transition? get defaultTransition =>
-      config.defaultTransition ??
+      appTransition ??
       (config.customTransition == null ? getThemeTransition() : null);
 
   /// Whether pages that name no transition get one of `randomTransitions`.
-  bool get hasRandomTransitions =>
-      config.randomTransitions?.isNotEmpty ?? false;
+  bool get hasRandomTransitions => randomTransitions?.isNotEmpty ?? false;
 
   static final _random = math.Random();
   Transition? _lastRandom;
@@ -642,7 +678,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   /// any.
   Transition? pickRandomTransition() {
     if (!hasRandomTransitions) return null;
-    final all = config.randomTransitions!.toSet();
+    final all = randomTransitions!.toSet();
     if (all.length > 1) all.remove(_lastRandom);
     return _lastRandom = all.elementAt(_random.nextInt(all.length));
   }
@@ -655,7 +691,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     CustomTransition? customTransition,
     bool isDefault = true,
   }) =>
-      config.transitionDuration ??
+      transitionDuration ??
       _outlineDuration(
         customTransition ??
             (isDefault && transition == null && defaultTransition == null

@@ -80,6 +80,11 @@ class BrookApp extends StatelessWidget {
   /// came. [Transition.all] has every one. Wins over [defaultTransition] and
   /// [customTransition].
   final List<Transition>? randomTransitions;
+
+  /// Whether pages open with a quick fade instead of their transition. Null
+  /// (the default) asks the phone: its "reduce motion" setting. See
+  /// `Brook.reduceMotion`.
+  final bool? reduceMotion;
   final bool? opaqueRoute;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
@@ -155,6 +160,7 @@ class BrookApp extends StatelessWidget {
     this.routingCallback,
     this.defaultTransition,
     this.randomTransitions,
+    this.reduceMotion,
     this.getPages,
     this.opaqueRoute,
     this.enableLog = kDebugMode,
@@ -219,6 +225,7 @@ class BrookApp extends StatelessWidget {
     this.routingCallback,
     this.defaultTransition,
     this.randomTransitions,
+    this.reduceMotion,
     this.opaqueRoute,
     this.onInit,
     this.onReady,
@@ -248,6 +255,7 @@ class BrookApp extends StatelessWidget {
         defaultGlobalState: defaultGlobalState,
         defaultTransition: defaultTransition,
         randomTransitions: randomTransitions,
+        reduceMotion: reduceMotion,
         enableLog: enableLog,
         fallbackLocale: fallbackLocale,
         getPages: getPages,

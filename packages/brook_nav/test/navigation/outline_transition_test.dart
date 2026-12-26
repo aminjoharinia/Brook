@@ -168,6 +168,56 @@ void main() {
     });
   }
 
+  group('animated', () {
+    const size = Size(390, 844);
+    Path at(OutlineTransition of, double progress) =>
+        of.clipper(progress, Alignment.center).getClip(size);
+
+    /// Whether two paths cover the same points of the page.
+    bool same(Path a, Path b) {
+      for (var x = 0.5; x < size.width; x += 5) {
+        for (var y = 0.5; y < size.height; y += 5) {
+          if (a.contains(Offset(x, y)) != b.contains(Offset(x, y))) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    for (final icon in OutlineIcon.values) {
+      final moves = {OutlineIcon.settings, OutlineIcon.timer}.contains(icon);
+      test('$icon ${moves ? 'moves , then rests' : 'has no motion'}', () {
+        final still = OutlineTransition.icon(icon);
+        final animated = OutlineTransition.icon(icon, animated: true);
+        expect(same(at(still, .4), at(animated, .4)), !moves);
+        expect(same(at(animated, .4), at(animated, .4)), isTrue);
+        // Upright while it covers the page: a turn would show as a jolt.
+        for (final progress in [.76, .85, .95]) {
+          expect(same(at(still, progress), at(animated, progress)), isTrue);
+        }
+        expect(covered(animated.clipper(.985, Alignment.center), size), 1);
+        expect(at(animated, 0).getBounds().isEmpty, isTrue);
+      });
+    }
+
+    test('spin turns any outline around its middle, either way', () {
+      const data = 'M0 0H100V20H0Z';
+      Rect half(double spin) => at(
+        OutlineTransition.svg(data, spin: spin),
+        .425, // half of the turn is left
+      ).getBounds();
+      final still = half(0);
+      expect(still.width, greaterThan(still.height * 4));
+      for (final spin in [.5, -.5]) {
+        final turned = half(spin); // a quarter turn
+        expect(turned.height, greaterThan(turned.width * 4));
+        expect(turned.height, closeTo(still.width, 1));
+        expect((turned.center - still.center).distance, lessThan(1));
+      }
+    });
+  });
+
   group('styles', () {
     /// The colors at places of a white page over a black one, [progress] in.
     Future<List<Color>> colors(
