@@ -50,7 +50,7 @@ class BrookPageRoute<T> extends PageRoute<T>
 
   static const _fadeTime = Duration(milliseconds: 150);
   Duration _inTime(Duration own) =>
-      _reduced && own > _fadeTime ? _fadeTime : own;
+      _reduced ? (own > _fadeTime ? _fadeTime : own) : own * (1 / _speed);
 
   final BrookPageBuilder? page;
   final String? routeName;
@@ -95,6 +95,10 @@ class BrookPageRoute<T> extends PageRoute<T>
   /// as [_appDefault] is, so that it goes back the way it came.
   bool _reduced = false;
 
+  /// The app's `transitionSpeed` when this page opened, and from then on when
+  /// it closes: a speed set while it is open is for its way back too.
+  double _speed = 1;
+
   /// The app's `defaultTransition` when this page opened.
   Transition? _appDefault;
 
@@ -124,6 +128,7 @@ class BrookPageRoute<T> extends PageRoute<T>
   void install() {
     final app = BrookRootState.maybeController;
     _appDefault = app?.appTransition;
+    _speed = app?.transitionSpeed ?? 1;
     _reduced =
         (app?.reducesMotion ?? false) &&
         (customTransition != null ||
@@ -131,6 +136,13 @@ class BrookPageRoute<T> extends PageRoute<T>
     super.install();
     // Not the bare name: that is Brook's own `navigator`, the root one.
     _tapped = TapOrigin.take(this.navigator!);
+  }
+
+  @override
+  bool didPop(T? result) {
+    _speed = BrookRootState.maybeController?.transitionSpeed ?? _speed;
+    controller?.reverseDuration = reverseTransitionDuration;
+    return super.didPop(result);
   }
 
   /// The transition this page moves with; null for a custom one.
@@ -206,23 +218,24 @@ class BrookPageRoute<T> extends PageRoute<T>
     final below = above != null && (above._reduced || above._hasOutline)
         ? TapRevealTransition.below
         : motionBelow(above?._moving);
-    if (below == null || secondaryAnimation.isDismissed) {
-      return super.buildTransitions(
-        context,
-        animation,
-        secondaryAnimation,
-        child,
-      );
-    }
-    return below(
+    final moves = below != null && !secondaryAnimation.isDismissed;
+    final page = super.buildTransitions(
       context,
-      above!.motionProgress(secondaryAnimation.value),
-      super.buildTransitions(
-        context,
-        animation,
-        kAlwaysDismissedAnimation,
-        child,
-      ),
+      animation,
+      moves ? kAlwaysDismissedAnimation : secondaryAnimation,
+      child,
+    );
+    final progress = moves
+        ? above!.motionProgress(secondaryAnimation.value)
+        : 0.0;
+    if (below == LiquidTransition.below) return below!(context, progress, page);
+    // The wrapper of a liquid page above is always there, at rest: adding and
+    // removing it would rebuild this whole page in the first and the last
+    // frame of the wave.
+    return LiquidTransition.below(
+      context,
+      0,
+      moves ? below(context, progress, page) : page,
     );
   }
 

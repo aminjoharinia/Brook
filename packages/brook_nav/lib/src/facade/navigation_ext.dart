@@ -531,6 +531,15 @@ extension BrookNavigationExt on BrookInterface {
   bool get reduceMotion => rootController.reducesMotion;
   set reduceMotion(bool? reduce) => rootController.reduceMotion = reduce;
 
+  /// How fast pages open and close: 1.5 is one and a half times as fast, .5
+  /// half as fast. It applies to every page, also those with a duration of
+  /// their own, but not to the short fade of [reduceMotion].
+  ///
+  /// Set it to change that from now on, also for how the pages that are open
+  /// close. Throws an [ArgumentError] when it is not above 0.
+  double get transitionSpeed => rootController.transitionSpeed;
+  set transitionSpeed(double speed) => rootController.transitionSpeed = speed;
+
   Duration get defaultTransitionDuration {
     return rootController.transitionDuration ??
         _getxController.defaultTransitionDuration;

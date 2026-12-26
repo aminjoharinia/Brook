@@ -133,9 +133,10 @@ For a choice in the app's settings, set the default; the next page uses it:
 ```dart
 Brook.defaultTransition = Transition.cube;    // null: the theme's
 Brook.randomTransitions = Transition.all;     // or a random one each time
+Brook.transitionSpeed = 1.5;                  // one and a half times as fast; .5: half as fast
 ```
 
-The one set last is used. A page that is open already goes back the way it came. Saving the choice is up to the app: read it back into `defaultTransition:` when it starts. A `BrookApp` rebuilt with another `defaultTransition:`, `randomTransitions:`, `transitionDuration:` or `reduceMotion:` changes it too.
+The transition set last is used. The speed is for every page, also one with a duration of its own. A page that is open already goes back the way it came, at the new speed. Saving the choice is up to the app: read it back into `defaultTransition:` when it starts. A `BrookApp` rebuilt with another `defaultTransition:`, `randomTransitions:`, `transitionDuration:`, `transitionSpeed:` or `reduceMotion:` changes it too.
 
 ### Reduced motion
 

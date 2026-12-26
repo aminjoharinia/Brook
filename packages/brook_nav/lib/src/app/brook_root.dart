@@ -17,6 +17,7 @@ class ConfigData {
   final Transition? defaultTransition;
   final List<Transition>? randomTransitions;
   final bool? reduceMotion;
+  final double transitionSpeed;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
   final VoidCallback? onDispose;
@@ -76,6 +77,7 @@ class ConfigData {
     required this.defaultTransition,
     this.randomTransitions,
     this.reduceMotion,
+    this.transitionSpeed = 1,
     required this.onInit,
     required this.onReady,
     required this.onDispose,
@@ -123,6 +125,7 @@ class ConfigData {
     Transition? defaultTransition,
     List<Transition>? randomTransitions,
     bool? reduceMotion,
+    double? transitionSpeed,
     VoidCallback? onInit,
     VoidCallback? onReady,
     VoidCallback? onDispose,
@@ -169,6 +172,7 @@ class ConfigData {
       defaultTransition: defaultTransition ?? this.defaultTransition,
       randomTransitions: randomTransitions ?? this.randomTransitions,
       reduceMotion: reduceMotion ?? this.reduceMotion,
+      transitionSpeed: transitionSpeed ?? this.transitionSpeed,
       onInit: onInit ?? this.onInit,
       onReady: onReady ?? this.onReady,
       onDispose: onDispose ?? this.onDispose,
@@ -228,6 +232,7 @@ class ConfigData {
         other.defaultTransition == defaultTransition &&
         listEquals(other.randomTransitions, randomTransitions) &&
         other.reduceMotion == reduceMotion &&
+        other.transitionSpeed == transitionSpeed &&
         other.onInit == onInit &&
         other.onReady == onReady &&
         other.onDispose == onDispose &&
@@ -277,6 +282,7 @@ class ConfigData {
         defaultTransition.hashCode ^
         Object.hashAll(randomTransitions ?? const []) ^
         reduceMotion.hashCode ^
+        transitionSpeed.hashCode ^
         onInit.hashCode ^
         onReady.hashCode ^
         onDispose.hashCode ^
@@ -373,6 +379,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     randomTransitions = config.randomTransitions;
     transitionDuration = config.transitionDuration;
     reduceMotion = config.reduceMotion;
+    transitionSpeed = config.transitionSpeed;
     _applyPendingTheme();
     BrookRootState._controller = this;
     Engine.instance.addObserver(this);
@@ -388,6 +395,15 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   List<Transition>? randomTransitions;
   Duration? transitionDuration;
   bool? reduceMotion;
+
+  double _transitionSpeed = 1;
+  double get transitionSpeed => _transitionSpeed;
+  set transitionSpeed(double speed) {
+    if (!speed.isFinite || speed <= 0) {
+      throw ArgumentError.value(speed, 'transitionSpeed', 'is not above 0');
+    }
+    _transitionSpeed = speed;
+  }
 
   /// Whether a page that opens now only fades: see [reduceMotion].
   bool get reducesMotion {
@@ -430,6 +446,9 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     }
     if (next.reduceMotion != previous.reduceMotion) {
       reduceMotion = next.reduceMotion;
+    }
+    if (next.transitionSpeed != previous.transitionSpeed) {
+      transitionSpeed = next.transitionSpeed;
     }
     // The same rule for the language: a changed `locale` / `fallbackLocale`
     // is applied, and one set with `Brook.updateLocale` stays until the app

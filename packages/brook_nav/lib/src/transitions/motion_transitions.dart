@@ -208,11 +208,18 @@ class LiquidClipper extends CustomClipper<Path> {
 
   static const _steps = 60;
 
+  /// How far the tip is ahead of the rest. Below 1 / pi, the tip reaches the
+  /// other side only with the whole page; above it, it stops there on the way.
+  static const _height = .3;
+
   /// How much of the width the page covers at [y] (0 to 1).
   double coverAt(double y) {
     final distance = (y - crest) / .2;
     final wave = math.exp(-distance * distance);
-    return (progress + .48 * math.sin(math.pi * progress) * wave).clamp(0, 1);
+    return (progress + _height * math.sin(math.pi * progress) * wave).clamp(
+      0,
+      1,
+    );
   }
 
   @override
@@ -220,13 +227,27 @@ class LiquidClipper extends CustomClipper<Path> {
     if (progress >= 1) return Path()..addRect(Offset.zero & size);
     if (progress <= 0) return Path();
     final edge = fromRight ? size.width : 0.0;
-    final path = Path()..moveTo(edge, 0);
-    for (var i = 0; i <= _steps; i++) {
-      final y = i / _steps;
-      final cover = coverAt(y) * size.width;
-      path.lineTo(fromRight ? size.width - cover : cover, y * size.height);
+    Offset at(int i) {
+      final cover = coverAt(i / _steps) * size.width;
+      return Offset(
+        fromRight ? size.width - cover : cover,
+        i / _steps * size.height,
+      );
+    }
+
+    // Curves from middle to middle: lines show their corners on a wide screen.
+    var point = at(0);
+    final path = Path()
+      ..moveTo(edge, 0)
+      ..lineTo(point.dx, point.dy);
+    for (var i = 1; i <= _steps; i++) {
+      final next = at(i);
+      final middle = (point + next) / 2;
+      path.quadraticBezierTo(point.dx, point.dy, middle.dx, middle.dy);
+      point = next;
     }
     return path
+      ..lineTo(point.dx, point.dy)
       ..lineTo(edge, size.height)
       ..close();
   }

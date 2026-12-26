@@ -85,6 +85,10 @@ class BrookApp extends StatelessWidget {
   /// (the default) asks the phone: its "reduce motion" setting. See
   /// `Brook.reduceMotion`.
   final bool? reduceMotion;
+
+  /// How fast pages open and close, times their own duration: 1.5 is one and
+  /// a half times as fast, .5 half as fast. See `Brook.transitionSpeed`.
+  final double transitionSpeed;
   final bool? opaqueRoute;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
@@ -161,6 +165,7 @@ class BrookApp extends StatelessWidget {
     this.defaultTransition,
     this.randomTransitions,
     this.reduceMotion,
+    this.transitionSpeed = 1,
     this.getPages,
     this.opaqueRoute,
     this.enableLog = kDebugMode,
@@ -226,6 +231,7 @@ class BrookApp extends StatelessWidget {
     this.defaultTransition,
     this.randomTransitions,
     this.reduceMotion,
+    this.transitionSpeed = 1,
     this.opaqueRoute,
     this.onInit,
     this.onReady,
@@ -256,6 +262,7 @@ class BrookApp extends StatelessWidget {
         defaultTransition: defaultTransition,
         randomTransitions: randomTransitions,
         reduceMotion: reduceMotion,
+        transitionSpeed: transitionSpeed,
         enableLog: enableLog,
         fallbackLocale: fallbackLocale,
         getPages: getPages,

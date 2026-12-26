@@ -11,6 +11,7 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - New: `Brook.to`, `off` and `offAll` take a `customTransition:`.
 - New: `randomTransitions:` of the app opens each page with another transition, from a list of yours or `Transition.all`.
 - New: `Brook.defaultTransition` and `Brook.randomTransitions` can be set while the app runs, and a rebuilt `BrookApp` with other ones (or another `transitionDuration`) applies them. Pages that are open go back the way they came.
+- New: `transitionSpeed:` of the app and `Brook.transitionSpeed` make all pages open and close faster (1.5) or slower (.5). A speed set while pages are open is for their way back too.
 - Changed: when the phone is set to reduce motion, pages open with a fade of 150 ms instead of their transition. `reduceMotion:` of the app and `Brook.reduceMotion` turn that on or off.
 - A `switch` over all values of `Transition` needs the new ones, or a default.
 

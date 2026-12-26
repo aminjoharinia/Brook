@@ -204,6 +204,7 @@ Change it while the app runs, from a settings page for example:
 
 ```dart
 Brook.defaultTransition = Transition.cube;
+Brook.transitionSpeed = 1.5; // one and a half times as fast
 ```
 
 When the phone is set to reduce motion, pages open with a quick fade instead (`reduceMotion:` of the app overrides it).

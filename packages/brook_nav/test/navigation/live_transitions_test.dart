@@ -43,6 +43,7 @@ void main() {
     CustomTransition? custom,
     Duration? duration,
     bool? reduce,
+    double speed = 1,
   }) async {
     await t.pumpWidget(
       BrookApp(
@@ -51,6 +52,7 @@ void main() {
         customTransition: custom,
         transitionDuration: duration,
         reduceMotion: reduce,
+        transitionSpeed: speed,
         getPages: pages,
       ),
     );
@@ -157,6 +159,74 @@ void main() {
       Brook.toNamed('/a');
       await t.pumpAndSettle();
       expect(routeOf(t, 'a').transition, Transition.star);
+    });
+  });
+
+  group('the speed', () {
+    /// Opens the page at /[name] and goes back; how long each takes.
+    Future<(int, int)> times(WidgetTester t, String name) async {
+      Brook.toNamed('/$name');
+      await t.pumpAndSettle();
+      final route = routeOf(t, name);
+      final open = route.transitionDuration;
+      final close = route.reverseTransitionDuration;
+      await back(t);
+      return (open.inMilliseconds, close.inMilliseconds);
+    }
+
+    testWidgets('is for all pages: a logo, one of their own, the default', (
+      t,
+    ) async {
+      await pump(t, transition: Transition.liquid, speed: 2);
+      expect(Brook.transitionSpeed, 2);
+      expect(await times(t, 'a'), (350, 350));
+      expect(await times(t, 'cube'), (300, 300));
+      expect(await times(t, 'logo'), (250, 250));
+      Brook.transitionSpeed = .5;
+      expect(await times(t, 'a'), (1400, 1400));
+      Brook.to(
+        () => screen('b'),
+        transition: Transition.fade,
+        duration: const Duration(milliseconds: 100),
+      );
+      await t.pumpAndSettle();
+      expect(routeOf(t, 'b').transitionDuration.inMilliseconds, 200);
+    });
+
+    testWidgets('changes with a rebuilt app', (t) async {
+      await pump(t, transition: Transition.cube);
+      Brook.toNamed('/a');
+      await t.pumpAndSettle();
+      await pump(t, transition: Transition.cube, speed: 1.5);
+      await back(t);
+      expect(await times(t, 'a'), (400, 400));
+    });
+
+    testWidgets('set while a page is open is for its way back', (t) async {
+      await pump(t, transition: Transition.cube);
+      Brook.toNamed('/a');
+      await t.pumpAndSettle();
+      Brook.transitionSpeed = 2;
+      Brook.back();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 280));
+      expect(find.text('a'), findsOneWidget);
+      await t.pump(const Duration(milliseconds: 40));
+      await t.pump();
+      expect(find.text('a'), findsNothing);
+    });
+
+    testWidgets('leaves the fade of reduced motion', (t) async {
+      await pump(t, reduce: true, speed: .5);
+      expect(await times(t, 'cube'), (150, 150));
+    });
+
+    testWidgets('has to be above 0', (t) async {
+      await pump(t);
+      for (final speed in [0.0, -1.0, double.nan, double.infinity]) {
+        expect(() => Brook.transitionSpeed = speed, throwsArgumentError);
+      }
+      expect(Brook.transitionSpeed, 1);
     });
   });
 
