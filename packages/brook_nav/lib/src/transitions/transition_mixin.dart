@@ -450,7 +450,7 @@ Cannot read the previousTitle for a route that has not yet been installed''');
     final linearTransition = route.popGestureInProgress;
     final finalCurve = route.curve ?? Brook.defaultTransitionCurve;
     final hasCurve = route.curve != null;
-    if (route.fullscreenDialog && route.transition == null) {
+    if (route.showsAsDialog) {
       return CupertinoFullscreenDialogTransition(
         primaryRouteAnimation: hasCurve
             ? animation.drive(CurveTween(curve: finalCurve))
@@ -460,8 +460,9 @@ Cannot read the previousTitle for a route that has not yet been installed''');
         child: child,
       );
     } else {
-      if (route.customTransition != null) {
-        return route.customTransition!.buildTransition(
+      final custom = route.shownCustomTransition;
+      if (custom != null) {
+        return custom.buildTransition(
           context,
           finalCurve,
           route.alignment,
@@ -490,7 +491,7 @@ Cannot read the previousTitle for a route that has not yet been installed''');
       // that is never removed.
       animation = animation.drive(CurveTween(curve: finalCurve));
 
-      switch (route.transition ?? Brook.defaultTransition) {
+      switch (route.shownTransition) {
         case Transition.leftToRight:
           return SlideLeftTransition().buildTransitions(
             context,
@@ -794,6 +795,35 @@ Cannot read the previousTitle for a route that has not yet been installed''');
             route.alignment,
             animation,
             secondaryAnimation,
+            BrookBackGestureDetector<T>(
+              popGestureEnable: () =>
+                  _isPopGestureEnabled(route, canSwipe(route), context),
+              onStartPopGesture: () {
+                assert(_isPopGestureEnabled(route, canSwipe(route), context));
+                return _startPopGesture(route);
+              },
+              limitedSwipe: limitedSwipe,
+              gestureWidth:
+                  route.gestureWidth?.call(context) ?? _kBackGestureWidth,
+              initialOffset: initialOffset,
+              child: child,
+            ),
+          );
+
+        case Transition.tapReveal:
+        case Transition.liquid:
+        case Transition.depth:
+        case Transition.focus:
+        case Transition.cube:
+        case Transition.swing:
+        case Transition.shutters:
+        case Transition.mosaic:
+        case Transition.bubbles:
+        case Transition.drip:
+        case Transition.star:
+        case Transition.diaphragm:
+          return route.buildMotion(
+            iosAnimation.value,
             BrookBackGestureDetector<T>(
               popGestureEnable: () =>
                   _isPopGestureEnabled(route, canSwipe(route), context),

@@ -6,9 +6,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:brook_core/brook_core.dart';
 import 'package:brook_state/brook_state.dart';
 import 'package:brook_nav/brook_nav.dart';
+
+import '../app/brook_root.dart';
 
 class BrookPage<T> extends Page<T> {
   final BrookPageBuilder page;
@@ -173,6 +174,18 @@ class BrookPage<T> extends Page<T> {
 
   @override
   Route<T> createRoute(BuildContext context) {
+    final app = BrookRootState.controller;
+    // Picked once, here: the page leaves the way it came.
+    final transition =
+        this.transition ??
+        (customTransition == null && !fullscreenDialog
+            ? app.pickRandomTransition()
+            : null);
+    final duration = app.transitionDurationFor(
+      customTransition == null ? transition : null,
+      customTransition: customTransition,
+      isDefault: customTransition == null && !fullscreenDialog,
+    );
     final page = BrookPageRoute<T>(
       page: this.page,
       parameter: parameters,
@@ -188,9 +201,8 @@ class BrookPage<T> extends Page<T> {
       customTransition: customTransition,
       bindings: bindings,
       binding: binding,
-      transitionDuration: transitionDuration ?? Brook.defaultTransitionDuration,
-      reverseTransitionDuration:
-          reverseTransitionDuration ?? Brook.defaultTransitionDuration,
+      transitionDuration: transitionDuration ?? duration,
+      reverseTransitionDuration: reverseTransitionDuration ?? duration,
       transition: transition,
       popGesture: popGesture,
       fullscreenDialog: fullscreenDialog,

@@ -40,6 +40,7 @@ extension BrookNavigationExt on BrookInterface {
     Widget Function() page, {
     bool? opaque,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     String? id,
@@ -58,6 +59,7 @@ extension BrookNavigationExt on BrookInterface {
       page,
       opaque: opaque,
       transition: transition,
+      customTransition: customTransition,
       curve: curve,
       duration: duration,
       id: id,
@@ -344,6 +346,7 @@ extension BrookNavigationExt on BrookInterface {
     Widget Function() page, {
     bool? opaque,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     bool? popGesture,
     String? id,
@@ -359,6 +362,7 @@ extension BrookNavigationExt on BrookInterface {
       page,
       opaque: opaque ?? true,
       transition: transition,
+      customTransition: customTransition,
       curve: curve,
       popGesture: popGesture,
       id: id,
@@ -422,6 +426,7 @@ extension BrookNavigationExt on BrookInterface {
     List<Binding> bindings = const [],
     bool fullscreenDialog = false,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     double Function(BuildContext context)? gestureWidth,
@@ -437,6 +442,7 @@ extension BrookNavigationExt on BrookInterface {
       bindings: bindings,
       fullscreenDialog: fullscreenDialog,
       transition: transition,
+      customTransition: customTransition,
       curve: curve,
       duration: duration,
       gestureWidth: gestureWidth,
@@ -500,10 +506,42 @@ extension BrookNavigationExt on BrookInterface {
   bool? get defaultPopGesture => _getxController.defaultPopGesture;
   bool get defaultOpaqueRoute => _getxController.defaultOpaqueRoute;
 
+  /// How pages that name no transition open: the app's `defaultTransition`, or
+  /// what suits its theme.
+  ///
+  /// Set it to change that while the app runs, from a settings page for
+  /// example; null goes back to the theme's. It ends [randomTransitions].
+  /// Pages that are open already go back the way they came.
   Transition? get defaultTransition => rootController.defaultTransition;
+  set defaultTransition(Transition? transition) => rootController
+    ..appTransition = transition
+    ..randomTransitions = null;
+
+  /// The transitions pages open with in turn, picked at random; null for none.
+  /// Can be set while the app runs, as [defaultTransition] can.
+  List<Transition>? get randomTransitions => rootController.randomTransitions;
+  set randomTransitions(List<Transition>? transitions) =>
+      rootController.randomTransitions = transitions;
+
+  /// Whether pages open with a quick fade, whatever transition they have (one
+  /// with `Transition.noTransition` still has none).
+  ///
+  /// Follows the phone's "reduce motion" setting, unless the app's
+  /// `reduceMotion` or this names a value; set it to null to follow it again.
+  bool get reduceMotion => rootController.reducesMotion;
+  set reduceMotion(bool? reduce) => rootController.reduceMotion = reduce;
+
+  /// How fast pages open and close: 1.5 is one and a half times as fast, .5
+  /// half as fast. It applies to every page, also those with a duration of
+  /// their own, but not to the short fade of [reduceMotion].
+  ///
+  /// Set it to change that from now on, also for how the pages that are open
+  /// close. Throws an [ArgumentError] when it is not above 0.
+  double get transitionSpeed => rootController.transitionSpeed;
+  set transitionSpeed(double speed) => rootController.transitionSpeed = speed;
 
   Duration get defaultTransitionDuration {
-    return _getxController.transitionDuration ??
+    return rootController.transitionDuration ??
         _getxController.defaultTransitionDuration;
   }
 

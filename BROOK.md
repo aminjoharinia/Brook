@@ -267,6 +267,8 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - Changed (brook_nav): a snackbar no longer disposes the caller's `progressIndicatorController`.
   - Fixed (brook_utils): `isSHA1` / `isSHA256` check the whole string; `camelCase` of separators only no longer throws.
   - Deprecated (brook_nav): `persistent:` of `bottomSheet` and `defaultGlobalState` of the app, which never had an effect.
+- v3.6.0 (`brook_nav` only):
+  - New: `Transition.tapReveal`, `liquid` and `depth` (`motion_transitions.dart`), `focus`, `cube`, `swing`, `shutters`, `mosaic`, `bubbles`, `drip`, `star` and `diaphragm` (`fun_transitions.dart`), and `OutlineTransition` (any `Path`, or the path text of an SVG with `.svg`, or an `OutlineIcon` with `.icon`; optional `stroke`, `shadow`, `color`, drawn without a blur; `spin`, and `animated` icons; as a `customTransition`). `randomTransitions` of the app (a list, or `Transition.all`): `BrookPage.createRoute` picks one per page. `BrookRootState` holds the default, random list, duration, speed and `reduceMotion`, which can change while the app runs; a `BrookPageRoute` takes them in `install`, so it leaves the way it came (but at the speed set by then), and only fades (150 ms) with reduced motion. `BrookRoot` remembers the last touch (`TapOrigin`), and the next page to open takes it. A page moves the one under it by itself (`BrookPageRoute.buildTransitions`): Flutter's `delegatedTransition` only works between routes of the same result type.
 
 ## Tests
 

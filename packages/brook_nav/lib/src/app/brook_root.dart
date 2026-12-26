@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:brook_core/brook_core.dart';
@@ -7,9 +10,14 @@ import 'package:brook_state/locales.dart';
 import 'package:brook_state/brook_state.dart';
 import 'package:brook_nav/brook_nav.dart';
 
+import '../transitions/motion_transitions.dart';
+
 class ConfigData {
   final ValueChanged<Routing?>? routingCallback;
   final Transition? defaultTransition;
+  final List<Transition>? randomTransitions;
+  final bool? reduceMotion;
+  final double transitionSpeed;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
   final VoidCallback? onDispose;
@@ -67,6 +75,9 @@ class ConfigData {
   ConfigData({
     required this.routingCallback,
     required this.defaultTransition,
+    this.randomTransitions,
+    this.reduceMotion,
+    this.transitionSpeed = 1,
     required this.onInit,
     required this.onReady,
     required this.onDispose,
@@ -112,6 +123,9 @@ class ConfigData {
   ConfigData copyWith({
     ValueChanged<Routing?>? routingCallback,
     Transition? defaultTransition,
+    List<Transition>? randomTransitions,
+    bool? reduceMotion,
+    double? transitionSpeed,
     VoidCallback? onInit,
     VoidCallback? onReady,
     VoidCallback? onDispose,
@@ -156,6 +170,9 @@ class ConfigData {
     return ConfigData(
       routingCallback: routingCallback ?? this.routingCallback,
       defaultTransition: defaultTransition ?? this.defaultTransition,
+      randomTransitions: randomTransitions ?? this.randomTransitions,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      transitionSpeed: transitionSpeed ?? this.transitionSpeed,
       onInit: onInit ?? this.onInit,
       onReady: onReady ?? this.onReady,
       onDispose: onDispose ?? this.onDispose,
@@ -213,6 +230,9 @@ class ConfigData {
     return other is ConfigData &&
         other.routingCallback == routingCallback &&
         other.defaultTransition == defaultTransition &&
+        listEquals(other.randomTransitions, randomTransitions) &&
+        other.reduceMotion == reduceMotion &&
+        other.transitionSpeed == transitionSpeed &&
         other.onInit == onInit &&
         other.onReady == onReady &&
         other.onDispose == onDispose &&
@@ -260,6 +280,9 @@ class ConfigData {
   int get hashCode {
     return routingCallback.hashCode ^
         defaultTransition.hashCode ^
+        Object.hashAll(randomTransitions ?? const []) ^
+        reduceMotion.hashCode ^
+        transitionSpeed.hashCode ^
         onInit.hashCode ^
         onReady.hashCode ^
         onDispose.hashCode ^
@@ -346,14 +369,46 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
 
   late ConfigData config;
 
+  // One of its own for each root: a new app starts before the old one ends.
+  void _onPointer(PointerEvent event) => TapOrigin.handle(event);
+
   @override
   void initState() {
     config = widget.config;
+    appTransition = config.defaultTransition;
+    randomTransitions = config.randomTransitions;
+    transitionDuration = config.transitionDuration;
+    reduceMotion = config.reduceMotion;
+    transitionSpeed = config.transitionSpeed;
     _applyPendingTheme();
     BrookRootState._controller = this;
     Engine.instance.addObserver(this);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
     onInit();
     super.initState();
+  }
+
+  /// What pages opened from now on use: those of the app, until it is rebuilt
+  /// with others or `Brook.defaultTransition = ...` changes them. Not in
+  /// [config], whose `copyWith` can't set one back to null.
+  Transition? appTransition;
+  List<Transition>? randomTransitions;
+  Duration? transitionDuration;
+  bool? reduceMotion;
+
+  double _transitionSpeed = 1;
+  double get transitionSpeed => _transitionSpeed;
+  set transitionSpeed(double speed) {
+    if (!speed.isFinite || speed <= 0) {
+      throw ArgumentError.value(speed, 'transitionSpeed', 'is not above 0');
+    }
+    _transitionSpeed = speed;
+  }
+
+  /// Whether a page that opens now only fades: see [reduceMotion].
+  bool get reducesMotion {
+    final phone = Engine.instance.platformDispatcher.accessibilityFeatures;
+    return reduceMotion ?? (phone.reduceMotion || phone.disableAnimations);
   }
 
   /// The app's `home`, read by the root page: a rebuilt [BrookApp] with
@@ -378,6 +433,22 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
         darkTheme: next.darkTheme != previous.darkTheme ? next.darkTheme : null,
         themeMode: next.themeMode != previous.themeMode ? next.themeMode : null,
       );
+    }
+    // The same for how pages open. Those open already keep theirs.
+    if (next.defaultTransition != previous.defaultTransition) {
+      appTransition = next.defaultTransition;
+    }
+    if (!listEquals(next.randomTransitions, previous.randomTransitions)) {
+      randomTransitions = next.randomTransitions;
+    }
+    if (next.transitionDuration != previous.transitionDuration) {
+      transitionDuration = next.transitionDuration;
+    }
+    if (next.reduceMotion != previous.reduceMotion) {
+      reduceMotion = next.reduceMotion;
+    }
+    if (next.transitionSpeed != previous.transitionSpeed) {
+      transitionSpeed = next.transitionSpeed;
     }
     // The same rule for the language: a changed `locale` / `fallbackLocale`
     // is applied, and one set with `Brook.updateLocale` stays until the app
@@ -464,6 +535,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   /// find them, as in GetX 4. Tests clear everything with `Brook.reset()`.
   void onClose() {
     _home.dispose();
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     config.routerDelegate?.removeListener(_onStackChange);
     BrookOverlays.changes.removeListener(_onOverlayChange);
     // A BrookApp replaced by another one (a new key in the same place, as in
@@ -471,6 +543,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     // the shared root and overlay count are the new app's by then.
     if (identical(_controller, this)) {
       BrookOverlays.reset();
+      TapOrigin.clear();
       _controller = null;
     }
     config.onDispose?.call();
@@ -611,8 +684,44 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   /// The transition of pages that name none: the app's `defaultTransition`,
   /// else its `customTransition` (null here), else the theme's.
   Transition? get defaultTransition =>
-      config.defaultTransition ??
+      appTransition ??
       (config.customTransition == null ? getThemeTransition() : null);
+
+  /// Whether pages that name no transition get one of `randomTransitions`.
+  bool get hasRandomTransitions => randomTransitions?.isNotEmpty ?? false;
+
+  static final _random = math.Random();
+  Transition? _lastRandom;
+
+  /// One of the app's `randomTransitions`, not the one before; null without
+  /// any.
+  Transition? pickRandomTransition() {
+    if (!hasRandomTransitions) return null;
+    final all = randomTransitions!.toSet();
+    if (all.length > 1) all.remove(_lastRandom);
+    return _lastRandom = all.elementAt(_random.nextInt(all.length));
+  }
+
+  /// How long a page with this [transition] takes when it names no duration:
+  /// the app's `transitionDuration`, else what suits the transition. Without
+  /// one, that of [defaultTransition] if the page uses it ([isDefault]).
+  Duration transitionDurationFor(
+    Transition? transition, {
+    CustomTransition? customTransition,
+    bool isDefault = true,
+  }) =>
+      transitionDuration ??
+      _outlineDuration(
+        customTransition ??
+            (isDefault && transition == null && defaultTransition == null
+                ? config.customTransition
+                : null),
+      ) ??
+      motionDuration(transition ?? (isDefault ? defaultTransition : null)) ??
+      config.defaultTransitionDuration;
+
+  static Duration? _outlineDuration(CustomTransition? transition) =>
+      transition is OutlineTransition ? transition.duration : null;
 
   /// The [Transition] for the `pageTransitionsTheme` of the app's current
   /// theme. Null when it has a builder of its own for the platform: the

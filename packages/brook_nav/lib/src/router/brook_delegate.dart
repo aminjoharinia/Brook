@@ -1019,6 +1019,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     required String routeName,
     bool? opaque,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     bool fullscreenDialog = false,
@@ -1037,11 +1038,22 @@ class BrookDelegate extends RouterDelegate<Uri>
       gestureWidth: gestureWidth,
       showCupertinoParallax: showCupertinoParallax,
       popGesture: popGesture ?? Brook.defaultPopGesture,
-      transition: transition ?? Brook.defaultTransition,
-      curve: curve ?? Brook.defaultTransitionCurve,
+      // A random one is picked when the page opens.
+      transition:
+          transition ??
+          (Brook.rootController.hasRandomTransitions
+              ? null
+              : Brook.defaultTransition),
+      customTransition: customTransition,
+      // A custom one has a pace of its own.
+      curve:
+          curve ??
+          (customTransition == null
+              ? Brook.defaultTransitionCurve
+              : Curves.linear),
       fullscreenDialog: fullscreenDialog,
       bindings: bindings,
-      transitionDuration: duration ?? Brook.defaultTransitionDuration,
+      transitionDuration: duration,
       preventDuplicates: preventDuplicates,
       preventDuplicateHandlingMode: preventDuplicateHandlingMode,
     );
@@ -1052,6 +1064,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     Widget Function() page, {
     bool? opaque,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     String? id,
@@ -1071,6 +1084,7 @@ class BrookDelegate extends RouterDelegate<Uri>
       routeName: routeName ?? directRouteName(page),
       opaque: opaque,
       transition: transition,
+      customTransition: customTransition,
       curve: curve,
       duration: duration,
       fullscreenDialog: fullscreenDialog,
@@ -1098,6 +1112,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     Widget Function() page, {
     bool? opaque,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     String? id,
@@ -1115,6 +1130,7 @@ class BrookDelegate extends RouterDelegate<Uri>
       routeName: routeName ?? directRouteName(page),
       opaque: opaque,
       transition: transition,
+      customTransition: customTransition,
       curve: curve,
       duration: duration,
       fullscreenDialog: fullscreenDialog,
@@ -1148,6 +1164,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     List<Binding> bindings = const [],
     bool fullscreenDialog = false,
     Transition? transition,
+    CustomTransition? customTransition,
     Curve? curve,
     Duration? duration,
     bool showCupertinoParallax = true,
@@ -1158,6 +1175,7 @@ class BrookDelegate extends RouterDelegate<Uri>
       routeName: routeName ?? directRouteName(page),
       opaque: opaque,
       transition: transition,
+      customTransition: customTransition,
       curve: curve,
       duration: duration,
       fullscreenDialog: fullscreenDialog,

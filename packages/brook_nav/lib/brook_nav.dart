@@ -37,6 +37,10 @@ export 'src/routing/route_table.dart';
 export 'src/transitions/circular_reveal_clipper.dart';
 export 'src/transitions/custom_transition.dart';
 export 'src/transitions/default_transitions.dart';
+export 'src/transitions/motion_transitions.dart'
+    show DepthTransition, LiquidTransition, LiquidClipper, TapRevealTransition;
+export 'src/transitions/outline_icon.dart';
+export 'src/transitions/outline_transition.dart' show OutlineTransition;
 export 'src/transitions/page_route.dart';
 export 'src/transitions/transition.dart';
 export 'src/transitions/transition_mixin.dart';

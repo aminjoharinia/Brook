@@ -64,6 +64,21 @@ class BrookCupertinoApp extends StatelessWidget {
   final Map<Type, Action<Intent>>? actions;
   final Function(Routing?)? routingCallback;
   final Transition? defaultTransition;
+
+  /// Each page that names no transition opens with one of these, picked anew
+  /// for every page and never the same twice in a row; it goes back the way it
+  /// came. [Transition.all] has every one. Wins over [defaultTransition] and
+  /// [customTransition].
+  final List<Transition>? randomTransitions;
+
+  /// Whether pages open with a quick fade instead of their transition. Null
+  /// (the default) asks the phone: its "reduce motion" setting. See
+  /// `Brook.reduceMotion`.
+  final bool? reduceMotion;
+
+  /// How fast pages open and close, times their own duration: 1.5 is one and
+  /// a half times as fast, .5 half as fast. See `Brook.transitionSpeed`.
+  final double transitionSpeed;
   final bool? opaqueRoute;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
@@ -137,6 +152,9 @@ class BrookCupertinoApp extends StatelessWidget {
     this.redirect,
     this.routingCallback,
     this.defaultTransition,
+    this.randomTransitions,
+    this.reduceMotion,
+    this.transitionSpeed = 1,
     this.onReady,
     this.getPages,
     this.opaqueRoute,
@@ -195,6 +213,9 @@ class BrookCupertinoApp extends StatelessWidget {
     this.fallbackLocale,
     this.routingCallback,
     this.defaultTransition,
+    this.randomTransitions,
+    this.reduceMotion,
+    this.transitionSpeed = 1,
     this.opaqueRoute,
     this.onInit,
     this.onReady,
@@ -223,6 +244,9 @@ class BrookCupertinoApp extends StatelessWidget {
         customTransition: customTransition,
         defaultGlobalState: defaultGlobalState,
         defaultTransition: defaultTransition,
+        randomTransitions: randomTransitions,
+        reduceMotion: reduceMotion,
+        transitionSpeed: transitionSpeed,
         enableLog: enableLog,
         fallbackLocale: fallbackLocale,
         getPages: getPages,
