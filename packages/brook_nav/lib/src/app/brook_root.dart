@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart' show ServicesBinding;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:brook_core/brook_core.dart';
@@ -56,6 +57,7 @@ class ConfigData {
   /// See `Brook.onMissingTranslation`.
   final void Function(String key, Locale? locale)? onMissingTranslation;
   final String? initialRoute;
+  final String? restorationScopeId;
   final CustomTransition? customTransition;
   final Widget? home;
   final bool testMode;
@@ -104,6 +106,7 @@ class ConfigData {
     this.directionFor,
     this.onMissingTranslation,
     required this.initialRoute,
+    this.restorationScopeId,
     required this.customTransition,
     required this.home,
     this.theme,
@@ -152,6 +155,7 @@ class ConfigData {
     TextDirection Function(Locale locale)? directionFor,
     void Function(String key, Locale? locale)? onMissingTranslation,
     String? initialRoute,
+    String? restorationScopeId,
     CustomTransition? customTransition,
     Widget? home,
     bool? testMode,
@@ -201,6 +205,7 @@ class ConfigData {
       directionFor: directionFor ?? this.directionFor,
       onMissingTranslation: onMissingTranslation ?? this.onMissingTranslation,
       initialRoute: initialRoute ?? this.initialRoute,
+      restorationScopeId: restorationScopeId ?? this.restorationScopeId,
       customTransition: customTransition ?? this.customTransition,
       home: home ?? this.home,
       testMode: testMode ?? this.testMode,
@@ -259,6 +264,7 @@ class ConfigData {
         other.directionFor == directionFor &&
         other.onMissingTranslation == onMissingTranslation &&
         other.initialRoute == initialRoute &&
+        other.restorationScopeId == restorationScopeId &&
         other.customTransition == customTransition &&
         other.home == home &&
         other.testMode == testMode &&
@@ -309,6 +315,7 @@ class ConfigData {
         directionFor.hashCode ^
         onMissingTranslation.hashCode ^
         initialRoute.hashCode ^
+        restorationScopeId.hashCode ^
         customTransition.hashCode ^
         home.hashCode ^
         testMode.hashCode ^
@@ -600,6 +607,9 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     if (delegate is BrookDelegate && delegate.redirect == null) {
       delegate.redirect = config.redirect;
     }
+    if (delegate is BrookDelegate) {
+      delegate.savesHistory = config.restorationScopeId != null && !kIsWeb;
+    }
 
     // routingCallback hears about page changes and overlays opening or
     // closing, whether BrookRoot made the delegate or the app passed its own.
@@ -664,8 +674,29 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     // After the first frame, as GetX did. A post-frame callback leaves no
     // timer behind (a `Future` did, failing widget tests that pump once).
     Engine.instance.addPostFrameCallback((_) {
-      if (mounted) onReady();
+      if (config.restorationScopeId == null) {
+        if (mounted) onReady();
+      } else {
+        _whenRestored(onReady);
+      }
     });
+  }
+
+  /// Runs [ready] once there are pages: with a `restorationScopeId`, Flutter
+  /// shows nothing until the system has given it the saved state.
+  void _whenRestored(VoidCallback ready) {
+    var waited = false;
+    ServicesBinding.instance.restorationManager.rootBucket.then((_) {
+      if (!waited) {
+        if (mounted) ready();
+        return;
+      }
+      Engine.instance.addPostFrameCallback((_) {
+        if (mounted) ready();
+      });
+      Engine.instance.ensureVisualUpdate();
+    });
+    waited = true;
   }
 
   set parameters(Map<String, String?> newParameters) {

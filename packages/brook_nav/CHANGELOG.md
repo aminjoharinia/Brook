@@ -2,6 +2,11 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## Unreleased
+
+- New: `restorationScopeId:` of `BrookApp` and `BrookCupertinoApp` brings the pages back when the system closed the app in the background. The history is opened again through the redirects, with its arguments, and pages keep what Flutter restores in them, such as the scroll position of a list with a `restorationId`. It is off unless set.
+- New: `restorableArguments:` of `BrookPage` saves arguments that are more than a text, a number or a boolean. A page that cannot be restored, such as `Brook.to(() => Page())`, is left out with those above it.
+
 ## 3.6.0
 
 - New: twelve page transitions, for `transition:` of a page and `defaultTransition:` of the app. `Transition.tapReveal` opens the page as a circle from the place that was tapped. `Transition.liquid` lets it flow in as a wave, highest where the tap was. `Transition.depth` raises it as a sheet while the page under it sinks back.

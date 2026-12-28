@@ -100,6 +100,16 @@ class NavEntry {
     marksRootNavigator,
   );
 
+  /// The same entry (same result future) whose page keeps its state under
+  /// [id] when the app is restored.
+  NavEntry withRestorationId(String id) => NavEntry._(
+    match,
+    page.copyWith(restorationId: id),
+    arguments,
+    _accepts,
+    marksRootNavigator,
+  );
+
   @override
   String toString() => 'NavEntry($location)';
 }

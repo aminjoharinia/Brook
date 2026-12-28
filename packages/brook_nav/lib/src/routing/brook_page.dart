@@ -32,6 +32,11 @@ class BrookPage<T> extends Page<T> {
   final bool preventDuplicates;
   final Completer<T?>? completer;
 
+  /// Saves this page's arguments when the app is restored after the system
+  /// closed it (`restorationScopeId:` of the app), if they are more than a
+  /// text, a number or a boolean. Without it such a page is not restored.
+  final RestorableArguments<dynamic>? restorableArguments;
+
   @override
   final Object? arguments;
 
@@ -86,6 +91,7 @@ class BrookPage<T> extends Page<T> {
     this.preventDuplicateHandlingMode =
         PreventDuplicateHandlingMode.reorderRoutes,
     this.completer,
+    this.restorableArguments,
     this.inheritParentPath = true,
     LocalKey? key,
     super.canPop,
@@ -131,6 +137,7 @@ class BrookPage<T> extends Page<T> {
     bool? canPop,
     PopInvokedWithResultCallback<T>? onPopInvoked,
     String? restorationId,
+    RestorableArguments<dynamic>? restorableArguments,
   }) {
     return BrookPage(
       key: key ?? this.key,
@@ -169,6 +176,7 @@ class BrookPage<T> extends Page<T> {
       canPop: canPop ?? this.canPop,
       onPopInvoked: onPopInvoked ?? this.onPopInvoked,
       restorationId: restorationId ?? this.restorationId,
+      restorableArguments: restorableArguments ?? this.restorableArguments,
     );
   }
 

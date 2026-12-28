@@ -85,6 +85,34 @@ BrookPage(
 
 The outlet shows the pages of the current address below `parent` (all levels, or `levels:`). A pop inside it moves the address up a level and the URL follows. `Brook.currentRoute` is the full address. `id:` / `Brook.nestedKey` are for independent navigators with their own history.
 
+## Coming back after the system closed the app
+
+Android closes apps in the background when it needs memory. Give the app a `restorationScopeId`, any text, and its pages are there again when the user returns:
+
+```dart
+BrookApp(restorationScopeId: 'app', getPages: pages);
+```
+
+- **Pages opened by name come back**, in order, with their address and arguments. The redirects run for each again: a user who was signed out meanwhile lands on your sign-in page.
+- **Arguments.** Text, numbers and booleans are saved as they are. For anything else, a map or a list too, say how. Save an id rather than all of the data, since the system limits the size:
+
+  ```dart
+  BrookPage(
+    name: productRoute.name,
+    page: () => const ProductView(),
+    restorableArguments: RestorableArguments<Product>(
+      save: (product) => product.toJson(),
+      restore: (saved) => Product.fromJson(saved),
+    ),
+  );
+  ```
+
+- **What cannot be built again is left out**, with the pages above it: `Brook.to(() => Page())`, and arguments nobody can save. Debug builds log which page and why. With no page left, the app starts at its `initialRoute`.
+- **Inside a page**, Flutter's own restoration works: `ListView(restorationId: 'list')` keeps its scroll position, `TextField(restorationId: 'name')` its text. In nested pages, give the `BrookRouterOutlet` a `restorationScopeId` too.
+- **Not saved:** your controllers and Rx values, open dialogs, and the results pages were going to return (`await Brook.toNamed(...)` belongs to the closed app).
+
+On iOS, restoration also has to be [turned on in the Xcode project](https://api.flutter.dev/flutter/services/RestorationManager-class.html). The web needs none of this, since the browser keeps the address. To try it on Android, turn on "Don't keep activities" in the developer options.
+
 ## Transitions
 
 `transition:` on a page or in `Brook.to`, `defaultTransition:` for the whole app:

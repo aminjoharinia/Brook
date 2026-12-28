@@ -46,7 +46,10 @@ class BrookInformationParser extends RouteInformationParser<Uri> {
   SynchronousFuture<Uri> parseRouteInformation(
     RouteInformation routeInformation,
   ) {
-    delegate?.historyStateArrived(routeInformation.state);
+    delegate?.historyStateArrived(
+      routeInformation.state,
+      initialRoute: redirectRootToInitialRoute ? initialRoute : '/',
+    );
     final uri = routeInformation.uri;
     var location = uri.toString();
     // Also with a scheme and host, as deep links have: `https://a.com/`.
