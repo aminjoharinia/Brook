@@ -2,6 +2,11 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## Unreleased
+
+- Fix: an `OutlineTransition` with a `size` of 1 no longer throws at some screen widths, from a rounding error.
+- Fix: an `OutlineTransition` of a page without a width or a height shows nothing. It threw.
+
 ## 3.6.0
 
 - New: twelve page transitions, for `transition:` of a page and `defaultTransition:` of the app. `Transition.tapReveal` opens the page as a circle from the place that was tapped. `Transition.liquid` lets it flow in as a wave, highest where the tap was. `Transition.depth` raises it as a sheet while the page under it sinks back.

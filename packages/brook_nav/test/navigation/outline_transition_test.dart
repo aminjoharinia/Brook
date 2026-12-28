@@ -57,6 +57,34 @@ void main() {
     });
   }
 
+  test('as large as the page, at any width of it', () {
+    final transition = OutlineTransition(
+      Path()..addRect(const Rect.fromLTWH(0, 0, 97, 31)),
+      size: 1,
+    );
+    // Half of the outline and half of the page differ by a rounding error at
+    // some of these.
+    for (var i = 0; i < 2000; i++) {
+      final size = Size(320 + i * .37142857, 1200);
+      double left(Alignment origin) =>
+          transition.clipper(.45, origin).getClip(size).getBounds().left;
+      // It fills the width, so there is no room to move it to the tap.
+      expect(
+        left(Alignment.centerLeft),
+        closeTo(left(Alignment.center), .01),
+        reason: '$size',
+      );
+    }
+  });
+
+  test('a page without a size shows nothing, and does not throw', () {
+    final transition = OutlineTransition(ring());
+    for (final size in const [Size.zero, Size(0, 900), Size(400, 0)]) {
+      final clip = transition.clipper(.5, Alignment.center).getClip(size);
+      expect(clip.getBounds(), Rect.zero);
+    }
+  });
+
   test('is one even zoom: no change of place or pace on the way', () {
     const size = Size(390, 844);
     final transition = OutlineTransition(ring());
