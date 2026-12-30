@@ -2,7 +2,7 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
-## Unreleased
+## 3.5.2
 
 - Fix: data kept by a failed reload of an `AsyncComputed` or `AsyncFamily` entry still goes stale after `staleTime`. One failed reload turned `staleTime` off.
 - Fix: a failed load is tried again when something listens after a time without listeners, such as coming back to the screen, and by a read after `staleTime`. The error stayed until a source changed or `reload()` or `invalidate()` was called.
