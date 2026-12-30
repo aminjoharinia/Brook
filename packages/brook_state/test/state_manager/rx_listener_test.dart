@@ -291,4 +291,35 @@ void main() {
     count.value = 2;
     expect(heard, [2]);
   });
+
+  testWidgets('a change waiting for the end of the frame never comes after a '
+      'newer one', (tester) async {
+    final count = 0.obs;
+    final change = ValueNotifier(false);
+    addTearDown(change.dispose);
+    await tester.pumpWidget(
+      listen(
+        count,
+        child: ValueListenableBuilder(
+          valueListenable: change,
+          builder: (_, on, _) {
+            if (on) {
+              // Runs before the callback of the RxListener.
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => count.value = 2,
+              );
+              count.value = 1;
+            }
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    change.value = true;
+    await tester.pump();
+    await tester.pump();
+    expect(heard, [2]);
+    count.value = 3;
+    expect(heard, [2, 3]);
+  });
 }

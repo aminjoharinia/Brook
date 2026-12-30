@@ -117,6 +117,8 @@ class _RxListenerState<T> extends State<RxListener<T>> {
     }
     final binding = SchedulerBinding.instance;
     if (binding.schedulerPhase != SchedulerPhase.persistentCallbacks) {
+      // A value still waiting is older than this one: it must not come after.
+      _waiting = false;
       _run(current);
       return;
     }

@@ -96,4 +96,59 @@ void main() {
     expect(find.text('10'), findsOneWidget);
     expect(tester.getRect(find.text('Yes')), yes);
   });
+
+  // Only a Column takes these: in the scroll view of the dialog they threw.
+  for (final (name, wrap) in <(String, Widget Function(Widget))>[
+    ('an Expanded', (child) => Expanded(child: child)),
+    ('a Flexible', (child) => Flexible(child: child)),
+  ]) {
+    testWidgets('$name as the content scrolls itself', (tester) async {
+      await pumpPhone(tester);
+      var taps = 0;
+      Brook.defaultDialog<void>(
+        content: wrap(
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                const SizedBox(height: 1000),
+                TextButton(onPressed: () => taps++, child: const Text('last')),
+              ],
+            ),
+          ),
+        ),
+        textConfirm: 'Yes',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Yes').hitTestable(), findsOneWidget);
+      await tester.ensureVisible(find.text('last'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('last'));
+      expect(taps, 1);
+    });
+  }
+
+  testWidgets('an Expanded with a ListView as the content', (tester) async {
+    await pumpPhone(tester);
+    Brook.defaultDialog<void>(
+      content: Expanded(
+        child: SizedBox(
+          width: 200,
+          child: ListView(
+            children: [
+              for (var i = 0; i < 30; i++)
+                SizedBox(height: 50, child: Text('$i')),
+            ],
+          ),
+        ),
+      ),
+      textConfirm: 'Yes',
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Yes').hitTestable(), findsOneWidget);
+    await tester.drag(find.text('1'), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(find.text('0'), findsNothing);
+  });
 }
