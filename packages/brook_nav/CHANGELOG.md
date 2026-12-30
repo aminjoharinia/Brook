@@ -2,13 +2,16 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.7.1
+
+- Fix: an open `bottomSheet`, `dialog` or `defaultDialog` follows a change of the app's theme. It kept the colors it was opened with.
+
 ## 3.7.0
 
 - New: `restorationScopeId:` of `BrookApp` and `BrookCupertinoApp` brings the pages back when the system closed the app in the background. The history is opened again through the redirects, with its arguments, and pages keep what Flutter restores in them, such as the scroll position of a list with a `restorationId`. It is off unless set.
 - New: `restorableArguments:` of `BrookPage` saves arguments that are more than a text, a number or a boolean. A page that cannot be restored, such as `Brook.to(() => Page())`, is left out with those above it.
 - Fix: an `OutlineTransition` with a `size` of 1 no longer throws at some screen widths, from a rounding error.
 - Fix: an `OutlineTransition` of a page without a width or a height shows nothing. It threw.
-- Fix: an open `bottomSheet`, `dialog` or `defaultDialog` follows a change of the app's theme. It kept the colors it was opened with.
 
 ## 3.6.0
 
