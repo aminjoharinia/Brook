@@ -8,6 +8,7 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - New: `restorableArguments:` of `BrookPage` saves arguments that are more than a text, a number or a boolean. A page that cannot be restored, such as `Brook.to(() => Page())`, is left out with those above it.
 - Fix: an `OutlineTransition` with a `size` of 1 no longer throws at some screen widths, from a rounding error.
 - Fix: an `OutlineTransition` of a page without a width or a height shows nothing. It threw.
+- Fix: an open `bottomSheet`, `dialog` or `defaultDialog` follows a change of the app's theme. It kept the colors it was opened with.
 
 ## 3.6.0
 

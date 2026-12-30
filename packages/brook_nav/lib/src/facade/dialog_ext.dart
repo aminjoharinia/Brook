@@ -26,19 +26,10 @@ extension ExtensionDialog on BrookInterface {
   }) {
     assert(debugCheckHasMaterialLocalizations(context!));
 
-    final theme = Theme.of(context!);
     return generalDialog<T>(
       pageBuilder: (buildContext, animation, secondaryAnimation) {
-        final pageChild = widget;
-        Widget dialog = Builder(
-          builder: (context) {
-            return Theme(data: theme, child: pageChild);
-          },
-        );
-        if (useSafeArea) {
-          dialog = SafeArea(child: dialog);
-        }
-        return dialog;
+        // No theme captured here: an open dialog follows the app's.
+        return useSafeArea ? SafeArea(child: widget) : widget;
       },
       barrierDismissible: barrierDismissible,
       barrierLabel: MaterialLocalizations.of(context!).modalBarrierDismissLabel,
@@ -147,7 +138,8 @@ extension ExtensionDialog on BrookInterface {
                 ),
                 shape: RoundedRectangleBorder(
                   side: BorderSide(
-                    color: buttonColor ?? theme.colorScheme.secondary,
+                    color:
+                        buttonColor ?? Theme.of(context).colorScheme.secondary,
                     width: 2,
                     style: BorderStyle.solid,
                   ),
@@ -164,7 +156,9 @@ extension ExtensionDialog on BrookInterface {
               child: Text(
                 textCancel ?? "Cancel",
                 style: TextStyle(
-                  color: cancelTextColor ?? theme.colorScheme.secondary,
+                  color:
+                      cancelTextColor ??
+                      Theme.of(context).colorScheme.secondary,
                 ),
               ),
             ),
@@ -177,23 +171,27 @@ extension ExtensionDialog on BrookInterface {
     } else {
       if (leanConfirm) {
         actions.add(
-          TextButton(
-            style: TextButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              backgroundColor: buttonColor ?? theme.colorScheme.secondary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(radius),
+          Builder(
+            builder: (context) => TextButton(
+              style: TextButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                backgroundColor:
+                    buttonColor ?? Theme.of(context).colorScheme.secondary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(radius),
+                ),
               ),
-            ),
-            child: Text(
-              textConfirm ?? "Ok",
-              style: TextStyle(
-                color: confirmTextColor ?? theme.colorScheme.surface,
+              child: Text(
+                textConfirm ?? "Ok",
+                style: TextStyle(
+                  color:
+                      confirmTextColor ?? Theme.of(context).colorScheme.surface,
+                ),
               ),
+              onPressed: () {
+                onConfirm?.call();
+              },
             ),
-            onPressed: () {
-              onConfirm?.call();
-            },
           ),
         );
       }
