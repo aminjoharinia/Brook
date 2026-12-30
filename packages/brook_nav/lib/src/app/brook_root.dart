@@ -774,17 +774,18 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     };
   }
 
+  /// Whether the app is in dark mode, by its own choice or the device's.
+  bool get _inDarkMode => switch (config.themeMode) {
+    ThemeMode.dark => true,
+    ThemeMode.light => false,
+    _ =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark,
+  };
+
   /// The theme the app shows, null for Flutter's default one.
-  ThemeData? get _currentTheme {
-    final dark = switch (config.themeMode) {
-      ThemeMode.dark => true,
-      ThemeMode.light => false,
-      _ =>
-        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-            Brightness.dark,
-    };
-    return dark ? config.darkTheme ?? config.theme : config.theme;
-  }
+  ThemeData? get _currentTheme =>
+      _inDarkMode ? config.darkTheme ?? config.theme : config.theme;
 
   bool get _followsDevice => config.followDeviceLocale ?? config.locale == null;
 
@@ -804,8 +805,15 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     });
   }
 
-  void setTheme(ThemeData value) {
+  void setTheme(ThemeData value, {bool switchMode = true}) {
     _putTheme(value);
+    // Without a darkTheme, the one theme shows in every mode.
+    final dark = value.brightness == Brightness.dark;
+    if (switchMode && config.darkTheme != null && dark != _inDarkMode) {
+      config = config.copyWith(
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      );
+    }
     update();
   }
 
@@ -828,12 +836,13 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   static ThemeMode? _pendingThemeMode;
 
   /// Changes the theme of the mounted app, or keeps it for the next one.
-  static void changeTheme(ThemeData value) {
+  /// Kept for the next one, it does not switch the mode.
+  static void changeTheme(ThemeData value, {bool switchMode = true}) {
     final root = _controller;
     if (root == null) {
       _pendingThemes.add(value);
     } else {
-      root.setTheme(value);
+      root.setTheme(value, switchMode: switchMode);
     }
   }
 

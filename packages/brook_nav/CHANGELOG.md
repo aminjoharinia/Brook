@@ -5,6 +5,7 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 ## 3.7.1
 
 - Fix: an open `bottomSheet`, `dialog` or `defaultDialog` follows a change of the app's theme. It kept the colors it was opened with.
+- Changed: in an app with a `darkTheme`, `Brook.changeTheme` shows the theme it is given: a light one while the app is dark switches it to light mode, and the other way round. It did nothing visible. The app then follows the device's dark mode again after `Brook.changeThemeMode(ThemeMode.system)`. To set the colors of both themes without switching, pass `switchMode: false`.
 
 ## 3.7.0
 
