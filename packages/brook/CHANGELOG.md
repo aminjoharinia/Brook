@@ -2,6 +2,29 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.8.0
+
+The main changes since 3.5.0, with brook_nav 3.8.0, brook_state 3.6.0, brook_i18n 3.5.1 and brook_utils 3.5.1. (There was no `brook` 3.6 or 3.7.)
+
+From 3.8:
+
+- New: `RxListener` shows a snackbar or a dialog, or opens a page, when a value changes, without a `StatefulWidget`.
+- New: `snackbarStyle:` of the app gives all snackbars one look; `Brook.snackbarStyle` changes it while the app runs.
+- Changed: `Brook.changeTheme` shows the theme it is given, also a light one while the app is dark. `switchMode: false` keeps the mode.
+- Fix: open sheets and dialogs follow a theme change. Long texts and forms scroll in `Brook.defaultDialog` and in snackbars. A snackbar no longer blocks taps around it, fits after the screen turns, and is announced by screen readers.
+
+From 3.7:
+
+- New: with `restorationScopeId:` of the app, its pages come back when the system closed it in the background.
+- Fix: a failed load of an `AsyncComputed` or `AsyncFamily` is tried again when its screen is shown again.
+
+From 3.6:
+
+- New: twelve page transitions (`tapReveal`, `liquid`, `cube`, `star` and more), `OutlineTransition` through your own logo or an icon, and `randomTransitions:`. `Brook.defaultTransition` and `Brook.transitionSpeed` change them while the app runs.
+- Changed: when the phone is set to reduce motion, pages open with a quick fade. `reduceMotion:` of the app overrides it. A `switch` over all values of `Transition` needs the new ones, or a default.
+
+Every change, with the fixes of 3.5.1: the changelogs of [brook_nav](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_nav/CHANGELOG.md), [brook_state](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/CHANGELOG.md), [brook_i18n](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_i18n/CHANGELOG.md) and [brook_utils](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_utils/CHANGELOG.md).
+
 ## 3.5.0
 
 - Navigation: the system back button asks a page's `PopScope`, closes an open drawer first, and no longer closes the app while a drawer is open on the first page. A slow async redirect does not block going back or `offAll`. Addresses that cannot be decoded open the unknown page, and parameters with special characters survive going up a level. See the [brook_nav changelog](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_nav/CHANGELOG.md).
