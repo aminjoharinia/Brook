@@ -200,7 +200,10 @@ final class AsyncRef {
 ///   reloads only if a source changed meanwhile, it was invalidated, or the
 ///   data is older than [staleTime].
 /// - **Retries.** A failed load is tried again up to [retries] times, after
-///   [retryDelay] (200 ms, doubling, at most 10 s).
+///   [retryDelay] (200 ms, doubling, at most 10 s). A load that failed for
+///   good is tried again when something listens after a time without
+///   listeners (coming back to the screen); a plain read shows the error,
+///   until [staleTime] has passed.
 ///
 /// Created inside a controller's `onInit` / `onReady`, it is closed with the
 /// controller; elsewhere, `own(...)` it or call [close].
@@ -228,7 +231,8 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
   /// How long data counts as fresh. Stale data is kept and shown, and
   /// loaded again the next time it is read or listened to after a time
   /// without listeners (coming back to a screen). Null: fresh until a
-  /// source changes or it is invalidated.
+  /// source changes or it is invalidated. An error goes stale the same way,
+  /// with the data it kept.
   final Duration? staleTime;
 
   /// How many times a failed load is tried again before the error shows.
@@ -276,7 +280,8 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
   bool get isSleeping => !_listening;
 
   /// The data of the current load, when it is done: at once if it is
-  /// already. Fails with the load's error. Tracked like [value], so a
+  /// already. Fails with the load's error. While a change of a source waits
+  /// out its [debounce], that is the load to come. Tracked like [value], so a
   /// loader that reads another `AsyncComputed`'s future before its first
   /// `await` reloads when that one does:
   ///
@@ -292,7 +297,7 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
     if (isDisposed) {
       return Future<T>.error(StateError('AsyncComputed was closed.'));
     }
-    if (!_loading) {
+    if (!_loading && _debounceTimer == null) {
       switch (peek) {
         case SuccessStatus(:final data):
           return Future<T>.value(data);
@@ -364,9 +369,12 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
     _startStaleTimer();
   }
 
-  /// [_ensureFresh] for the first listener, which also needs the sources.
+  /// [_ensureFresh] for the first listener, which also needs the sources and
+  /// tries a failed load again. A plain read does not: it would never get to
+  /// show the error.
   void _ensureTracked() {
-    if (_seeded) {
+    final failed = !_loading && peek is ErrorStatus<T> && !_sources.changed;
+    if (_seeded || failed) {
       _load(keepData: true);
     } else {
       _ensureFresh();
@@ -412,7 +420,9 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
         if (_replaced(generation)) return;
         _settle(ref);
         value = SuccessStatus<T>(data);
-        _completeWaiters(data);
+        // With a source changed since, they wait for the load after the
+        // debounce.
+        if (_debounceTimer == null) _completeWaiters(data);
         _startStaleTimer();
         _checkUnused();
         return;
@@ -425,7 +435,8 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
         }
         _settle(ref);
         value = peek.toError(error, stackTrace);
-        _failWaiters(error, stackTrace);
+        if (_debounceTimer == null) _failWaiters(error, stackTrace);
+        _startStaleTimer();
         _checkUnused();
         return;
       }
@@ -504,9 +515,11 @@ class AsyncComputed<T> extends Rx<BrookStatus<T>> implements ScheduledReaction {
     _listening = false;
     _sources.unlisten();
     // A change waiting out its debounce is still a change of a source: the
-    // next read or listener reloads.
+    // next read or listener reloads. Now, if a [future] waits for it.
+    final debouncing = _debounceTimer != null;
     _debounceTimer?.cancel();
     _debounceTimer = null;
+    if (debouncing && _waiters != null) _load(keepData: keepPreviousData);
     _checkUnused();
   }
 
