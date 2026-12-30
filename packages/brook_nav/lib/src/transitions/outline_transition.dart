@@ -263,7 +263,14 @@ class OutlineClipper extends ShapeClipper {
     return path;
   }
 
+  /// [at], moved so that [half] on both sides of it is inside [length]. In the
+  /// middle when that just fits: a rounding error could leave no room at all.
+  static double _inside(double at, double half, double length) =>
+      half * 2 >= length ? length / 2 : at.clamp(half, length - half);
+
   Path _outlineIn(Size size) {
+    // Nothing to show, and no scale to show it at.
+    if (size.isEmpty) return Path();
     final bounds = transition._bounds;
     final (:center, :radius) = transition._solid;
     final small = size.shortestSide * transition.size / bounds.longestSide;
@@ -271,8 +278,8 @@ class OutlineClipper extends ShapeClipper {
     final half = Offset(bounds.width, bounds.height) * (small / 2);
     final tapped = origin.alongSize(size);
     final middle = Offset(
-      tapped.dx.clamp(half.dx, size.width - half.dx),
-      tapped.dy.clamp(half.dy, size.height - half.dy),
+      _inside(tapped.dx, half.dx, size.width),
+      _inside(tapped.dy, half.dy, size.height),
     );
     // One zoom around one place, its filled part, from the first frame to the
     // last: any change of place or pace on the way shows as a jolt.
