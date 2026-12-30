@@ -410,7 +410,10 @@ You need to either use message[String], or messageText[Widget] or define a userI
         maxHeight: maxHeight,
       ),
       decoration: BoxDecoration(
-        color: widget.backgroundColor,
+        // With both, the opacity of the color would fade the gradient.
+        color: widget.backgroundGradient == null
+            ? widget.backgroundColor
+            : null,
         gradient: widget.backgroundGradient,
         boxShadow: widget.boxShadows,
         borderRadius: BorderRadius.circular(widget.borderRadius),
@@ -451,7 +454,10 @@ You need to either use message[String], or messageText[Widget] or define a userI
           ? BoxConstraints(maxWidth: widget.maxWidth!)
           : null,
       decoration: BoxDecoration(
-        color: widget.backgroundColor,
+        // With both, the opacity of the color would fade the gradient.
+        color: widget.backgroundGradient == null
+            ? widget.backgroundColor
+            : null,
         gradient: widget.backgroundGradient,
         boxShadow: widget.boxShadows,
         borderRadius: BorderRadius.circular(widget.borderRadius),

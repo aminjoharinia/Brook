@@ -250,6 +250,36 @@ void main() {
     }
   });
 
+  testWidgets('a gradient is not faded by the background color', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    for (final form in [null, Form(child: const Text('message'))]) {
+      // The color of Brook.snackbar is see-through: it made the gradient so.
+      Brook.snackbar(
+        'title',
+        'message',
+        backgroundGradient: gradient,
+        userInputForm: form,
+        duration: null,
+      );
+      await tester.pumpAndSettle();
+      final box = tester
+          .widgetList<DecoratedBox>(
+            find.descendant(
+              of: find.byType(BrookSnackBar),
+              matching: find.byType(DecoratedBox),
+            ),
+          )
+          .map((box) => box.decoration)
+          .whereType<BoxDecoration>()
+          .singleWhere((decoration) => decoration.gradient != null);
+      expect((box.gradient, box.color), (gradient, null));
+      Brook.closeAllSnackbars();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('a BrookSnackBar of your own does not use it', (tester) async {
     await pumpApp(tester, full);
     final bar = await shown(
