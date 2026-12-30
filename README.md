@@ -448,7 +448,7 @@ What changed from GetX, release by release: [BROOK.md](https://github.com/aminjo
 
 ## Examples
 
-[`packages/brook/example/`](https://github.com/aminjoharinia/Brook/tree/main/packages/brook/example) is one app with six demos, each a few files with widget tests:
+[`packages/brook/example/`](https://github.com/aminjoharinia/Brook/tree/main/packages/brook/example) is one app with eight demos, each a few files with widget tests:
 
 | Demo | Shows |
 |---|---|
@@ -458,6 +458,8 @@ What changed from GetX, release by release: [BROOK.md](https://github.com/aminjo
 | Weather | `RxFuture` loading / success / error, newest answer wins |
 | Account | a page `redirect` to sign in first, and back |
 | Language and theme | `updateLocale`, plurals, native digits, right-to-left, dark mode |
+| Page transitions | every `Transition`, also in slow motion |
+| Snackbars and dialogs | one `SnackbarStyle` for the app, `RxListener`, long content, a sheet that follows the theme |
 
 ```bash
 cd packages/brook/example && flutter run -d macos

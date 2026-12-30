@@ -14,7 +14,9 @@ void main() {
       'Account',
       'Language and theme',
       'Page transitions',
+      'Snackbars and dialogs',
     ]) {
+      await t.scrollUntilVisible(find.text(title), 100);
       expect(find.text(title), findsOneWidget);
     }
   });
