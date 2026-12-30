@@ -10,6 +10,7 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - Fix: the content of `Brook.defaultDialog` scrolls when it does not fit, such as a long text, or a form with the keyboard open. It overflowed, with the buttons off the screen.
 - Fix: the blur and the `leftBarIndicatorColor` bar of a snackbar keep its size when the screen turns. They stayed as high as at first.
 - Fix: a snackbar with a text too long for the screen scrolls. It overflowed. Swipe its edge to close it.
+- Fix: a `userInputForm` too long for a snackbar scrolls, above the keyboard too. It overflowed. One that fits looks the same.
 - Fix: screen readers announce the title and the message of a snackbar when it appears.
 
 ## 3.7.0

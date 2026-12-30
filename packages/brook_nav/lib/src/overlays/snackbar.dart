@@ -1,5 +1,7 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:brook_core/brook_core.dart';
@@ -385,10 +387,23 @@ You need to either use message[String], or messageText[Widget] or define a userI
   }
 
   Widget _containerWithForm() {
+    // At the bottom the snackbar is moved above the keyboard; at the top it
+    // ends there, or the end of a long form could not be scrolled into view.
+    final media = MediaQuery.of(context);
+    final maxHeight = widget.snackPosition == SnackPosition.top
+        ? math.max(
+            0.0,
+            media.size.height -
+                media.viewInsets.bottom -
+                media.padding.top -
+                widget.margin.vertical,
+          )
+        : double.infinity;
     return Container(
-      constraints: widget.maxWidth != null
-          ? BoxConstraints(maxWidth: widget.maxWidth!)
-          : null,
+      constraints: BoxConstraints(
+        maxWidth: widget.maxWidth ?? double.infinity,
+        maxHeight: maxHeight,
+      ),
       decoration: BoxDecoration(
         color: widget.backgroundColor,
         gradient: widget.backgroundGradient,
@@ -411,7 +426,15 @@ You need to either use message[String], or messageText[Widget] or define a userI
         child: FocusScope(
           node: _focusNode,
           autofocus: true,
-          child: widget.userInputForm!,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              primary: false,
+              child: _FitOrScroll(
+                available: constraints.maxHeight,
+                child: widget.userInputForm!,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -553,6 +576,58 @@ You need to either use message[String], or messageText[Widget] or define a userI
   }
 
   void _updateProgress() => setState(() {});
+}
+
+/// In a scroll view, gives [child] the [available] height, as if there were no
+/// scroll view, unless it needs more: then the height it needs.
+///
+/// Without a limit, a form with an `Expanded` or a `ListView` would throw.
+class _FitOrScroll extends SingleChildRenderObjectWidget {
+  const _FitOrScroll({required this.available, required Widget super.child});
+
+  final double available;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFitOrScroll(available);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFitOrScroll renderObject,
+  ) => renderObject.available = available;
+}
+
+class _RenderFitOrScroll extends RenderProxyBox {
+  _RenderFitOrScroll(this._available);
+
+  double _available;
+  set available(double value) {
+    if (value == _available) return;
+    _available = value;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _childConstraints(BoxConstraints constraints) {
+    var needed = 0.0;
+    try {
+      needed = child!.getMinIntrinsicHeight(constraints.maxWidth);
+    } on FlutterError {
+      // A ListView or a LayoutBuilder in it cannot tell (they throw in debug
+      // builds, and give 0 in others). It gets the available height.
+    }
+    return constraints.copyWith(maxHeight: math.max(_available, needed));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      child!.getDryLayout(_childConstraints(constraints));
+
+  @override
+  void performLayout() {
+    child!.layout(_childConstraints(constraints), parentUsesSize: true);
+    size = child!.size;
+  }
 }
 
 enum RowStyle { icon, action, all, none }
