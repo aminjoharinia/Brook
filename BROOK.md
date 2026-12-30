@@ -278,6 +278,7 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - Changed (brook_nav): `changeTheme` in an app with a `darkTheme` also sets the theme mode when the new theme is light and the app dark, or the other way round (it showed nothing until `changeThemeMode`); `switchMode: false` keeps the mode. Before the app is mounted the mode stays, as before.
   - Fixed (brook_nav): a snackbar takes only the taps on itself; its margin, and the sides of one with a `maxWidth`, blocked the page under it (the `Dismissible` and the `MouseRegion` around it were opaque). `hitTestBehavior: HitTestBehavior.opaque` of `BrookSnackBar` brings that back.
   - Fixed (brook_nav): the content of `defaultDialog` scrolls when it does not fit (a long text, a form above the keyboard); it overflowed and pushed the buttons off the screen.
+  - Fixed (brook_nav): `BrookSnackBar`: the blur and the left bar are laid out with the snackbar instead of measured once, so they fit after the screen turns; a text too long for the screen scrolls (the padding around it still takes the swipe that closes it); its title and message are a live region, which screen readers announce.
 
 ## Tests
 

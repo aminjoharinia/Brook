@@ -8,6 +8,9 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 - Changed: in an app with a `darkTheme`, `Brook.changeTheme` shows the theme it is given: a light one while the app is dark switches it to light mode, and the other way round. It did nothing visible. The app then follows the device's dark mode again after `Brook.changeThemeMode(ThemeMode.system)`. To set the colors of both themes without switching, pass `switchMode: false`.
 - Fix: taps on the margin of a snackbar, and beside one with a `maxWidth`, reach the page under it. They were blocked. `BrookSnackBar(hitTestBehavior: HitTestBehavior.opaque)` keeps them from the page, as before.
 - Fix: the content of `Brook.defaultDialog` scrolls when it does not fit, such as a long text, or a form with the keyboard open. It overflowed, with the buttons off the screen.
+- Fix: the blur and the `leftBarIndicatorColor` bar of a snackbar keep its size when the screen turns. They stayed as high as at first.
+- Fix: a snackbar with a text too long for the screen scrolls. It overflowed. Swipe its edge to close it.
+- Fix: screen readers announce the title and the message of a snackbar when it appears.
 
 ## 3.7.0
 

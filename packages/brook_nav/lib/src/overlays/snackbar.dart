@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -238,19 +237,16 @@ class BrookSnackBarState extends State<BrookSnackBar>
   final double _initialOpacity = 1.0;
   final double _finalOpacity = 0.4;
 
+  static const _leftBarWidth = 5.0;
+
   final Duration _pulseAnimationDuration = const Duration(seconds: 1);
 
   late bool _isTitlePresent;
-  late double _messageTopMargin;
 
   FocusScopeNode? _focusNode;
   late FocusAttachment _focusAttachment;
 
-  final Completer<Size> _boxHeightCompleter = Completer<Size>();
-
   CurvedAnimation? _progressAnimation;
-
-  final _backgroundBoxKey = GlobalKey();
 
   double get buttonPadding {
     if (widget.padding.right - 12 < 0) {
@@ -292,37 +288,20 @@ class BrookSnackBarState extends State<BrookSnackBar>
           right: false,
           child: Stack(
             children: [
-              FutureBuilder<Size>(
-                future: _boxHeightCompleter.future,
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    if (widget.barBlur == 0) {
-                      return _emptyWidget;
-                    }
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(widget.borderRadius),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(
-                          sigmaX: widget.barBlur,
-                          sigmaY: widget.barBlur,
-                        ),
-                        child: Container(
-                          height: snapshot.data!.height,
-                          width: snapshot.data!.width,
-                          decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(
-                              widget.borderRadius,
-                            ),
-                          ),
-                        ),
+              // As large as the snackbar, also after the screen turned.
+              if (widget.barBlur != 0)
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(
+                        sigmaX: widget.barBlur,
+                        sigmaY: widget.barBlur,
                       ),
-                    );
-                  } else {
-                    return _emptyWidget;
-                  }
-                },
-              ),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
               if (widget.userInputForm != null)
                 _containerWithForm()
               else
@@ -359,9 +338,7 @@ You need to either use message[String], or messageText[Widget] or define a userI
     );
 
     _isTitlePresent = (widget.title != null || widget.titleText != null);
-    _messageTopMargin = _isTitlePresent ? 6.0 : widget.padding.top;
 
-    _configureLeftBarFuture();
     _configureProgressIndicatorAnimation();
 
     if (widget.icon != null && widget.shouldIconPulse) {
@@ -371,37 +348,6 @@ You need to either use message[String], or messageText[Widget] or define a userI
 
     _focusNode = FocusScopeNode();
     _focusAttachment = _focusNode!.attach(context);
-  }
-
-  Widget _buildLeftBarIndicator() {
-    if (widget.leftBarIndicatorColor != null) {
-      return FutureBuilder<Size>(
-        future: _boxHeightCompleter.future,
-        builder: (buildContext, snapshot) {
-          if (snapshot.hasData) {
-            return Container(
-              color: widget.leftBarIndicatorColor,
-              width: 5.0,
-              height: snapshot.data!.height,
-            );
-          } else {
-            return _emptyWidget;
-          }
-        },
-      );
-    } else {
-      return _emptyWidget;
-    }
-  }
-
-  void _configureLeftBarFuture() {
-    Engine.instance.addPostFrameCallback((_) {
-      final keyContext = _backgroundBoxKey.currentContext;
-      if (keyContext != null) {
-        final box = keyContext.findRenderObject() as RenderBox;
-        _boxHeightCompleter.complete(box.size);
-      }
-    });
   }
 
   void _configureProgressIndicatorAnimation() {
@@ -440,7 +386,6 @@ You need to either use message[String], or messageText[Widget] or define a userI
 
   Widget _containerWithForm() {
     return Container(
-      key: _backgroundBoxKey,
       constraints: widget.maxWidth != null
           ? BoxConstraints(maxWidth: widget.maxWidth!)
           : null,
@@ -473,15 +418,7 @@ You need to either use message[String], or messageText[Widget] or define a userI
   }
 
   Widget _containerWithoutForm() {
-    final iconPadding = widget.padding.left > 16.0 ? widget.padding.left : 0.0;
-    final left = _rowStyle == RowStyle.icon || _rowStyle == RowStyle.all
-        ? 4.0
-        : widget.padding.left;
-    final right = _rowStyle == RowStyle.action || _rowStyle == RowStyle.all
-        ? 8.0
-        : widget.padding.right;
     return Container(
-      key: _backgroundBoxKey,
       constraints: widget.maxWidth != null
           ? BoxConstraints(maxWidth: widget.maxWidth!)
           : null,
@@ -507,74 +444,103 @@ You need to either use message[String], or messageText[Widget] or define a userI
                   valueColor: widget.progressIndicatorValueColor,
                 )
               : _emptyWidget,
-          Row(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              _buildLeftBarIndicator(),
-              if (_rowStyle == RowStyle.icon || _rowStyle == RowStyle.all)
-                ConstrainedBox(
-                  constraints: BoxConstraints.tightFor(
-                    width: 42.0 + iconPadding,
+          Flexible(
+            child: Stack(
+              children: [
+                _row(),
+                if (widget.leftBarIndicatorColor != null)
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: _leftBarWidth,
+                    child: ColoredBox(color: widget.leftBarIndicatorColor!),
                   ),
-                  child: _getIcon(),
-                ),
-              Expanded(
-                flex: 1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (_isTitlePresent)
-                      Padding(
-                        padding: EdgeInsets.only(
-                          top: widget.padding.top,
-                          left: left,
-                          right: right,
-                        ),
-                        child:
-                            widget.titleText ??
-                            Text(
-                              widget.title ?? "",
-                              style: const TextStyle(
-                                fontSize: 16.0,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                      )
-                    else
-                      _emptyWidget,
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: _messageTopMargin,
-                        left: left,
-                        right: right,
-                        bottom: widget.padding.bottom,
-                      ),
-                      child:
-                          widget.messageText ??
-                          Text(
-                            widget.message ?? "",
-                            style: const TextStyle(
-                              fontSize: 14.0,
-                              color: Colors.white,
-                            ),
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_rowStyle == RowStyle.action || _rowStyle == RowStyle.all)
-                Padding(
-                  padding: EdgeInsets.only(right: buttonPadding),
-                  child: widget.mainButton,
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+
+  Widget _row() {
+    final iconPadding = widget.padding.left > 16.0 ? widget.padding.left : 0.0;
+    final left = _rowStyle == RowStyle.icon || _rowStyle == RowStyle.all
+        ? 4.0
+        : widget.padding.left;
+    final right = _rowStyle == RowStyle.action || _rowStyle == RowStyle.all
+        ? 8.0
+        : widget.padding.right;
+    return Row(
+      children: [
+        if (widget.leftBarIndicatorColor != null)
+          const SizedBox(width: _leftBarWidth),
+        if (_rowStyle == RowStyle.icon || _rowStyle == RowStyle.all)
+          ConstrainedBox(
+            constraints: BoxConstraints.tightFor(width: 42.0 + iconPadding),
+            child: _anyHeight(_getIcon()),
+          ),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: widget.padding.top,
+              left: left,
+              right: right,
+              bottom: widget.padding.bottom,
+            ),
+            // Scrolls when it does not fit on the screen. The padding stays
+            // outside: a swipe there still closes the snackbar.
+            child: SingleChildScrollView(
+              primary: false,
+              // Screen readers announce the title and the message, the label
+              // of this node, when the snackbar appears.
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (_isTitlePresent) ...[
+                      widget.titleText ??
+                          Text(
+                            widget.title ?? "",
+                            style: const TextStyle(
+                              fontSize: 16.0,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                      const SizedBox(height: 6),
+                    ],
+                    widget.messageText ??
+                        Text(
+                          widget.message ?? "",
+                          style: const TextStyle(
+                            fontSize: 14.0,
+                            color: Colors.white,
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (_rowStyle == RowStyle.action || _rowStyle == RowStyle.all)
+          Padding(
+            padding: EdgeInsets.only(right: buttonPadding),
+            child: _anyHeight(widget.mainButton),
+          ),
+      ],
+    );
+  }
+
+  /// Lets [child] take its own height: the height of the screen, which limits
+  /// the text, would stretch an icon or a button in a [Center].
+  Widget _anyHeight(Widget? child) =>
+      UnconstrainedBox(constrainedAxis: Axis.horizontal, child: child);
 
   Widget? _getIcon() {
     if (widget.icon != null && widget.icon is Icon && widget.shouldIconPulse) {
