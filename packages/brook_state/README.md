@@ -51,6 +51,22 @@ An Rx notifies when it gets a new value (`value = …`, `list[i] = …`, `add`, 
 
 - **Derived values** (a total, a balance shown on another list's cards): read both sources in the `Obx`, or in a `Computed` over both, instead of refreshing one list when the other changes.
 
+### Showing a snackbar when a value changes
+
+`RxListener` runs a function on each change, in the widget tree: a snackbar, a dialog, another page.
+
+```dart
+RxListener(
+  cart.error, // an Rx, a Computed, async data or any ValueListenable
+  listener: (context, error) {
+    if (error != null) Brook.snackbar('Cart', error);
+  },
+  child: const CartView(),
+);
+```
+
+It does not run for the first value, never rebuilds its child, and stops when it leaves the tree. `when: (previous, current) => ...` picks the changes it runs for. A change made while widgets build waits for the end of the frame, so a dialog can open. In a controller, use `ever` or `effect`.
+
 ### A report over big lists
 
 A summary that scans every row (totals, a ledger) inside `Obx` runs on every rebuild of that widget, including rebuilds caused by something else it reads (a setting). Put the scan in a `Computed`: it recomputes only when a list it read changes, and the `Obx` reads one value.
