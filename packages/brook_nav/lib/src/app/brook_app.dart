@@ -104,6 +104,15 @@ class BrookApp extends StatelessWidget {
   final List<BrookPage>? getPages;
   final BrookPage? unknownRoute;
 
+  /// Brings the page history back when the system closed the app in the
+  /// background and the user returns to it. Any text will do, such as `'app'`;
+  /// null turns it off.
+  ///
+  /// Pages opened by their name come back, through the redirects, with their
+  /// arguments (see `BrookPage.restorableArguments`). One that cannot, such as
+  /// `Brook.to(() => Page())`, is left out with all pages above it.
+  final String? restorationScopeId;
+
   /// Runs before every navigation to an address, including the first one
   /// the app opens at; see [BrookRedirect]. For example, to send `/` and
   /// unknown addresses to a start page that depends on sign-in:
@@ -174,6 +183,7 @@ class BrookApp extends StatelessWidget {
     this.transitionDuration,
     @Deprecated('It never had an effect. Remove it.') this.defaultGlobalState,
     this.unknownRoute,
+    this.restorationScopeId,
     this.redirect,
     this.highContrastTheme,
     this.highContrastDarkTheme,
@@ -244,6 +254,7 @@ class BrookApp extends StatelessWidget {
     this.getPages,
     this.navigatorObservers,
     this.unknownRoute,
+    this.restorationScopeId,
     this.redirect,
   }) : navigatorKey = null,
        onGenerateRoute = null,
@@ -268,6 +279,7 @@ class BrookApp extends StatelessWidget {
         getPages: getPages,
         home: home,
         initialRoute: initialRoute,
+        restorationScopeId: restorationScopeId,
         locale: locale,
         followDeviceLocale: followDeviceLocale,
         textDirection: textDirection,
@@ -304,6 +316,7 @@ class BrookApp extends StatelessWidget {
               backButtonDispatcher: backButtonDispatcher,
               routeInformationProvider: routeInformationProvider,
               routerConfig: routerConfig,
+              restorationScopeId: restorationScopeId,
               key: controller.config.unikey,
               builder: (context, child) => BrookRootDirection(
                 child: builder == null

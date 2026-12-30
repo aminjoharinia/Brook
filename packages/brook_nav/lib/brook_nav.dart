@@ -32,6 +32,7 @@ export 'src/routing/brook_route.dart';
 export 'src/routing/nav_request.dart';
 export 'src/routing/nav_stack.dart';
 export 'src/routing/page_settings.dart';
+export 'src/routing/restorable_arguments.dart';
 export 'src/routing/route_match.dart';
 export 'src/routing/route_table.dart';
 export 'src/transitions/circular_reveal_clipper.dart';

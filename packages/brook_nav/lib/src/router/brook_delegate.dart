@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -107,7 +108,13 @@ class BrookDelegate extends RouterDelegate<Uri>
   @override
   GlobalKey<NavigatorState> navigatorKey;
 
+  /// The restoration id of the root navigator, for what the pages keep: a
+  /// scroll position, say. Has a default when [savesHistory] is true.
   final String? restorationScopeId;
+
+  /// Whether the history is saved, to be there again when the system closed
+  /// the app. `BrookApp` sets it when it has a `restorationScopeId`.
+  bool savesHistory = false;
 
   // ---------------------------------------------------------------------
   // Route table
@@ -192,6 +199,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     bool notify = true,
   }) {
     final previous = _stack;
+    if (savesHistory) next = _withRestorationIds(next);
     _stack = next;
     final kept = {for (final e in next.entries) e.token};
     final before = {for (final e in previous.entries) e.token};
@@ -297,10 +305,12 @@ class BrookDelegate extends RouterDelegate<Uri>
   int _lastHistoryId = 0;
   final _historyIds = Expando<int>('history id');
 
-  String _historyId(NavEntry entry) =>
-      '$_session:${_historyIds[entry.token] ??= ++_lastHistoryId}';
+  int _idOf(NavEntry entry) => _historyIds[entry.token] ??= ++_lastHistoryId;
+
+  String _historyId(NavEntry entry) => '$_session:${_idOf(entry)}';
 
   Object? _arrivedHistoryState;
+  String _initialRoute = '/';
 
   /// The state the router stores with the top page's address in the
   /// browser history: which entry of the stack it is, so that browser back /
@@ -309,13 +319,20 @@ class BrookDelegate extends RouterDelegate<Uri>
   Object? historyStateFor(Uri configuration) {
     final top = _stack.top;
     if (top == null || top.match.uri != configuration) return null;
-    return <String, Object?>{'brook': _historyId(top)};
+    return <String, Object?>{
+      'brook': _historyId(top),
+      if (savesHistory) ...{'stack': _saveStack(), 'lastId': _lastHistoryId},
+    };
   }
 
   /// Called by [BrookInformationParser] with the state the platform gave
   /// with the address it's about to open (see [historyStateFor]); used by
-  /// the next [setNewRoutePath].
-  void historyStateArrived(Object? state) => _arrivedHistoryState = state;
+  /// the next [setNewRoutePath] or [setRestoredRoutePath]. The latter opens
+  /// [initialRoute] when no page of the history can be restored.
+  void historyStateArrived(Object? state, {String initialRoute = '/'}) {
+    _arrivedHistoryState = state;
+    _initialRoute = initialRoute;
+  }
 
   NavEntry? _entryOfHistoryState(Object? state, Uri configuration) {
     if (state is! Map) return null;
@@ -329,6 +346,155 @@ class BrookDelegate extends RouterDelegate<Uri>
       }
     }
     return null;
+  }
+
+  // ---------------------------------------------------------------------
+  // State restoration
+
+  /// Each page keeps its own state (`restorationId:` of a list, say) under an
+  /// id that is the same when the history is restored.
+  NavStack _withRestorationIds(NavStack stack) => NavStack([
+    for (final e in stack.entries)
+      e.page.restorationId != null
+          ? e
+          : e.withRestorationId('page ${_idOf(e)}'),
+  ]);
+
+  /// What [_saved] gave for an entry: arguments are saved once.
+  final _savedEntries = Expando<List<Object?>>('saved entries');
+
+  /// The history as text, bottom first, up to the first entry that cannot be
+  /// built again. Text, since the platform is told it as JSON.
+  String _saveStack() {
+    final saved = <String>[];
+    for (final entry in _stack.entries) {
+      final [text as String?] = _savedEntries[entry.token] ??= [_saved(entry)];
+      if (text == null) break;
+      saved.add(text);
+    }
+    return '[${saved.join(',')}]';
+  }
+
+  /// [entry] as JSON: its id, its address and its arguments. Null when it
+  /// cannot be built again from these.
+  String? _saved(NavEntry entry) {
+    final page = entry.page;
+    final registered = _table.match(entry.location).page ?? notFoundRoute;
+    if (!identical(registered.page, page.page)) {
+      Brook.log(
+        '${entry.location} will not be restored: it is not in getPages',
+      );
+      return null;
+    }
+    final arguments = entry.arguments;
+    final restorable = page.restorableArguments;
+    if (restorable != null && restorable.accepts(arguments)) {
+      try {
+        return jsonEncode([
+          _idOf(entry),
+          entry.location,
+          restorable.saveAny(arguments),
+          true,
+        ]);
+      } catch (e, s) {
+        _restorationFailed('saving the arguments of ${entry.location}', e, s);
+        return null;
+      }
+    }
+    final plain =
+        arguments == null ||
+        arguments is String ||
+        arguments is bool ||
+        (arguments is num && arguments.isFinite);
+    if (!plain) {
+      Brook.log(
+        '${entry.location} will not be restored: its page needs '
+        'restorableArguments for a ${arguments.runtimeType}',
+      );
+      return null;
+    }
+    return jsonEncode([_idOf(entry), entry.location, arguments, false]);
+  }
+
+  void _restorationFailed(String what, Object error, StackTrace stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'brook_nav',
+        context: ErrorDescription('while $what for state restoration'),
+      ),
+    );
+  }
+
+  /// Opens the saved history again when the system closed the app. Each page
+  /// goes through the redirects, as when it was opened: one that is sent
+  /// elsewhere is the last, and one that is stopped is left out with those
+  /// above it. Without any page left, the app starts at its first address.
+  @override
+  Future<void> setRestoredRoutePath(Uri configuration) {
+    final state = _arrivedHistoryState;
+    final text = state is Map ? state['stack'] : null;
+    // Never over pages that are already open.
+    if (text is! String || !_stack.isEmpty) {
+      return setNewRoutePath(configuration);
+    }
+    _arrivedHistoryState = null;
+    // Flutter still has what the pages that are left out had kept, under their
+    // ids: no other page may get one of these.
+    _lastHistoryId = (state as Map)['lastId'] as int;
+    final initialRoute = Uri.parse(_initialRoute);
+    final result = _queue.runCancellable<NavStack>(
+      () => _reopen(jsonDecode(text) as List<Object?>, 0, NavStack()),
+      (stack) {
+        if (stack != null && !stack.isEmpty) _commit(stack);
+        return stack;
+      },
+    );
+    Future<void> orInitialRoute(NavStack? _) => _stack.isEmpty
+        ? setNewRoutePath(initialRoute)
+        : SynchronousFuture<void>(null);
+    return result is Future<NavStack?>
+        ? result.then(orInitialRoute)
+        : orInitialRoute(result);
+  }
+
+  /// [stack] with the entries of [saved] from [index] on.
+  FutureOr<NavStack> _reopen(List<Object?> saved, int index, NavStack stack) {
+    for (var i = index; i < saved.length; i++) {
+      final [id as int, location as String, Object? data, custom as bool] =
+          saved[i]! as List<Object?>;
+      var arguments = data;
+      if (custom) {
+        try {
+          arguments = _table
+              .match(location)
+              .page!
+              .restorableArguments!
+              .restore(data);
+        } catch (e, s) {
+          // Of an older version of the app, perhaps.
+          _restorationFailed('reading the arguments of $location', e, s);
+          return stack;
+        }
+      }
+      // Whether the page is the one that was asked for, so more can follow.
+      bool add(NavEntry? entry) {
+        if (entry == null) return false;
+        if (entry.location == location) _historyIds[entry.token] = id;
+        stack = stack.add(entry, preventDuplicates: false);
+        return entry.location == location;
+      }
+
+      final entry = _resolve<dynamic>(location, arguments: arguments);
+      if (entry is Future<NavEntry?>) {
+        return entry.then(
+          (entry) => add(entry) ? _reopen(saved, i + 1, stack) : stack,
+        );
+      }
+      if (!add(entry)) return stack;
+    }
+    return stack;
   }
 
   /// Runs [change] in the queue, synchronously when it's idle.
@@ -607,6 +773,8 @@ class BrookDelegate extends RouterDelegate<Uri>
         child: BrookHeroScope(
           child: BrookNavigator(
             key: navigatorKey,
+            restorationScopeId:
+                restorationScopeId ?? (savesHistory ? 'pages' : null),
             onDidRemovePage: _onDidRemovePage,
             pages: pages,
             observers: [_top, _reports, ...?navigatorObservers],
