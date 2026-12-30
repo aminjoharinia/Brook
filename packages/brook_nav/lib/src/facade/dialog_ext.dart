@@ -83,7 +83,8 @@ extension ExtensionDialog on BrookInterface {
     );
   }
 
-  /// Custom UI Dialog.
+  /// Custom UI Dialog. Its [content] (or [middleText]) scrolls when it does
+  /// not fit on the screen; the buttons stay below it.
   Future<T?> defaultDialog<T>({
     String title = "Alert",
     EdgeInsetsGeometry? titlePadding,
@@ -213,12 +214,19 @@ extension ExtensionDialog on BrookInterface {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              content ??
-                  Text(
-                    middleText,
-                    textAlign: TextAlign.center,
-                    style: middleTextStyle,
-                  ),
+              // Scrolls when it does not fit, so the buttons stay in reach.
+              Flexible(
+                child: SingleChildScrollView(
+                  primary: false,
+                  child:
+                      content ??
+                      Text(
+                        middleText,
+                        textAlign: TextAlign.center,
+                        style: middleTextStyle,
+                      ),
+                ),
+              ),
               const SizedBox(height: 16),
               ButtonTheme(
                 minWidth: 78.0,

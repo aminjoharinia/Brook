@@ -1,0 +1,99 @@
+import 'package:brook_core/brook_core.dart';
+import 'package:brook_nav/brook_nav.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The content of `Brook.defaultDialog` scrolls when it does not fit: it
+/// overflowed, and pushed the buttons off the screen.
+void main() {
+  tearDown(Brook.reset);
+
+  Future<void> pumpPhone(WidgetTester tester, {double keyboard = 0}) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(BrookApp(home: const Scaffold()));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a long text scrolls, the buttons stay in reach', (tester) async {
+    await pumpPhone(tester);
+    var confirmed = 0;
+    Brook.defaultDialog<void>(
+      title: 'Terms',
+      middleText: List.filled(400, 'long text').join(' '),
+      textConfirm: 'Yes',
+      textCancel: 'No',
+      onConfirm: () => confirmed++,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Yes'));
+    expect(confirmed, 1);
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    expect(Brook.isDialogOpen, false);
+  });
+
+  testWidgets('the end of a long content can be reached', (tester) async {
+    await pumpPhone(tester);
+    var taps = 0;
+    Brook.defaultDialog<void>(
+      content: Column(
+        children: [
+          const SizedBox(height: 1000),
+          TextButton(onPressed: () => taps++, child: const Text('last')),
+        ],
+      ),
+      textConfirm: 'Yes',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('last').hitTestable(), findsNothing);
+    await tester.ensureVisible(find.text('last'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('last'));
+    expect(taps, 1);
+    expect(find.text('Yes').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a form with the keyboard open', (tester) async {
+    await pumpPhone(tester, keyboard: 300);
+    Brook.defaultDialog<void>(
+      content: const Column(
+        children: [TextField(), TextField(), TextField(), TextField()],
+      ),
+      textConfirm: 'Yes',
+      textCancel: 'No',
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getRect(find.text('Yes')).bottom, lessThan(340));
+    expect(find.text('Yes').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a content with its own scrolling keeps it', (tester) async {
+    await pumpPhone(tester);
+    Brook.defaultDialog<void>(
+      content: SizedBox(
+        width: 200,
+        height: 150,
+        child: ListView(
+          children: [
+            for (var i = 0; i < 30; i++)
+              SizedBox(height: 50, child: Text('$i')),
+          ],
+        ),
+      ),
+      textConfirm: 'Yes',
+    );
+    await tester.pumpAndSettle();
+    final yes = tester.getRect(find.text('Yes'));
+    await tester.drag(find.text('1'), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('0'), findsNothing);
+    expect(find.text('10'), findsOneWidget);
+    expect(tester.getRect(find.text('Yes')), yes);
+  });
+}
