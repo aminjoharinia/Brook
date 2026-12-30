@@ -280,6 +280,9 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - Fixed (brook_nav): the content of `defaultDialog` scrolls when it does not fit (a long text, a form above the keyboard); it overflowed and pushed the buttons off the screen.
   - Fixed (brook_nav): `BrookSnackBar`: the blur and the left bar are laid out with the snackbar instead of measured once, so they fit after the screen turns; a text too long for the screen scrolls (the padding around it still takes the swipe that closes it); its title and message are a live region, which screen readers announce.
   - Fixed (brook_nav): a `userInputForm` of a snackbar that needs more height than there is scrolls (`_FitOrScroll`: it gets the height it needs, else the available one as before, so an `Expanded` or a `ListView` in it still works); at the top, the snackbar ends above the keyboard.
+- v3.8.0 (`brook_nav` 3.8.0 and `brook_state` 3.6.0 only):
+  - New (brook_state): `RxListener`, a widget that runs a function when a `ValueListenable` (an Rx, a `Computed`, async data) changes. It reads untracked; a change during a build waits for the end of the frame; `when:` gets a copy of the value before, as an `RxList` is edited in place.
+  - New (brook_nav): `SnackbarStyle`, by `snackbarStyle:` of `BrookApp` / `BrookCupertinoApp` and `Brook.snackbarStyle` (in `BrookRootState`, by the same rules as `transitionSpeed`). `Brook.snackbar` and `rawSnackbar` take from the call, then the style, then their own defaults, so the optional parameters of `rawSnackbar` are nullable now. `textColor` of `BrookSnackBar`.
 
 ## Tests
 

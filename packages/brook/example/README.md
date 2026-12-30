@@ -12,7 +12,7 @@ flutter test
 |---|---|---|
 | Counter | `.obs`, `Computed`, `Obx`; a page-owned controller (a new visit starts at 0) | [counter/](lib/demos/counter/) |
 | Todos | immutable rows in an `RxList`, `Computed` filters, a `debounce` worker for search, `trCount` | [todos/](lib/demos/todos/) |
-| Shop | a typed route `BrookRoute<Product>('/shop/product/:id')`, a controller built from the route's arguments, an app-wide cart, checkout as an `RxCommand`, `RxFuture` for the catalog | [shop/](lib/demos/shop/) |
+| Shop | a typed route `BrookRoute<Product>('/shop/product/:id')`, a controller built from the route's arguments, an app-wide cart, checkout as an `RxCommand`, `RxFuture` for the catalog, an `RxListener` that shows a snackbar when the checkout fails | [shop/](lib/demos/shop/) |
 | Weather | `RxFuture`: loading, success, error and retry; switching cities fast keeps only the newest answer | [weather/](lib/demos/weather/) |
 | Account | a page `redirect` that sends signed-out visitors to the login page and back, sign-in as an `RxCommand` | [account/](lib/demos/account/) |
 | Language and theme | `Brook.updateLocale`, CLDR plurals, native digits, right-to-left chosen by the app (`directionFor`), `Brook.changeThemeMode` | [settings/](lib/demos/settings/) |

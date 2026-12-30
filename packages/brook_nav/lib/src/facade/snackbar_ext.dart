@@ -3,7 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
 
+import '../app/brook_root.dart';
+
 extension ExtensionSnackbar on BrookInterface {
+  /// How [snackbar] and [rawSnackbar] look, unless a call says otherwise: the
+  /// app's `snackbarStyle`, until this changes it. Null for Brook's own look.
+  ///
+  /// Set it to change the snackbars shown from now on. It stays until the app
+  /// is rebuilt with another `snackbarStyle`.
+  SnackbarStyle? get snackbarStyle => rootController.snackbarStyle;
+  set snackbarStyle(SnackbarStyle? style) =>
+      rootController.snackbarStyle = style;
+
+  /// A snackbar at the bottom, dark and without margins unless the app has a
+  /// [snackbarStyle]. What is given here wins over that style.
   SnackbarController rawSnackbar({
     String? title,
     String? message,
@@ -13,12 +26,13 @@ extension ExtensionSnackbar on BrookInterface {
     bool instantInit = true,
     bool shouldIconPulse = true,
     double? maxWidth,
-    EdgeInsets margin = const EdgeInsets.all(0.0),
-    EdgeInsets padding = const EdgeInsets.all(16),
-    double borderRadius = 0.0,
+    EdgeInsets? margin,
+    EdgeInsets? padding,
+    double? borderRadius,
     Color? borderColor,
-    double borderWidth = 1.0,
-    Color backgroundColor = const Color(0xFF303030),
+    double? borderWidth,
+    Color? backgroundColor,
+    Color? textColor,
     Color? leftBarIndicatorColor,
     List<BoxShadow>? boxShadows,
     Gradient? backgroundGradient,
@@ -31,38 +45,45 @@ extension ExtensionSnackbar on BrookInterface {
     AnimationController? progressIndicatorController,
     Color? progressIndicatorBackgroundColor,
     Animation<Color>? progressIndicatorValueColor,
-    SnackPosition snackPosition = SnackPosition.bottom,
-    SnackStyle snackStyle = SnackStyle.floating,
-    Curve forwardAnimationCurve = Curves.easeOutCirc,
-    Curve reverseAnimationCurve = Curves.easeOutCirc,
-    Duration animationDuration = const Duration(seconds: 1),
+    SnackPosition? snackPosition,
+    SnackStyle? snackStyle,
+    Curve? forwardAnimationCurve,
+    Curve? reverseAnimationCurve,
+    Duration? animationDuration,
     SnackbarStatusCallback? snackbarStatus,
-    double barBlur = 0.0,
+    double? barBlur,
     double overlayBlur = 0.0,
     Color? overlayColor,
     Form? userInputForm,
   }) {
+    final style = BrookRootState.maybeController?.snackbarStyle;
     final getSnackBar = BrookSnackBar(
       snackbarStatus: snackbarStatus,
       title: title,
       message: message,
       titleText: titleText,
       messageText: messageText,
-      snackPosition: snackPosition,
-      borderRadius: borderRadius,
-      margin: margin,
+      textColor: textColor ?? style?.textColor,
+      snackPosition: snackPosition ?? style?.position ?? SnackPosition.bottom,
+      borderRadius: borderRadius ?? style?.borderRadius ?? 0,
+      margin: margin ?? style?.margin ?? EdgeInsets.zero,
       duration: duration,
-      barBlur: barBlur,
-      backgroundColor: backgroundColor,
+      barBlur: barBlur ?? style?.barBlur ?? 0,
+      backgroundColor:
+          backgroundColor ?? style?.backgroundColor ?? const Color(0xFF303030),
       icon: icon,
       shouldIconPulse: shouldIconPulse,
-      maxWidth: maxWidth,
-      padding: padding,
-      borderColor: borderColor,
-      borderWidth: borderWidth,
-      leftBarIndicatorColor: leftBarIndicatorColor,
-      boxShadows: boxShadows,
-      backgroundGradient: backgroundGradient,
+      maxWidth: maxWidth ?? style?.maxWidth,
+      padding: padding ?? style?.padding ?? const EdgeInsets.all(16),
+      borderColor: borderColor ?? style?.borderColor,
+      borderWidth: borderWidth ?? style?.borderWidth ?? 1,
+      leftBarIndicatorColor:
+          leftBarIndicatorColor ?? style?.leftBarIndicatorColor,
+      boxShadows: boxShadows ?? style?.boxShadows,
+      // A color in the call wins over the style's gradient, which would hide it.
+      backgroundGradient:
+          backgroundGradient ??
+          (backgroundColor == null ? style?.backgroundGradient : null),
       mainButton: mainButton,
       onTap: onTap,
       isDismissible: isDismissible,
@@ -71,10 +92,19 @@ extension ExtensionSnackbar on BrookInterface {
       progressIndicatorController: progressIndicatorController,
       progressIndicatorBackgroundColor: progressIndicatorBackgroundColor,
       progressIndicatorValueColor: progressIndicatorValueColor,
-      snackStyle: snackStyle,
-      forwardAnimationCurve: forwardAnimationCurve,
-      reverseAnimationCurve: reverseAnimationCurve,
-      animationDuration: animationDuration,
+      snackStyle: snackStyle ?? style?.snackStyle ?? SnackStyle.floating,
+      forwardAnimationCurve:
+          forwardAnimationCurve ??
+          style?.forwardAnimationCurve ??
+          Curves.easeOutCirc,
+      reverseAnimationCurve:
+          reverseAnimationCurve ??
+          style?.reverseAnimationCurve ??
+          Curves.easeOutCirc,
+      animationDuration:
+          animationDuration ??
+          style?.animationDuration ??
+          const Duration(seconds: 1),
       overlayBlur: overlayBlur,
       overlayColor: overlayColor,
       userInputForm: userInputForm,
@@ -98,6 +128,9 @@ extension ExtensionSnackbar on BrookInterface {
     return controller;
   }
 
+  /// A snackbar with a [title] and a [message], at the top and see-through
+  /// unless the app has a [snackbarStyle]. What is given here wins over that
+  /// style.
   SnackbarController snackbar(
     String title,
     String message, {
@@ -140,6 +173,9 @@ extension ExtensionSnackbar on BrookInterface {
     Color? overlayColor,
     Form? userInputForm,
   }) {
+    final style = BrookRootState.maybeController?.snackbarStyle;
+    final textColor =
+        colorText ?? style?.textColor ?? iconColor ?? Colors.black;
     final getSnackBar = BrookSnackBar(
       snackbarStatus: snackbarStatus,
       titleText:
@@ -147,7 +183,7 @@ extension ExtensionSnackbar on BrookInterface {
           Text(
             title,
             style: TextStyle(
-              color: colorText ?? iconColor ?? Colors.black,
+              color: textColor,
               fontWeight: FontWeight.w800,
               fontSize: 16,
             ),
@@ -157,26 +193,34 @@ extension ExtensionSnackbar on BrookInterface {
           Text(
             message,
             style: TextStyle(
-              color: colorText ?? iconColor ?? Colors.black,
+              color: textColor,
               fontWeight: FontWeight.w300,
               fontSize: 14,
             ),
           ),
-      snackPosition: snackPosition ?? SnackPosition.top,
-      borderRadius: borderRadius ?? 15,
-      margin: margin ?? const EdgeInsets.symmetric(horizontal: 10),
+      snackPosition: snackPosition ?? style?.position ?? SnackPosition.top,
+      borderRadius: borderRadius ?? style?.borderRadius ?? 15,
+      margin:
+          margin ?? style?.margin ?? const EdgeInsets.symmetric(horizontal: 10),
       duration: duration,
-      barBlur: barBlur ?? 7.0,
-      backgroundColor: backgroundColor ?? Colors.grey.withValues(alpha: 0.2),
+      barBlur: barBlur ?? style?.barBlur ?? 7,
+      backgroundColor:
+          backgroundColor ??
+          style?.backgroundColor ??
+          Colors.grey.withValues(alpha: 0.2),
       icon: icon,
       shouldIconPulse: shouldIconPulse ?? true,
-      maxWidth: maxWidth,
-      padding: padding ?? const EdgeInsets.all(16),
-      borderColor: borderColor,
-      borderWidth: borderWidth,
-      leftBarIndicatorColor: leftBarIndicatorColor,
-      boxShadows: boxShadows,
-      backgroundGradient: backgroundGradient,
+      maxWidth: maxWidth ?? style?.maxWidth,
+      padding: padding ?? style?.padding ?? const EdgeInsets.all(16),
+      borderColor: borderColor ?? style?.borderColor,
+      borderWidth: borderWidth ?? style?.borderWidth ?? 1,
+      leftBarIndicatorColor:
+          leftBarIndicatorColor ?? style?.leftBarIndicatorColor,
+      boxShadows: boxShadows ?? style?.boxShadows,
+      // A color in the call wins over the style's gradient, which would hide it.
+      backgroundGradient:
+          backgroundGradient ??
+          (backgroundColor == null ? style?.backgroundGradient : null),
       mainButton: mainButton,
       onTap: onTap,
       onHover: onHover,
@@ -186,10 +230,19 @@ extension ExtensionSnackbar on BrookInterface {
       progressIndicatorController: progressIndicatorController,
       progressIndicatorBackgroundColor: progressIndicatorBackgroundColor,
       progressIndicatorValueColor: progressIndicatorValueColor,
-      snackStyle: snackStyle ?? SnackStyle.floating,
-      forwardAnimationCurve: forwardAnimationCurve ?? Curves.easeOutCirc,
-      reverseAnimationCurve: reverseAnimationCurve ?? Curves.easeOutCirc,
-      animationDuration: animationDuration ?? const Duration(seconds: 1),
+      snackStyle: snackStyle ?? style?.snackStyle ?? SnackStyle.floating,
+      forwardAnimationCurve:
+          forwardAnimationCurve ??
+          style?.forwardAnimationCurve ??
+          Curves.easeOutCirc,
+      reverseAnimationCurve:
+          reverseAnimationCurve ??
+          style?.reverseAnimationCurve ??
+          Curves.easeOutCirc,
+      animationDuration:
+          animationDuration ??
+          style?.animationDuration ??
+          const Duration(seconds: 1),
       overlayBlur: overlayBlur ?? 0.0,
       overlayColor: overlayColor ?? Colors.transparent,
       userInputForm: userInputForm,

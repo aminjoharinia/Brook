@@ -262,6 +262,26 @@ A page in nearly the color of the one before hardly shows its shape: `color` hel
 
 `Brook.dialog`, `defaultDialog`, `generalDialog`, `bottomSheet`, `snackbar` / `rawSnackbar`, `showOverlay`. `Brook.back()` and the system back button close a snackbar, then a dialog or sheet (on the root navigator, then on an outlet's), then the page; the last page stays. `back(times: n)` counts each dialog or sheet as a step. `Brook.isDialogOpen` / `isBottomSheetOpen` count the open ones on any navigator; `closeDialog` / `closeBottomSheet` close the newest one and `closeAllDialogs` / `closeAllBottomSheets` all of them, whatever is above; those under a page opened later stay.
 
+### One look for all snackbars
+
+```dart
+BrookApp(
+  snackbarStyle: const SnackbarStyle(
+    backgroundColor: Colors.indigo,
+    textColor: Colors.white,
+    borderRadius: 12,
+    position: SnackPosition.bottom,
+  ),
+  getPages: pages,
+);
+
+Brook.snackbar('Saved', 'Your changes are safe'); // in that style
+Brook.snackbar('Oops', 'No network', backgroundColor: Colors.red); // a call wins
+Brook.snackbarStyle = otherStyle; // the next ones, while the app runs
+```
+
+It is for `Brook.snackbar` and `Brook.rawSnackbar`; a `BrookSnackBar` you make yourself keeps its own look. How long one stays (`duration:`) is up to each call. To show one when a value changes, see `RxListener` in [brook_state](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_state/README.md#showing-a-snackbar-when-a-value-changes).
+
 ## Tests
 
 `BrookTestMode.active = true` with `BrookTestMode.setTestArguments(...)` / `setTestParameters(...)` gives `Brook.arguments` / `Brook.parameters` without an app.

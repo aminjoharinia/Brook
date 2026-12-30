@@ -20,6 +20,7 @@ export 'src/overlays/bottom_sheet_route.dart';
 export 'src/overlays/overlay_tracker.dart';
 export 'src/overlays/snackbar.dart';
 export 'src/overlays/snackbar_controller.dart';
+export 'src/overlays/snackbar_style.dart';
 export 'src/router/brook_delegate.dart';
 export 'src/router/brook_navigator.dart';
 export 'src/router/information_parser.dart';

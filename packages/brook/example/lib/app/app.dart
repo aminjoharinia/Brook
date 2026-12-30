@@ -28,6 +28,14 @@ class ExampleApp extends StatelessWidget {
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       themeMode: s.themeMode.peek,
+      // Every Brook.snackbar of the app looks like this.
+      snackbarStyle: const SnackbarStyle(
+        backgroundColor: Color(0xFF1B3A57),
+        textColor: Colors.white,
+        position: SnackPosition.bottom,
+        margin: EdgeInsets.fromLTRB(16, 0, 16, 88),
+        borderRadius: 12,
+      ),
       translations: AppTranslations(),
       locale: s.locale.peek,
       fallbackLocale: const Locale('en', 'US'),

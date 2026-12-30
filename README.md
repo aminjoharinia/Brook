@@ -157,6 +157,25 @@ final c = cart.of(context);      // in a widget
 cart.overrideWith(FakeCart());   // in a test
 ```
 
+### Snackbars when something changes
+
+`RxListener` runs on each change of a value, and `snackbarStyle` gives all snackbars one look (`brook_state` 3.6.0, `brook_nav` 3.8.0).
+
+```dart
+RxListener(
+  cart.error,
+  listener: (context, error) {
+    if (error != null) Brook.snackbar('Cart', error);
+  },
+  child: const CartView(),
+);
+
+BrookApp(
+  snackbarStyle: const SnackbarStyle(backgroundColor: Colors.indigo, textColor: Colors.white),
+  getPages: pages,
+);
+```
+
 ### Typed navigation
 
 A route knows what it carries, so a wrong argument does not compile.

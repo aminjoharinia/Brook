@@ -79,6 +79,10 @@ class BrookCupertinoApp extends StatelessWidget {
   /// How fast pages open and close, times their own duration: 1.5 is one and
   /// a half times as fast, .5 half as fast. See `Brook.transitionSpeed`.
   final double transitionSpeed;
+
+  /// How `Brook.snackbar` and `Brook.rawSnackbar` look, unless a call says
+  /// otherwise. See `Brook.snackbarStyle`.
+  final SnackbarStyle? snackbarStyle;
   final bool? opaqueRoute;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
@@ -165,6 +169,7 @@ class BrookCupertinoApp extends StatelessWidget {
     this.randomTransitions,
     this.reduceMotion,
     this.transitionSpeed = 1,
+    this.snackbarStyle,
     this.onReady,
     this.getPages,
     this.opaqueRoute,
@@ -226,6 +231,7 @@ class BrookCupertinoApp extends StatelessWidget {
     this.randomTransitions,
     this.reduceMotion,
     this.transitionSpeed = 1,
+    this.snackbarStyle,
     this.opaqueRoute,
     this.onInit,
     this.onReady,
@@ -258,6 +264,7 @@ class BrookCupertinoApp extends StatelessWidget {
         randomTransitions: randomTransitions,
         reduceMotion: reduceMotion,
         transitionSpeed: transitionSpeed,
+        snackbarStyle: snackbarStyle,
         enableLog: enableLog,
         fallbackLocale: fallbackLocale,
         getPages: getPages,

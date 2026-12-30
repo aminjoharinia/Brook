@@ -49,6 +49,10 @@ class BrookSnackBar extends StatefulWidget {
   /// to receive [Text] or  [RichText]
   final Widget? messageText;
 
+  /// The color of [title] and [message], white when null. [titleText] and
+  /// [messageText] have their own.
+  final Color? textColor;
+
   /// Will be ignored if [backgroundGradient] is not null
   final Color backgroundColor;
 
@@ -185,6 +189,7 @@ class BrookSnackBar extends StatefulWidget {
     this.message,
     this.titleText,
     this.messageText,
+    this.textColor,
     this.icon,
     this.shouldIconPulse = true,
     this.maxWidth,
@@ -529,9 +534,9 @@ You need to either use message[String], or messageText[Widget] or define a userI
                       widget.titleText ??
                           Text(
                             widget.title ?? "",
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16.0,
-                              color: Colors.white,
+                              color: widget.textColor ?? Colors.white,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -540,9 +545,9 @@ You need to either use message[String], or messageText[Widget] or define a userI
                     widget.messageText ??
                         Text(
                           widget.message ?? "",
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14.0,
-                            color: Colors.white,
+                            color: widget.textColor ?? Colors.white,
                           ),
                         ),
                   ],
