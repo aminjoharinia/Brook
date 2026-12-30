@@ -276,6 +276,7 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
 - v3.7.1 (`brook_nav` only):
   - Fixed (brook_nav): open bottom sheets and dialogs follow a theme change (`changeTheme`, `changeThemeMode`, the device's dark mode); they kept the theme from when they were opened. A `theme:` given to `BrookModalBottomSheetRoute` still stays.
   - Changed (brook_nav): `changeTheme` in an app with a `darkTheme` also sets the theme mode when the new theme is light and the app dark, or the other way round (it showed nothing until `changeThemeMode`); `switchMode: false` keeps the mode. Before the app is mounted the mode stays, as before.
+  - Fixed (brook_nav): a snackbar takes only the taps on itself; its margin, and the sides of one with a `maxWidth`, blocked the page under it (the `Dismissible` and the `MouseRegion` around it were opaque). `hitTestBehavior: HitTestBehavior.opaque` of `BrookSnackBar` brings that back.
 
 ## Tests
 

@@ -23,7 +23,9 @@ class BrookSnackBar extends StatefulWidget {
 
   /// Defines how the snack bar area, including margin, will behave during hit testing.
   ///
-  /// If this property is null and [margin] is not null, then [HitTestBehavior.deferToChild] is used by default.
+  /// If null, [HitTestBehavior.deferToChild]: taps on the margin, and beside
+  /// a snack bar with a [maxWidth], reach the page under it.
+  /// [HitTestBehavior.opaque] keeps them from it.
   ///
   /// Please refer to [HitTestBehavior] for a detailed explanation of every behavior.
   final HitTestBehavior? hitTestBehavior;

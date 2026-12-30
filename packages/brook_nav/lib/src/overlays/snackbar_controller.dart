@@ -284,7 +284,12 @@ class SnackbarController {
   Widget _getBodyWidget() {
     return Builder(
       builder: (_) {
+        // It is as wide as the screen, also around a snackbar with a maxWidth:
+        // only the snackbar itself takes taps (MouseRegion is opaque unless
+        // told otherwise).
         return MouseRegion(
+          hitTestBehavior:
+              snackbar.hitTestBehavior ?? HitTestBehavior.deferToChild,
           onEnter: (_) =>
               snackbar.onHover?.call(snackbar, SnackHoverState.entered),
           onExit: (_) =>
@@ -310,7 +315,7 @@ class SnackbarController {
 
   Widget _getDismissibleSnack(Widget child) {
     return Dismissible(
-      behavior: snackbar.hitTestBehavior ?? HitTestBehavior.opaque,
+      behavior: snackbar.hitTestBehavior ?? HitTestBehavior.deferToChild,
       direction: snackbar.dismissDirection ?? _getDefaultDismissDirection(),
       resizeDuration: null,
       confirmDismiss: (_) {
