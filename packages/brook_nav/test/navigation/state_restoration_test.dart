@@ -197,6 +197,67 @@ void main() {
     );
   });
 
+  group('a page does not get what a page that was left out had kept', () {
+    BrookPage list(String name) => BrookPage(
+      name: name,
+      page: () => Scaffold(
+        body: ListView.builder(
+          restorationId: 'list',
+          itemExtent: 100,
+          itemCount: 100,
+          itemBuilder: (_, i) => Text('$name $i'),
+        ),
+      ),
+    );
+
+    double scrolled(WidgetTester t) =>
+        t.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+
+    Future<void> scroll(WidgetTester t) async {
+      await t.drag(find.byType(ListView), const Offset(0, -2000));
+      await t.pumpAndSettle();
+      expect(scrolled(t), greaterThan(1000));
+    }
+
+    testWidgets('the page a redirect opens instead', (t) async {
+      var signedIn = true;
+      await start(
+        t,
+        BrookApp(
+          restorationScopeId: 'app',
+          getPages: [...pages(), list('/secret'), list('/sign-in')],
+          redirect: (r) => !signedIn && r.path == '/secret' ? '/sign-in' : null,
+        ),
+      );
+      Brook.toNamed('/secret');
+      await t.pumpAndSettle();
+      await scroll(t);
+      signedIn = false;
+      await killAndReturn(t);
+      expect(locations(), ['/', '/sign-in']);
+      expect(scrolled(t), 0);
+    });
+
+    testWidgets('the next page that is opened', (t) async {
+      await start(
+        t,
+        BrookApp(
+          restorationScopeId: 'app',
+          getPages: [...pages(), list('/a'), list('/b')],
+        ),
+      );
+      // Nobody can save these arguments, so the page is not in the history.
+      Brook.toNamed('/a', arguments: const Product(1));
+      await t.pumpAndSettle();
+      await scroll(t);
+      await killAndReturn(t);
+      expect(locations(), ['/']);
+      Brook.toNamed('/b');
+      await t.pumpAndSettle();
+      expect(scrolled(t), 0);
+    });
+  });
+
   group('what cannot be built again is left out, with all above it', () {
     testWidgets('a page without a name', (t) async {
       await start(t, app());

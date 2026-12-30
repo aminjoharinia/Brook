@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -322,7 +321,7 @@ class BrookDelegate extends RouterDelegate<Uri>
     if (top == null || top.match.uri != configuration) return null;
     return <String, Object?>{
       'brook': _historyId(top),
-      if (savesHistory) 'stack': _saveStack(),
+      if (savesHistory) ...{'stack': _saveStack(), 'lastId': _lastHistoryId},
     };
   }
 
@@ -441,6 +440,9 @@ class BrookDelegate extends RouterDelegate<Uri>
       return setNewRoutePath(configuration);
     }
     _arrivedHistoryState = null;
+    // Flutter still has what the pages that are left out had kept, under their
+    // ids: no other page may get one of these.
+    _lastHistoryId = (state as Map)['lastId'] as int;
     final initialRoute = Uri.parse(_initialRoute);
     final result = _queue.runCancellable<NavStack>(
       () => _reopen(jsonDecode(text) as List<Object?>, 0, NavStack()),
@@ -479,10 +481,7 @@ class BrookDelegate extends RouterDelegate<Uri>
       // Whether the page is the one that was asked for, so more can follow.
       bool add(NavEntry? entry) {
         if (entry == null) return false;
-        if (entry.location == location) {
-          _historyIds[entry.token] = id;
-          _lastHistoryId = math.max(_lastHistoryId, id);
-        }
+        if (entry.location == location) _historyIds[entry.token] = id;
         stack = stack.add(entry, preventDuplicates: false);
         return entry.location == location;
       }
