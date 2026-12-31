@@ -118,6 +118,75 @@ void main() {
     });
   }
 
+  group('at the bottom, under a status bar of 60', () {
+    Future<Rect> show(
+      WidgetTester tester, {
+      String? message,
+      Form? form,
+      SnackStyle style = SnackStyle.floating,
+      double keyboard = 0,
+    }) async {
+      tester.view.padding = const FakeViewPadding(top: 60);
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      await pumpApp(tester);
+      Brook.rawSnackbar(
+        message: message,
+        userInputForm: form,
+        snackStyle: style,
+        backgroundColor: background,
+        margin: const EdgeInsets.all(10),
+        duration: null,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      return tester.getRect(body);
+    }
+
+    for (final style in SnackStyle.values) {
+      testWidgets('a long text ends below it (${style.name})', (tester) async {
+        final rect = await show(tester, message: long, style: style);
+        expect((rect.top, rect.bottom), (70, 790));
+        // Its color as well, which a grounded one has around it.
+        final material = find.ancestor(
+          of: body,
+          matching: find.byType(Material),
+        );
+        expect(tester.getRect(material.first).top, 70);
+        await close(tester);
+      });
+    }
+
+    testWidgets('a short one stays as small as it was', (tester) async {
+      final rect = await show(tester, message: 'message');
+      expect(rect.height, lessThan(60));
+      expect(rect.bottom, 790);
+      final material = find.ancestor(of: body, matching: find.byType(Material));
+      expect(tester.getRect(material.first), rect);
+      await close(tester);
+    });
+
+    testWidgets('a long form above the keyboard', (tester) async {
+      final rect = await show(
+        tester,
+        keyboard: 300,
+        form: Form(
+          child: Column(
+            children: [
+              for (var i = 0; i < 20; i++)
+                TextFormField(decoration: InputDecoration(labelText: '$i')),
+            ],
+          ),
+        ),
+      );
+      expect((rect.top, rect.bottom), (70, 490));
+      expect(tester.getRect(find.text('0')).top, greaterThan(70));
+      await tester.ensureVisible(find.text('19'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text('19')).bottom, lessThan(490));
+      await close(tester);
+    });
+  });
+
   for (final (platform, name) in [
     (TargetPlatform.android, 'Android'),
     (TargetPlatform.iOS, 'iOS'),

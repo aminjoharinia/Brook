@@ -2,6 +2,10 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.8.1
+
+- Fix: a tall snackbar at the bottom, such as one with a long text or a form above the keyboard, ends below the status bar. It went under the clock and the camera cutout, which hid the top of it.
+
 ## 3.8.0
 
 - New: `snackbarStyle:` of `BrookApp` and `BrookCupertinoApp` sets how every `Brook.snackbar` and `Brook.rawSnackbar` looks: colors, position, margins, border, blur, animation. What a call names wins over it. `Brook.snackbarStyle` changes it while the app runs.
