@@ -4,7 +4,7 @@ All Brook packages share one version and one release history: [BROOK.md](https:/
 
 ## 3.8.0
 
-The main changes since 3.5.0, with brook_nav 3.8.0, brook_state 3.6.0, brook_i18n 3.5.1 and brook_utils 3.5.1. (There was no `brook` 3.6 or 3.7.)
+The main changes since 3.5.0, with all Brook packages at 3.8.0. (There was no `brook` 3.6 or 3.7.)
 
 From 3.8:
 

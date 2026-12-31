@@ -349,7 +349,7 @@ New to Brook? [GETTING-STARTED.md](https://github.com/aminjoharinia/Brook/blob/m
 dependencies:
   brook: ^3.8.0            # everything
   # or only the packages you use:
-  brook_state: ^3.6.0
+  brook_state: ^3.8.0
   brook_nav: ^3.8.0
 ```
 

@@ -18,7 +18,7 @@ void main() {
     expect(ScreenType.values, isNotEmpty); // brook_ui
     expect(Brook.reset, isA<Function>()); // moved into brook_nav
     // New since 3.5: brook has to ask for the versions that have them.
-    expect(RxListener.new, isA<Function>()); // brook_state 3.6
+    expect(RxListener.new, isA<Function>()); // brook_state 3.8
     expect(const SnackbarStyle(), const SnackbarStyle()); // brook_nav 3.8
     expect(RestorableArguments.new, isA<Function>()); // brook_nav 3.7
     expect(OutlineTransition.icon(OutlineIcon.cart), isNotNull); // 3.6
