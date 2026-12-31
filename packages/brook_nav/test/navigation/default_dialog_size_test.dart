@@ -1,5 +1,6 @@
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
+import 'package:brook_state/brook_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -101,6 +102,19 @@ void main() {
   for (final (name, wrap) in <(String, Widget Function(Widget))>[
     ('an Expanded', (child) => Expanded(child: child)),
     ('a Flexible', (child) => Flexible(child: child)),
+    (
+      'an Expanded in a Builder',
+      (child) {
+        return Builder(builder: (_) => Expanded(child: child));
+      },
+    ),
+    (
+      'an Expanded in an Obx',
+      (child) {
+        final shown = true.obs;
+        return Obx(() => Expanded(child: shown.value ? child : const Text('')));
+      },
+    ),
   ]) {
     testWidgets('$name as the content scrolls itself', (tester) async {
       await pumpPhone(tester);
@@ -150,5 +164,71 @@ void main() {
     await tester.drag(find.text('1'), const Offset(0, -400));
     await tester.pumpAndSettle();
     expect(find.text('0'), findsNothing);
+  });
+
+  testWidgets('an Expanded in an Obx fits again when the keyboard opens', (
+    tester,
+  ) async {
+    await pumpPhone(tester);
+    final count = 0.obs;
+    Brook.defaultDialog<void>(
+      content: Obx(
+        () => Expanded(
+          child: SizedBox(
+            key: const Key('content'),
+            width: 200,
+            child: Text('${count.value}'),
+          ),
+        ),
+      ),
+      textConfirm: 'Yes',
+    );
+    await tester.pumpAndSettle();
+    double height() => tester.getSize(find.byKey(const Key('content'))).height;
+    final before = height();
+    expect(before, greaterThan(300));
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(height(), closeTo(before - 300, 1));
+    expect(tester.getRect(find.text('Yes')).bottom, lessThan(340));
+
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(height(), before);
+    count.value = 1;
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('an Obx that changes between an Expanded and a long content', (
+    tester,
+  ) async {
+    await pumpPhone(tester);
+    final loading = true.obs;
+    Brook.defaultDialog<void>(
+      content: Obx(
+        () => loading.value
+            ? const Expanded(child: Center(child: Text('loading')))
+            : const Column(children: [SizedBox(height: 1000), Text('last')]),
+      ),
+      textConfirm: 'Yes',
+    );
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 2; i++) {
+      expect(find.text('loading').hitTestable(), findsOneWidget);
+      loading.value = false;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('last').hitTestable(), findsNothing);
+      await tester.ensureVisible(find.text('last'));
+      await tester.pumpAndSettle();
+      expect(find.text('last').hitTestable(), findsOneWidget);
+      expect(find.text('Yes').hitTestable(), findsOneWidget);
+      loading.value = true;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
   });
 }
