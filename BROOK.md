@@ -283,6 +283,8 @@ Entries before v3.0.0 use the names of their time: `get` / `Get…` up to v0.7.3
   - Fixed (brook_nav): `BrookSnackBar`: the blur and the left bar are laid out with the snackbar instead of measured once, so they fit after the screen turns; a text too long for the screen scrolls (the padding around it still takes the swipe that closes it); its title and message are a live region, which screen readers announce.
   - Fixed (brook_nav): a `userInputForm` of a snackbar that needs more height than there is scrolls (`_FitOrScroll`: it gets the height it needs, else the available one as before, so an `Expanded` or a `ListView` in it still works); at the top, the snackbar ends above the keyboard.
   - Fixed (brook_nav): a `backgroundGradient` of a snackbar was painted with the opacity of its `backgroundColor`, .2 by default in `Brook.snackbar`; the color is left out now.
+- v3.8.1 (`brook_nav` only; the others stay at 3.8.0):
+  - Fixed (brook_nav): a `BrookSnackBar` at the bottom is at most as high as the screen below the status bar; a long text, or a form above the keyboard, went under it.
 
 ## Tests
 

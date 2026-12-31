@@ -277,43 +277,55 @@ class BrookSnackBarState extends State<BrookSnackBar>
 
   @override
   Widget build(BuildContext context) {
+    // A tall one at the bottom ends below the status bar. The SafeArea does
+    // not see to that: it would put the space above a short one too.
+    final media = MediaQuery.of(context);
+    final maxHeight = widget.snackPosition == SnackPosition.bottom
+        ? math.max(
+            0.0,
+            media.size.height - media.padding.top - widget.margin.vertical,
+          )
+        : double.infinity;
     return Align(
       heightFactor: 1.0,
-      child: Material(
-        color: widget.snackStyle == SnackStyle.floating
-            ? Colors.transparent
-            : widget.backgroundColor,
-        child: SafeArea(
-          minimum: widget.snackPosition == SnackPosition.bottom
-              ? EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
-                )
-              : EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-          bottom: widget.snackPosition == SnackPosition.bottom,
-          top: widget.snackPosition == SnackPosition.top,
-          left: false,
-          right: false,
-          child: Stack(
-            children: [
-              // As large as the snackbar, also after the screen turned.
-              if (widget.barBlur != 0)
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(widget.borderRadius),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(
-                        sigmaX: widget.barBlur,
-                        sigmaY: widget.barBlur,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Material(
+          color: widget.snackStyle == SnackStyle.floating
+              ? Colors.transparent
+              : widget.backgroundColor,
+          child: SafeArea(
+            minimum: widget.snackPosition == SnackPosition.bottom
+                ? EdgeInsets.only(
+                    bottom: MediaQuery.of(context).viewInsets.bottom,
+                  )
+                : EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+            bottom: widget.snackPosition == SnackPosition.bottom,
+            top: widget.snackPosition == SnackPosition.top,
+            left: false,
+            right: false,
+            child: Stack(
+              children: [
+                // As large as the snackbar, also after the screen turned.
+                if (widget.barBlur != 0)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(widget.borderRadius),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(
+                          sigmaX: widget.barBlur,
+                          sigmaY: widget.barBlur,
+                        ),
+                        child: const SizedBox.expand(),
                       ),
-                      child: const SizedBox.expand(),
                     ),
                   ),
-                ),
-              if (widget.userInputForm != null)
-                _containerWithForm()
-              else
-                _containerWithoutForm(),
-            ],
+                if (widget.userInputForm != null)
+                  _containerWithForm()
+                else
+                  _containerWithoutForm(),
+              ],
+            ),
           ),
         ),
       ),
