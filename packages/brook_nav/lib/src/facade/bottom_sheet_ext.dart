@@ -28,7 +28,6 @@ extension ExtensionBottomSheet on BrookInterface {
     return Navigator.of(overlayContext!, rootNavigator: useRootNavigator).push(
       BrookModalBottomSheetRoute<T>(
         builder: (_) => bottomsheet,
-        theme: Theme.of(key.currentContext!),
         isScrollControlled: isScrollControlled,
 
         barrierLabel: MaterialLocalizations.of(key.currentContext!)

@@ -2,6 +2,12 @@
 
 All Brook packages share one version and one release history: [BROOK.md](https://github.com/aminjoharinia/Brook/blob/main/BROOK.md#changes-from-upstream). Brook was named Fluxy up to v2.2.0; [MIGRATING.md](https://github.com/aminjoharinia/Brook/blob/main/MIGRATING.md) moves an app from Fluxy or GetX.
 
+## 3.8.0
+
+(There was no `brook_state` 3.6 or 3.7: all Brook packages have one version again.)
+
+- New: `RxListener` runs a function when a value changes, to show a snackbar or a dialog or to open a page, without a `StatefulWidget`. It takes an Rx, a `Computed`, async data or any `ValueListenable`, never rebuilds its child, and stops when it leaves the tree. `when:` picks the changes, with the value before and the new one. For a change made during a build it waits for the end of the frame.
+
 ## 3.5.2
 
 - Fix: data kept by a failed reload of an `AsyncComputed` or `AsyncFamily` entry still goes stale after `staleTime`. One failed reload turned `staleTime` off.

@@ -19,6 +19,7 @@ class ConfigData {
   final List<Transition>? randomTransitions;
   final bool? reduceMotion;
   final double transitionSpeed;
+  final SnackbarStyle? snackbarStyle;
   final VoidCallback? onInit;
   final VoidCallback? onReady;
   final VoidCallback? onDispose;
@@ -80,6 +81,7 @@ class ConfigData {
     this.randomTransitions,
     this.reduceMotion,
     this.transitionSpeed = 1,
+    this.snackbarStyle,
     required this.onInit,
     required this.onReady,
     required this.onDispose,
@@ -129,6 +131,7 @@ class ConfigData {
     List<Transition>? randomTransitions,
     bool? reduceMotion,
     double? transitionSpeed,
+    SnackbarStyle? snackbarStyle,
     VoidCallback? onInit,
     VoidCallback? onReady,
     VoidCallback? onDispose,
@@ -177,6 +180,7 @@ class ConfigData {
       randomTransitions: randomTransitions ?? this.randomTransitions,
       reduceMotion: reduceMotion ?? this.reduceMotion,
       transitionSpeed: transitionSpeed ?? this.transitionSpeed,
+      snackbarStyle: snackbarStyle ?? this.snackbarStyle,
       onInit: onInit ?? this.onInit,
       onReady: onReady ?? this.onReady,
       onDispose: onDispose ?? this.onDispose,
@@ -238,6 +242,7 @@ class ConfigData {
         listEquals(other.randomTransitions, randomTransitions) &&
         other.reduceMotion == reduceMotion &&
         other.transitionSpeed == transitionSpeed &&
+        other.snackbarStyle == snackbarStyle &&
         other.onInit == onInit &&
         other.onReady == onReady &&
         other.onDispose == onDispose &&
@@ -289,6 +294,7 @@ class ConfigData {
         Object.hashAll(randomTransitions ?? const []) ^
         reduceMotion.hashCode ^
         transitionSpeed.hashCode ^
+        snackbarStyle.hashCode ^
         onInit.hashCode ^
         onReady.hashCode ^
         onDispose.hashCode ^
@@ -387,6 +393,7 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     transitionDuration = config.transitionDuration;
     reduceMotion = config.reduceMotion;
     transitionSpeed = config.transitionSpeed;
+    snackbarStyle = config.snackbarStyle;
     _applyPendingTheme();
     BrookRootState._controller = this;
     Engine.instance.addObserver(this);
@@ -402,6 +409,9 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   List<Transition>? randomTransitions;
   Duration? transitionDuration;
   bool? reduceMotion;
+
+  /// The look of snackbars shown from now on, kept like those above.
+  SnackbarStyle? snackbarStyle;
 
   double _transitionSpeed = 1;
   double get transitionSpeed => _transitionSpeed;
@@ -456,6 +466,9 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     }
     if (next.transitionSpeed != previous.transitionSpeed) {
       transitionSpeed = next.transitionSpeed;
+    }
+    if (next.snackbarStyle != previous.snackbarStyle) {
+      snackbarStyle = next.snackbarStyle;
     }
     // The same rule for the language: a changed `locale` / `fallbackLocale`
     // is applied, and one set with `Brook.updateLocale` stays until the app
@@ -774,17 +787,18 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     };
   }
 
+  /// Whether the app is in dark mode, by its own choice or the device's.
+  bool get _inDarkMode => switch (config.themeMode) {
+    ThemeMode.dark => true,
+    ThemeMode.light => false,
+    _ =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+          Brightness.dark,
+  };
+
   /// The theme the app shows, null for Flutter's default one.
-  ThemeData? get _currentTheme {
-    final dark = switch (config.themeMode) {
-      ThemeMode.dark => true,
-      ThemeMode.light => false,
-      _ =>
-        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-            Brightness.dark,
-    };
-    return dark ? config.darkTheme ?? config.theme : config.theme;
-  }
+  ThemeData? get _currentTheme =>
+      _inDarkMode ? config.darkTheme ?? config.theme : config.theme;
 
   bool get _followsDevice => config.followDeviceLocale ?? config.locale == null;
 
@@ -804,8 +818,15 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
     });
   }
 
-  void setTheme(ThemeData value) {
+  void setTheme(ThemeData value, {bool switchMode = true}) {
     _putTheme(value);
+    // Without a darkTheme, the one theme shows in every mode.
+    final dark = value.brightness == Brightness.dark;
+    if (switchMode && config.darkTheme != null && dark != _inDarkMode) {
+      config = config.copyWith(
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      );
+    }
     update();
   }
 
@@ -828,12 +849,13 @@ class BrookRootState extends State<BrookRoot> with WidgetsBindingObserver {
   static ThemeMode? _pendingThemeMode;
 
   /// Changes the theme of the mounted app, or keeps it for the next one.
-  static void changeTheme(ThemeData value) {
+  /// Kept for the next one, it does not switch the mode.
+  static void changeTheme(ThemeData value, {bool switchMode = true}) {
     final root = _controller;
     if (root == null) {
       _pendingThemes.add(value);
     } else {
-      root.setTheme(value);
+      root.setTheme(value, switchMode: switchMode);
     }
   }
 

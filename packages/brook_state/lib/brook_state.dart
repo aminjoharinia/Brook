@@ -11,6 +11,7 @@ export 'src/rx_flutter/rx_batch.dart';
 export 'src/rx_flutter/rx_command.dart';
 export 'src/rx_flutter/rx_computed.dart';
 export 'src/rx_flutter/rx_history.dart';
+export 'src/rx_flutter/rx_listener.dart';
 export 'src/rx_flutter/rx_notifier.dart';
 export 'src/rx_flutter/rx_obx_widget.dart';
 export 'src/rx_flutter/rx_text_binding.dart';

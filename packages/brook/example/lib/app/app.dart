@@ -5,6 +5,8 @@ import '../demos/account/account_page.dart';
 import '../demos/account/auth.dart';
 import '../demos/account/login_page.dart';
 import '../demos/counter/counter_page.dart';
+import '../demos/messages/messages.dart';
+import '../demos/messages/messages_page.dart';
 import '../demos/settings/settings.dart';
 import '../demos/settings/settings_page.dart';
 import '../demos/shop/cart_page.dart';
@@ -28,6 +30,8 @@ class ExampleApp extends StatelessWidget {
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       themeMode: s.themeMode.peek,
+      // Every Brook.snackbar of the app looks like this.
+      snackbarStyle: SnackbarLook.app.style,
       translations: AppTranslations(),
       locale: s.locale.peek,
       fallbackLocale: const Locale('en', 'US'),
@@ -69,6 +73,7 @@ class ExampleApp extends StatelessWidget {
         ),
         BrookPage(name: Routes.login, page: () => const LoginPage()),
         BrookPage(name: Routes.settings, page: () => const SettingsPage()),
+        BrookPage(name: Routes.messages, page: () => const MessagesPage()),
         BrookPage(
           name: Routes.transitions,
           page: () => const TransitionsPage(),

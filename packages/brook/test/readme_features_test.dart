@@ -182,6 +182,66 @@ void main() {
     expect(find.text('fake'), findsOneWidget);
   });
 
+  testWidgets('snackbars when something changes', (tester) async {
+    final error = RxnString();
+    await tester.pumpWidget(
+      BrookApp(
+        snackbarStyle: const SnackbarStyle(
+          backgroundColor: Colors.indigo,
+          textColor: Colors.white,
+        ),
+        home: RxListener(
+          error,
+          listener: (context, error) {
+            if (error != null) Brook.snackbar('Cart', error);
+          },
+          child: const Text('cart view'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    error.value = 'Sold out';
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('cart view'), findsOneWidget);
+    expect(find.text('Sold out'), findsOneWidget);
+    final bar = tester.widget<BrookSnackBar>(find.byType(BrookSnackBar));
+    expect(bar.backgroundColor, Colors.indigo);
+    Brook.closeAllSnackbars();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('pages that come back', (tester) async {
+    await tester.pumpWidget(
+      BrookApp(
+        restorationScopeId: 'app',
+        getPages: [
+          BrookPage(name: '/', page: () => const Text('home')),
+          BrookPage(
+            name: productRoute.name,
+            page: () => Builder(
+              builder: (context) =>
+                  Text('product ${productRoute.of(context).id}'),
+            ),
+            restorableArguments: RestorableArguments<Product>(
+              save: (product) => product.id,
+              restore: (id) => Product(id as String),
+            ),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    productRoute.to(const Product('phone'), path: {'id': 'phone'});
+    await tester.pumpAndSettle();
+    await tester.restartAndRestore();
+    await tester.pumpAndSettle();
+    expect(find.text('product phone'), findsOneWidget);
+    Brook.back();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+  });
+
   testWidgets('typed navigation', (tester) async {
     await tester.pumpWidget(
       BrookApp.router(

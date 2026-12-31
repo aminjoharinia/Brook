@@ -1,6 +1,7 @@
-import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:brook_core/brook_core.dart';
@@ -23,7 +24,9 @@ class BrookSnackBar extends StatefulWidget {
 
   /// Defines how the snack bar area, including margin, will behave during hit testing.
   ///
-  /// If this property is null and [margin] is not null, then [HitTestBehavior.deferToChild] is used by default.
+  /// If null, [HitTestBehavior.deferToChild]: taps on the margin, and beside
+  /// a snack bar with a [maxWidth], reach the page under it.
+  /// [HitTestBehavior.opaque] keeps them from it.
   ///
   /// Please refer to [HitTestBehavior] for a detailed explanation of every behavior.
   final HitTestBehavior? hitTestBehavior;
@@ -45,6 +48,10 @@ class BrookSnackBar extends StatefulWidget {
   /// Replaces [message]. Although this accepts a [Widget], it is meant
   /// to receive [Text] or  [RichText]
   final Widget? messageText;
+
+  /// The color of [title] and [message], white when null. [titleText] and
+  /// [messageText] have their own.
+  final Color? textColor;
 
   /// Will be ignored if [backgroundGradient] is not null
   final Color backgroundColor;
@@ -182,6 +189,7 @@ class BrookSnackBar extends StatefulWidget {
     this.message,
     this.titleText,
     this.messageText,
+    this.textColor,
     this.icon,
     this.shouldIconPulse = true,
     this.maxWidth,
@@ -236,19 +244,16 @@ class BrookSnackBarState extends State<BrookSnackBar>
   final double _initialOpacity = 1.0;
   final double _finalOpacity = 0.4;
 
+  static const _leftBarWidth = 5.0;
+
   final Duration _pulseAnimationDuration = const Duration(seconds: 1);
 
   late bool _isTitlePresent;
-  late double _messageTopMargin;
 
   FocusScopeNode? _focusNode;
   late FocusAttachment _focusAttachment;
 
-  final Completer<Size> _boxHeightCompleter = Completer<Size>();
-
   CurvedAnimation? _progressAnimation;
-
-  final _backgroundBoxKey = GlobalKey();
 
   double get buttonPadding {
     if (widget.padding.right - 12 < 0) {
@@ -290,37 +295,20 @@ class BrookSnackBarState extends State<BrookSnackBar>
           right: false,
           child: Stack(
             children: [
-              FutureBuilder<Size>(
-                future: _boxHeightCompleter.future,
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    if (widget.barBlur == 0) {
-                      return _emptyWidget;
-                    }
-                    return ClipRRect(
-                      borderRadius: BorderRadius.circular(widget.borderRadius),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(
-                          sigmaX: widget.barBlur,
-                          sigmaY: widget.barBlur,
-                        ),
-                        child: Container(
-                          height: snapshot.data!.height,
-                          width: snapshot.data!.width,
-                          decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(
-                              widget.borderRadius,
-                            ),
-                          ),
-                        ),
+              // As large as the snackbar, also after the screen turned.
+              if (widget.barBlur != 0)
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(widget.borderRadius),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(
+                        sigmaX: widget.barBlur,
+                        sigmaY: widget.barBlur,
                       ),
-                    );
-                  } else {
-                    return _emptyWidget;
-                  }
-                },
-              ),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                ),
               if (widget.userInputForm != null)
                 _containerWithForm()
               else
@@ -357,9 +345,7 @@ You need to either use message[String], or messageText[Widget] or define a userI
     );
 
     _isTitlePresent = (widget.title != null || widget.titleText != null);
-    _messageTopMargin = _isTitlePresent ? 6.0 : widget.padding.top;
 
-    _configureLeftBarFuture();
     _configureProgressIndicatorAnimation();
 
     if (widget.icon != null && widget.shouldIconPulse) {
@@ -369,37 +355,6 @@ You need to either use message[String], or messageText[Widget] or define a userI
 
     _focusNode = FocusScopeNode();
     _focusAttachment = _focusNode!.attach(context);
-  }
-
-  Widget _buildLeftBarIndicator() {
-    if (widget.leftBarIndicatorColor != null) {
-      return FutureBuilder<Size>(
-        future: _boxHeightCompleter.future,
-        builder: (buildContext, snapshot) {
-          if (snapshot.hasData) {
-            return Container(
-              color: widget.leftBarIndicatorColor,
-              width: 5.0,
-              height: snapshot.data!.height,
-            );
-          } else {
-            return _emptyWidget;
-          }
-        },
-      );
-    } else {
-      return _emptyWidget;
-    }
-  }
-
-  void _configureLeftBarFuture() {
-    Engine.instance.addPostFrameCallback((_) {
-      final keyContext = _backgroundBoxKey.currentContext;
-      if (keyContext != null) {
-        final box = keyContext.findRenderObject() as RenderBox;
-        _boxHeightCompleter.complete(box.size);
-      }
-    });
   }
 
   void _configureProgressIndicatorAnimation() {
@@ -437,13 +392,28 @@ You need to either use message[String], or messageText[Widget] or define a userI
   }
 
   Widget _containerWithForm() {
+    // At the bottom the snackbar is moved above the keyboard; at the top it
+    // ends there, or the end of a long form could not be scrolled into view.
+    final media = MediaQuery.of(context);
+    final maxHeight = widget.snackPosition == SnackPosition.top
+        ? math.max(
+            0.0,
+            media.size.height -
+                media.viewInsets.bottom -
+                media.padding.top -
+                widget.margin.vertical,
+          )
+        : double.infinity;
     return Container(
-      key: _backgroundBoxKey,
-      constraints: widget.maxWidth != null
-          ? BoxConstraints(maxWidth: widget.maxWidth!)
-          : null,
+      constraints: BoxConstraints(
+        maxWidth: widget.maxWidth ?? double.infinity,
+        maxHeight: maxHeight,
+      ),
       decoration: BoxDecoration(
-        color: widget.backgroundColor,
+        // With both, the opacity of the color would fade the gradient.
+        color: widget.backgroundGradient == null
+            ? widget.backgroundColor
+            : null,
         gradient: widget.backgroundGradient,
         boxShadow: widget.boxShadows,
         borderRadius: BorderRadius.circular(widget.borderRadius),
@@ -464,27 +434,30 @@ You need to either use message[String], or messageText[Widget] or define a userI
         child: FocusScope(
           node: _focusNode,
           autofocus: true,
-          child: widget.userInputForm!,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              primary: false,
+              child: _FitOrScroll(
+                available: constraints.maxHeight,
+                child: widget.userInputForm!,
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
   Widget _containerWithoutForm() {
-    final iconPadding = widget.padding.left > 16.0 ? widget.padding.left : 0.0;
-    final left = _rowStyle == RowStyle.icon || _rowStyle == RowStyle.all
-        ? 4.0
-        : widget.padding.left;
-    final right = _rowStyle == RowStyle.action || _rowStyle == RowStyle.all
-        ? 8.0
-        : widget.padding.right;
     return Container(
-      key: _backgroundBoxKey,
       constraints: widget.maxWidth != null
           ? BoxConstraints(maxWidth: widget.maxWidth!)
           : null,
       decoration: BoxDecoration(
-        color: widget.backgroundColor,
+        // With both, the opacity of the color would fade the gradient.
+        color: widget.backgroundGradient == null
+            ? widget.backgroundColor
+            : null,
         gradient: widget.backgroundGradient,
         boxShadow: widget.boxShadows,
         borderRadius: BorderRadius.circular(widget.borderRadius),
@@ -505,74 +478,103 @@ You need to either use message[String], or messageText[Widget] or define a userI
                   valueColor: widget.progressIndicatorValueColor,
                 )
               : _emptyWidget,
-          Row(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              _buildLeftBarIndicator(),
-              if (_rowStyle == RowStyle.icon || _rowStyle == RowStyle.all)
-                ConstrainedBox(
-                  constraints: BoxConstraints.tightFor(
-                    width: 42.0 + iconPadding,
+          Flexible(
+            child: Stack(
+              children: [
+                _row(),
+                if (widget.leftBarIndicatorColor != null)
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: _leftBarWidth,
+                    child: ColoredBox(color: widget.leftBarIndicatorColor!),
                   ),
-                  child: _getIcon(),
-                ),
-              Expanded(
-                flex: 1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (_isTitlePresent)
-                      Padding(
-                        padding: EdgeInsets.only(
-                          top: widget.padding.top,
-                          left: left,
-                          right: right,
-                        ),
-                        child:
-                            widget.titleText ??
-                            Text(
-                              widget.title ?? "",
-                              style: const TextStyle(
-                                fontSize: 16.0,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                      )
-                    else
-                      _emptyWidget,
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: _messageTopMargin,
-                        left: left,
-                        right: right,
-                        bottom: widget.padding.bottom,
-                      ),
-                      child:
-                          widget.messageText ??
-                          Text(
-                            widget.message ?? "",
-                            style: const TextStyle(
-                              fontSize: 14.0,
-                              color: Colors.white,
-                            ),
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_rowStyle == RowStyle.action || _rowStyle == RowStyle.all)
-                Padding(
-                  padding: EdgeInsets.only(right: buttonPadding),
-                  child: widget.mainButton,
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+
+  Widget _row() {
+    final iconPadding = widget.padding.left > 16.0 ? widget.padding.left : 0.0;
+    final left = _rowStyle == RowStyle.icon || _rowStyle == RowStyle.all
+        ? 4.0
+        : widget.padding.left;
+    final right = _rowStyle == RowStyle.action || _rowStyle == RowStyle.all
+        ? 8.0
+        : widget.padding.right;
+    return Row(
+      children: [
+        if (widget.leftBarIndicatorColor != null)
+          const SizedBox(width: _leftBarWidth),
+        if (_rowStyle == RowStyle.icon || _rowStyle == RowStyle.all)
+          ConstrainedBox(
+            constraints: BoxConstraints.tightFor(width: 42.0 + iconPadding),
+            child: _anyHeight(_getIcon()),
+          ),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: widget.padding.top,
+              left: left,
+              right: right,
+              bottom: widget.padding.bottom,
+            ),
+            // Scrolls when it does not fit on the screen. The padding stays
+            // outside: a swipe there still closes the snackbar.
+            child: SingleChildScrollView(
+              primary: false,
+              // Screen readers announce the title and the message, the label
+              // of this node, when the snackbar appears.
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (_isTitlePresent) ...[
+                      widget.titleText ??
+                          Text(
+                            widget.title ?? "",
+                            style: TextStyle(
+                              fontSize: 16.0,
+                              color: widget.textColor ?? Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                      const SizedBox(height: 6),
+                    ],
+                    widget.messageText ??
+                        Text(
+                          widget.message ?? "",
+                          style: TextStyle(
+                            fontSize: 14.0,
+                            color: widget.textColor ?? Colors.white,
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (_rowStyle == RowStyle.action || _rowStyle == RowStyle.all)
+          Padding(
+            padding: EdgeInsets.only(right: buttonPadding),
+            child: _anyHeight(widget.mainButton),
+          ),
+      ],
+    );
+  }
+
+  /// Lets [child] take its own height: the height of the screen, which limits
+  /// the text, would stretch an icon or a button in a [Center].
+  Widget _anyHeight(Widget? child) =>
+      UnconstrainedBox(constrainedAxis: Axis.horizontal, child: child);
 
   Widget? _getIcon() {
     if (widget.icon != null && widget.icon is Icon && widget.shouldIconPulse) {
@@ -585,6 +587,58 @@ You need to either use message[String], or messageText[Widget] or define a userI
   }
 
   void _updateProgress() => setState(() {});
+}
+
+/// In a scroll view, gives [child] the [available] height, as if there were no
+/// scroll view, unless it needs more: then the height it needs.
+///
+/// Without a limit, a form with an `Expanded` or a `ListView` would throw.
+class _FitOrScroll extends SingleChildRenderObjectWidget {
+  const _FitOrScroll({required this.available, required Widget super.child});
+
+  final double available;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderFitOrScroll(available);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFitOrScroll renderObject,
+  ) => renderObject.available = available;
+}
+
+class _RenderFitOrScroll extends RenderProxyBox {
+  _RenderFitOrScroll(this._available);
+
+  double _available;
+  set available(double value) {
+    if (value == _available) return;
+    _available = value;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _childConstraints(BoxConstraints constraints) {
+    var needed = 0.0;
+    try {
+      needed = child!.getMinIntrinsicHeight(constraints.maxWidth);
+    } on FlutterError {
+      // A ListView or a LayoutBuilder in it cannot tell (they throw in debug
+      // builds, and give 0 in others). It gets the available height.
+    }
+    return constraints.copyWith(maxHeight: math.max(_available, needed));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      child!.getDryLayout(_childConstraints(constraints));
+
+  @override
+  void performLayout() {
+    child!.layout(_childConstraints(constraints), parentUsesSize: true);
+    size = child!.size;
+  }
 }
 
 enum RowStyle { icon, action, all, none }

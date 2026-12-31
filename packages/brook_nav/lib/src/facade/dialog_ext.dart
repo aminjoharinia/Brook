@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:brook_core/brook_core.dart';
 import 'package:brook_nav/brook_nav.dart';
 
+import '../overlays/dialog_content.dart';
 import '../overlays/dialog_route.dart';
 import 'overlay_pop.dart';
 
@@ -26,19 +27,10 @@ extension ExtensionDialog on BrookInterface {
   }) {
     assert(debugCheckHasMaterialLocalizations(context!));
 
-    final theme = Theme.of(context!);
     return generalDialog<T>(
       pageBuilder: (buildContext, animation, secondaryAnimation) {
-        final pageChild = widget;
-        Widget dialog = Builder(
-          builder: (context) {
-            return Theme(data: theme, child: pageChild);
-          },
-        );
-        if (useSafeArea) {
-          dialog = SafeArea(child: dialog);
-        }
-        return dialog;
+        // No theme captured here: an open dialog follows the app's.
+        return useSafeArea ? SafeArea(child: widget) : widget;
       },
       barrierDismissible: barrierDismissible,
       barrierLabel: MaterialLocalizations.of(context!).modalBarrierDismissLabel,
@@ -92,7 +84,10 @@ extension ExtensionDialog on BrookInterface {
     );
   }
 
-  /// Custom UI Dialog.
+  /// Custom UI Dialog. Its [content] (or [middleText]) scrolls when it does
+  /// not fit on the screen; the buttons stay below it. A [content] that is an
+  /// `Expanded` or a `Flexible`, also in an `Obx`, gets the height there is, and
+  /// scrolls itself.
   Future<T?> defaultDialog<T>({
     String title = "Alert",
     EdgeInsetsGeometry? titlePadding,
@@ -147,7 +142,8 @@ extension ExtensionDialog on BrookInterface {
                 ),
                 shape: RoundedRectangleBorder(
                   side: BorderSide(
-                    color: buttonColor ?? theme.colorScheme.secondary,
+                    color:
+                        buttonColor ?? Theme.of(context).colorScheme.secondary,
                     width: 2,
                     style: BorderStyle.solid,
                   ),
@@ -164,7 +160,9 @@ extension ExtensionDialog on BrookInterface {
               child: Text(
                 textCancel ?? "Cancel",
                 style: TextStyle(
-                  color: cancelTextColor ?? theme.colorScheme.secondary,
+                  color:
+                      cancelTextColor ??
+                      Theme.of(context).colorScheme.secondary,
                 ),
               ),
             ),
@@ -177,23 +175,27 @@ extension ExtensionDialog on BrookInterface {
     } else {
       if (leanConfirm) {
         actions.add(
-          TextButton(
-            style: TextButton.styleFrom(
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              backgroundColor: buttonColor ?? theme.colorScheme.secondary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(radius),
+          Builder(
+            builder: (context) => TextButton(
+              style: TextButton.styleFrom(
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                backgroundColor:
+                    buttonColor ?? Theme.of(context).colorScheme.secondary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(radius),
+                ),
               ),
-            ),
-            child: Text(
-              textConfirm ?? "Ok",
-              style: TextStyle(
-                color: confirmTextColor ?? theme.colorScheme.surface,
+              child: Text(
+                textConfirm ?? "Ok",
+                style: TextStyle(
+                  color:
+                      confirmTextColor ?? Theme.of(context).colorScheme.surface,
+                ),
               ),
+              onPressed: () {
+                onConfirm?.call();
+              },
             ),
-            onPressed: () {
-              onConfirm?.call();
-            },
           ),
         );
       }
@@ -215,12 +217,18 @@ extension ExtensionDialog on BrookInterface {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              content ??
-                  Text(
-                    middleText,
-                    textAlign: TextAlign.center,
-                    style: middleTextStyle,
-                  ),
+              // Scrolls when it does not fit, so the buttons stay in reach.
+              Flexible(
+                child: DialogContent(
+                  child:
+                      content ??
+                      Text(
+                        middleText,
+                        textAlign: TextAlign.center,
+                        style: middleTextStyle,
+                      ),
+                ),
+              ),
               const SizedBox(height: 16),
               ButtonTheme(
                 minWidth: 78.0,

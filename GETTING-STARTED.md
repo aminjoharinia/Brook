@@ -7,7 +7,7 @@ A small shop app, from an empty Flutter project to a tested app with two screens
 ```yaml
 # pubspec.yaml
 dependencies:
-  brook: ^3.5.0
+  brook: ^3.8.0
   material_ui: ^1.8.0
 ```
 

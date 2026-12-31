@@ -34,6 +34,12 @@ const _demos = [
     'demo_transitions',
     'demo_transitions_sub',
   ),
+  _Demo(
+    Routes.messages,
+    Icons.notifications_outlined,
+    'demo_messages',
+    'demo_messages_sub',
+  ),
 ];
 
 /// The list of demos: one column on a phone, two on a tablet, three on a

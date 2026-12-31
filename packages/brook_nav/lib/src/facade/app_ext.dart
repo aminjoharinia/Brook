@@ -54,13 +54,20 @@ extension BrookAppExt on BrookInterface {
 
   /// Changes the active application theme to [theme].
   ///
+  /// In an app with a `darkTheme`, a dark [theme] replaces that one and a
+  /// light one replaces `theme`. If the app shows the other of the two, it
+  /// switches to [theme], and no longer follows the device's dark mode until
+  /// `changeThemeMode(ThemeMode.system)`. With [switchMode] false the mode
+  /// stays, and [theme] shows once the app is in its mode: for new colors for
+  /// both themes, say.
+  ///
   /// [ThemeData] is the type exported by
   /// `package:material_ui/material_ui.dart`.
   ///
   /// Called before a [BrookApp] is mounted (during boot), the theme is kept
-  /// and applied when the app mounts.
-  void changeTheme(ThemeData theme) {
-    BrookRootState.changeTheme(theme);
+  /// and applied when the app mounts, without switching the mode.
+  void changeTheme(ThemeData theme, {bool switchMode = true}) {
+    BrookRootState.changeTheme(theme, switchMode: switchMode);
   }
 
   /// Changes whether the light or dark application theme is active.

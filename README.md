@@ -33,6 +33,18 @@ A few numbers from the [results](https://github.com/aminjoharinia/Brook/blob/mai
 
 Where the others are ahead: Riverpod and BLoC have years of production use, DevTools extensions and large communities, and BLoC and GetX use less memory per value (133 and 168 bytes against Brook's 185).
 
+## New in 3.8
+
+What came since `brook` 3.5, all in `brook` 3.8.0:
+
+- **[Your pages come back](#pages-that-come-back)** when the system closed the app in the background: one line.
+- **[Snackbars when something changes](#snackbars-when-something-changes)**: `RxListener`, and one `snackbarStyle` for the whole app.
+- **[Twelve more page transitions](#page-transitions)**, at the speed you choose, with a quick fade for people who reduce motion.
+- **[Your own logo as a transition](#your-own-logo-as-a-transition)**, or an icon that tells where a page leads.
+- Sheets and dialogs that follow a theme change, and long content that scrolls instead of overflowing.
+
+Every change: [CHANGELOG](https://github.com/aminjoharinia/Brook/blob/main/packages/brook/CHANGELOG.md).
+
 ## Features
 
 ### State that updates the screen
@@ -157,6 +169,25 @@ final c = cart.of(context);      // in a widget
 cart.overrideWith(FakeCart());   // in a test
 ```
 
+### Snackbars when something changes
+
+`RxListener` runs on each change of a value, and `snackbarStyle` gives all snackbars one look (3.8.0).
+
+```dart
+RxListener(
+  cart.error,
+  listener: (context, error) {
+    if (error != null) Brook.snackbar('Cart', error);
+  },
+  child: const CartView(),
+);
+
+BrookApp(
+  snackbarStyle: const SnackbarStyle(backgroundColor: Colors.indigo, textColor: Colors.white),
+  getPages: pages,
+);
+```
+
 ### Typed navigation
 
 A route knows what it carries, so a wrong argument does not compile.
@@ -167,6 +198,29 @@ const productRoute = BrookRoute<Product>('/product/:id');
 productRoute.to(phone, path: {'id': phone.id}); // open the page
 final product = productRoute.of(context);       // on the page: a Product, no cast
 ```
+
+### Pages that come back
+
+Android closes apps in the background when it needs memory. Give the app a `restorationScopeId`, any text, and its pages are there again, with their addresses and arguments:
+
+```dart
+BrookApp(restorationScopeId: 'app', getPages: pages);
+```
+
+An argument that is more than a text, a number or a boolean says how to save it:
+
+```dart
+BrookPage(
+  name: productRoute.name,
+  page: () => const ProductPage(),
+  restorableArguments: RestorableArguments<Product>(
+    save: (product) => product.id,
+    restore: (id) => Product(id as String),
+  ),
+);
+```
+
+Redirects run again, so a user who was signed out meanwhile lands on your sign-in page. More: [what is saved, and what is not](https://github.com/aminjoharinia/Brook/blob/main/packages/brook_nav/README.md#coming-back-after-the-system-closed-the-app).
 
 ### Page transitions
 
@@ -190,9 +244,9 @@ BrookApp(defaultTransition: Transition.liquid, getPages: pages);
 | Blur | `focus` * |
 | Other | `native` (Flutter's for the platform), `noTransition` |
 
-\* New in `brook_nav` 3.6.0. `tapReveal`, `liquid`, `mosaic`, `star` and `diaphragm` start from the place that was tapped.
+\* New in 3.8.0 (`brook_nav` 3.6.0). `tapReveal`, `liquid`, `mosaic`, `star` and `diaphragm` start from the place that was tapped.
 
-Or a random one for each page, never the same twice in a row (3.6.0):
+Or a random one for each page, never the same twice in a row:
 
 ```dart
 BrookApp(randomTransitions: const [Transition.star, Transition.cube, Transition.drip], getPages: pages);
@@ -211,7 +265,7 @@ When the phone is set to reduce motion, pages open with a quick fade instead (`r
 
 ### Your own logo as a transition
 
-The next page opens through your logo, growing from the tap (`brook_nav` 3.6.0). Copy the text in `d="..."` from the logo's SVG file:
+The next page opens through your logo, growing from the tap. Copy the text in `d="..."` from the logo's SVG file:
 
 ```dart
 final logoTransition = OutlineTransition.svg(
@@ -278,10 +332,10 @@ rows.patch(0, {'done': true}); // the quick fix
 | Package | What it holds |
 |---|---|
 | `brook_core` | `Brook` object, logging, `Brook.asap`, `Equality`, `BrookQueue` |
-| `brook_state` | `.obs` / `Rx*`, `Obx`, glitch-free `Computed`, `effect`, async data (`AsyncComputed`, cached `AsyncFamily`, `RxFuture`, `RxCommand`), undo and redo (`RxHistory`, `bindText`), rebuild tracing (`Brook.traceRebuilds`), controllers, workers, DI, `Brook.batch`, `peek`, copy-on-write edits |
+| `brook_state` | `.obs` / `Rx*`, `Obx`, glitch-free `Computed`, `effect`, async data (`AsyncComputed`, cached `AsyncFamily`, `RxFuture`, `RxCommand`), undo and redo (`RxHistory`, `bindText`), rebuild tracing (`Brook.traceRebuilds`), `RxListener`, controllers, workers, DI, `Brook.batch`, `peek`, copy-on-write edits |
 | `brook_i18n` | `Translations`, reactive `.tr`, `.trParams`, CLDR plurals (`trCount`), native digits |
 | `brook_utils` | `BrookPlatform`, validators, extensions |
-| `brook_nav` | `BrookApp` / `BrookCupertinoApp`, router, typed routes (`BrookRoute<A>`), `Brook.to` / `back`, dialogs, sheets, snackbars; needs only `brook_core` and `brook_state` |
+| `brook_nav` | `BrookApp` / `BrookCupertinoApp`, router, typed routes (`BrookRoute<A>`), `Brook.to` / `back`, page transitions, state restoration, dialogs, sheets, snackbars (`SnackbarStyle`); needs only `brook_core` and `brook_state` |
 | `brook_ui` | responsive layout: `context.screenType`, `context.responsive(...)`, `ScreenTypeBuilder`, `context.hp` / `wp` |
 | `brook_lints` | analyzer plugin: undisposed workers, state made on every build, in-place edits an Rx never hears about |
 
@@ -293,10 +347,10 @@ New to Brook? [GETTING-STARTED.md](https://github.com/aminjoharinia/Brook/blob/m
 
 ```yaml
 dependencies:
-  brook: ^3.5.0            # everything
+  brook: ^3.8.0            # everything
   # or only the packages you use:
-  brook_state: ^3.5.0
-  brook_nav: ^3.5.0
+  brook_state: ^3.8.0
+  brook_nav: ^3.8.0
 ```
 
 Every package is on [pub.dev](https://pub.dev/packages/brook). To follow the repository instead, use a git dependency with `path:` (the packages live under `packages/`):
@@ -305,7 +359,7 @@ Every package is on [pub.dev](https://pub.dev/packages/brook). To follow the rep
   brook:
     git:
       url: https://github.com/aminjoharinia/Brook.git
-      ref: v3.5.0
+      ref: v3.8.0
       path: packages/brook
 ```
 
@@ -429,7 +483,7 @@ What changed from GetX, release by release: [BROOK.md](https://github.com/aminjo
 
 ## Examples
 
-[`packages/brook/example/`](https://github.com/aminjoharinia/Brook/tree/main/packages/brook/example) is one app with six demos, each a few files with widget tests:
+[`packages/brook/example/`](https://github.com/aminjoharinia/Brook/tree/main/packages/brook/example) is one app with eight demos, each a few files with widget tests:
 
 | Demo | Shows |
 |---|---|
@@ -439,6 +493,8 @@ What changed from GetX, release by release: [BROOK.md](https://github.com/aminjo
 | Weather | `RxFuture` loading / success / error, newest answer wins |
 | Account | a page `redirect` to sign in first, and back |
 | Language and theme | `updateLocale`, plurals, native digits, right-to-left, dark mode |
+| Page transitions | every `Transition`, also in slow motion |
+| Snackbars and dialogs | one `SnackbarStyle` for the app, `RxListener`, long content, a sheet that follows the theme |
 
 ```bash
 cd packages/brook/example && flutter run -d macos

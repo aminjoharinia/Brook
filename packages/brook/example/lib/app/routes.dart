@@ -16,6 +16,7 @@ abstract final class Routes {
   static const login = '/login';
   static const settings = '/settings';
   static const transitions = '/transitions';
+  static const messages = '/messages';
 
   /// The page that opens through the outline called [name] in the gallery.
   static String outline(String name) =>
